@@ -4,7 +4,7 @@ import { answerSchema, review } from '@/lib/server/assessor'
 import { endpoint, json } from '@/lib/server/http'
 
 const input = z.strictObject({
-  level: z.enum(['flyers', 'key', 'preliminary']),
+  level: z.enum(['flyers', 'key', 'preliminary', 'first']),
   answers: z.array(answerSchema).min(1).max(50),
   audio: z.string().min(88).max(4_000_000).base64().refine(data => {
     const header = Buffer.from(data.slice(0, 16), 'base64').toString('ascii')

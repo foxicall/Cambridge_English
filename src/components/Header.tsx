@@ -54,7 +54,7 @@ export function SettingsButton() {
         <summary>For grown-ups</summary>
         <p>SpeakUp is an independent practice tool. Ratings are learning guides. Only Cambridge English can award an exam result.</p>
         <p className="mt-3">{configured ? 'Online speaking is available with grown-up permission. You can always stay on this device.' :
-          'Local mode is on. To enable online voice and assessment, an adult can set OPENAI_API_KEY on the Next.js server and restart it. Never enter a key in this app.'}</p>
+          'OpenAI is off. Supported browsers can recognise speech with permission. To enable OpenAI voice and assessment, an adult can set OPENAI_API_KEY on the Next.js server and restart it. Never enter a key in this app.'}</p>
       </details>
     </Sheet>}
   </>

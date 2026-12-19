@@ -15,6 +15,7 @@ type Store = {
   saveProfile: (details:Details, id?:string)=>void
   removeProfile: (id:string)=>void
   resetProfile: ()=>void
+  markDrill: (id:string)=>void
   saveSession: (session:Session)=>void
   savePark: (park:Profile['park'])=>void
   exportBackup: ()=>void
@@ -116,7 +117,8 @@ export function Provider({level,configured,children}:{level:Level; configured:bo
     ...dailyProgress(profile.sessions, now),
     preferences, updatePreferences: patch => commit({...data, preferences:{...preferences,...patch}}),
     selectProfile: active => {setOnline(false); commit({...data, active})},
-    saveProfile, removeProfile, resetProfile: () => edit({...profile,park:undefined,sessions:[],words:[]}),
+    saveProfile, removeProfile, resetProfile: () => edit({...profile,seenDrills:[],park:undefined,sessions:[],words:[]}),
+    markDrill: id => edit({...profile,seenDrills:[id,...(profile.seenDrills ?? []).filter(d => d !== id)]}),
     saveSession: session => edit(addSession(profile,session)),
     savePark: park => edit({...profile,park}),
     exportBackup, importBackup,

@@ -3,52 +3,75 @@
 import {Suspense, useState} from 'react'
 import {useSearchParams} from 'next/navigation'
 import Link from 'next/link'
-import {ArrowLeft, ChevronRight, Clock3, Mic} from 'lucide-react'
+import {ArrowLeft, ArrowRight, ChevronRight, Clock3, Layers, Mic, Zap} from 'lucide-react'
 import {levelNames, levels} from '@/lib/progress'
-import {getExam, partNames} from '@/lib/exam'
+import {getExam, partNames, setNumbers} from '@/lib/exam'
+import {drills, drillHref, nextDrill, selection, topics} from '@/lib/drills'
 import {useStore} from '@/lib/store'
 import {ParkLesson, usePark} from '@/components/ParkLesson'
 import {ParkScene} from '@/components/illustrations/ParkScene'
 import type {Level} from '@/lib/types'
 import './practice.css'
 
-function Parts({initial}:{initial:Level}) {
+function Parts({initial,drillMode}:{initial:Level;drillMode:boolean}) {
   const {profile} = useStore()
   const [level,setLevel] = useState(initial)
   const [set,choose] = useState(1)
+  const [single,toggle] = useState(drillMode)
+  const [topic,pickTopic] = useState('')
   const park = usePark()
   if (park.open) return <ParkLesson {...park}/>
+  const question = nextDrill(level,profile.seenDrills,topic)
+  const pool = selection(level,topic)
+  const fresh = pool.filter(q => !profile.seenDrills?.includes(q.id)).length
   return <main className="practice">
     <Link className="back-link" href="/"><ArrowLeft size={20}/>Choose a level</Link>
     <h1>Quick practice</h1>
-    <p>Choose one part to try for 2–3 minutes.</p>
+    <p>{single ? 'Try one question at a time. Give a reason or an example.' : 'Choose one part to try for 2–3 minutes.'}</p>
+    <div role="group" aria-label="Practice type" className="practice-type">
+      <button onClick={()=>toggle(false)} aria-pressed={!single}><Layers size={20}/>Exam parts</button>
+      <button onClick={()=>toggle(true)} aria-pressed={single}><Zap size={20}/>Quick drills</button>
+    </div>
     <div className="practice-options">
-      <label>Level<select value={level} onChange={e => setLevel(e.target.value as Level)}>
+      <label>Level<select value={level} onChange={e => {setLevel(e.target.value as Level);choose(1)}}>
         {levels.map(l => <option key={l} value={l}>{levelNames[l]}</option>)}
       </select></label>
-      <label>Test set<select value={set} onChange={e => choose(Number(e.target.value))}>
-        {[1,2,3].map(n => <option key={n} value={n}>{n}. {getExam(level,n).title}</option>)}
-      </select></label>
+      {single ? <label>Topic<select value={topic} onChange={e=>pickTopic(e.target.value)}>
+        <option value="">Mix all topics</option>
+        {topics.map(t=><option key={t}>{t}</option>)}
+      </select></label> : <label>Test set<select value={set} onChange={e => choose(Number(e.target.value))}>
+        {setNumbers(level).map(n => <option key={n} value={n}>{n}. {getExam(level,n).title}</option>)}
+      </select></label>}
     </div>
-    {level === 'flyers' && <div className="warm">
-      <div><h2>Can you spot what changed?</h2>
-        <p className="flex items-center gap-2 mt-2"><Clock3 size={18}/>Today’s 3-minute warm-up</p>
-        <button className="primary mt-4" onClick={park.start}><Mic size={20}/>{profile.park ? 'Resume warm-up' : 'Start speaking'}</button>
+    {single ? <section className="drill-panel">
+      <div aria-live="polite">
+        <p className="drill-topic">{levelNames[level]} · {question.topic}</p>
+        <h2>{question.prompt}</h2>
       </div>
-      <div aria-hidden><ParkScene kite={!!profile.park}/></div>
-    </div>}
-    <div className="part-list">
-      {partNames[level].map((name,i) => <Link className="part-link" key={name} href={'/exam/'+level+'?part='+(i+1)+'&set='+set+'&mode=practice'}>
-        <span>Part {i+1}</span>{name}<ChevronRight className="ml-auto shrink-0"/>
-      </Link>)}
-    </div>
+      <Link href={drillHref(question,topic)} className="primary"><Mic size={21}/>Try this question<ArrowRight size={20}/></Link>
+      <p>{fresh ? fresh+' new '+(fresh===1?'question':'questions')+' left' : 'You’ve tried them all! Time for another round.'} · {drills.length} across all levels</p>
+    </section> : <>
+      {level === 'flyers' && <div className="warm">
+        <div><h2>Can you spot what changed?</h2>
+          <p className="flex items-center gap-2 mt-2"><Clock3 size={18}/>Today’s 3-minute warm-up</p>
+          <button className="primary mt-4" onClick={park.start}><Mic size={20}/>{profile.park ? 'Resume warm-up' : 'Start speaking'}</button>
+        </div>
+        <div aria-hidden><ParkScene kite={!!profile.park}/></div>
+      </div>}
+      <div className="part-list">
+        {partNames[level].map((name,i) => <Link className="part-link" key={name} href={'/exam/'+level+'?part='+(i+1)+'&set='+set+'&mode=practice'}>
+          <span>Part {i+1}</span>{name}<ChevronRight className="ml-auto shrink-0"/>
+        </Link>)}
+      </div>
+    </>}
   </main>
 }
 function Pick() {
   const query = useSearchParams()
-  const {profile} = useStore()
+  const {profile,ready} = useStore()
   const initial = levels.find(l => l===query.get('level')) ?? profile.level
-  return <Parts key={profile.id+initial} initial={initial}/>
+  if (!ready) return <main role="status" className="p-8 text-center">Getting ready…</main>
+  return <Parts key={profile.id+initial} initial={initial} drillMode={query.get('bank')==='drills'}/>
 }
 export default function Practice() {
   return <Suspense><Pick/></Suspense>

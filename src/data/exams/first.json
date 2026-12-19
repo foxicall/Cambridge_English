@@ -1,0 +1,1407 @@
+[
+  {
+    "title": "Inventing together",
+    "items": [
+      "Building a machine",
+      "Creating a mural",
+      "Putting on a play",
+      "Designing a website",
+      "Starting a garden"
+    ],
+    "interview": [
+      {
+        "prompt": "Which skill have you developed recently that you could teach somebody else?",
+        "role": "examiner",
+        "model": "I’ve learnt to edit short videos. I could show someone how to remove unnecessary scenes without losing the thread of a story.",
+        "words": [
+          "editing",
+          "technique",
+          "develop"
+        ],
+        "starters": [
+          "I’ve learnt to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a creative skill or a practical technique?",
+        "rephrase": "Tell me about a creative skill or a practical technique."
+      },
+      {
+        "prompt": "To what extent do you prefer setting your own goals to following instructions?",
+        "role": "examiner",
+        "model": "I appreciate clear instructions at first, but once I understand the basics I’d rather set my own goals and experiment.",
+        "words": [
+          "guidance",
+          "independence",
+          "experiment"
+        ],
+        "starters": [
+          "I appreciate clear …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with clear guidance or independence?",
+        "rephrase": "Tell me about clear guidance or independence."
+      },
+      {
+        "prompt": "Describe a time when somebody’s feedback changed your approach to a task.",
+        "role": "examiner",
+        "model": "A friend said my presentation felt rushed, so I cut two examples and gave the audience time to think.",
+        "words": [
+          "feedback",
+          "approach",
+          "audience"
+        ],
+        "starters": [
+          "A friend said …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a presentation or a project?",
+        "rephrase": "Tell me about a presentation or a project."
+      },
+      {
+        "prompt": "If you had an extra lesson each week, how would you use it?",
+        "role": "examiner",
+        "model": "I’d organise a workshop where pupils could exchange practical skills that aren’t usually covered in class.",
+        "words": [
+          "workshop",
+          "exchange",
+          "practical"
+        ],
+        "starters": [
+          "I’d organise a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a workshop or independent study?",
+        "rephrase": "Tell me about a workshop or independent study."
+      }
+    ],
+    "discussion": [
+      {
+        "prompt": "Discuss how these projects could develop useful skills. Which benefit stands out to you?",
+        "role": "examiner",
+        "model": "Building a machine would develop patience because pupils would need to test their ideas rather than expect everything to work immediately.",
+        "words": [
+          "patience",
+          "testing",
+          "develop"
+        ],
+        "starters": [
+          "Building a machine …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with practical skills or teamwork?",
+        "rephrase": "Tell me about practical skills or teamwork."
+      },
+      {
+        "prompt": "I’d argue that creating a mural offers more freedom. How might that affect learning?",
+        "role": "partner",
+        "model": "Freedom could encourage pupils to take risks, although a completely open task might leave some of them unsure where to start.",
+        "words": [
+          "encourage",
+          "uncertainty",
+          "freedom"
+        ],
+        "starters": [
+          "Freedom could encourage …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with creativity or uncertainty?",
+        "rephrase": "Tell me about creativity or uncertainty."
+      },
+      {
+        "prompt": "How might putting on a play compare with designing a website?",
+        "role": "partner",
+        "model": "Both involve planning for an audience, whereas a play also requires people to respond immediately if something goes wrong.",
+        "words": [
+          "audience",
+          "respond",
+          "whereas"
+        ],
+        "starters": [
+          "Both involve planning …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with planning or reacting quickly?",
+        "rephrase": "Tell me about planning or reacting quickly."
+      },
+      {
+        "prompt": "Starting a garden could take months. Find out why I still think it would be worthwhile.",
+        "role": "partner",
+        "model": "What do you think pupils would gain from looking after a garden throughout the year?",
+        "words": [
+          "responsibility",
+          "worthwhile",
+          "benefit"
+        ],
+        "starters": [
+          "What do you …",
+          "Could you tell me …"
+        ],
+        "choice": "Would you like to start with long-term care or practical results?",
+        "rephrase": "Try a question about long-term care or practical results."
+      },
+      {
+        "prompt": "For me, a garden teaches responsibility. Now let’s decide which two projects would develop the widest range of skills.",
+        "role": "partner",
+        "model": "I’d combine the garden with a play because that would balance long-term responsibility with communication. Would you agree?",
+        "words": [
+          "balance",
+          "responsibility",
+          "communication"
+        ],
+        "starters": [
+          "I’d combine the …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with long-term projects or performance?",
+        "rephrase": "Tell me about long-term projects or performance."
+      },
+      {
+        "prompt": "I’m concerned about the cost of a play. How can we settle on two realistic choices?",
+        "role": "partner",
+        "model": "We could perform outdoors using recycled materials. Shall we settle on the garden and the play if we keep costs low?",
+        "words": [
+          "compromise",
+          "materials",
+          "budget"
+        ],
+        "starters": [
+          "We could perform …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with reusing materials or changing projects?",
+        "rephrase": "Tell me about reusing materials or changing projects."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "Should practical projects count towards school results as much as written tests?",
+        "role": "examiner",
+        "model": "They should carry some weight because they reveal skills that a written test can easily miss, particularly cooperation.",
+        "words": [
+          "assessment",
+          "cooperation",
+          "fairness"
+        ],
+        "starters": [
+          "They should carry …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with fairness or useful skills?",
+        "rephrase": "Tell me about fairness or useful skills."
+      },
+      {
+        "prompt": "How can teachers tell whether everyone has contributed to a group project?",
+        "role": "examiner",
+        "model": "Short individual reflections could show what each pupil contributed, especially when less visible jobs took considerable effort.",
+        "words": [
+          "contribution",
+          "reflection",
+          "effort"
+        ],
+        "starters": [
+          "Short individual reflections …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with individual reflections or observations?",
+        "rephrase": "Tell me about individual reflections or observations."
+      },
+      {
+        "prompt": "Why are people sometimes reluctant to share unfinished ideas?",
+        "role": "examiner",
+        "model": "They may fear criticism before they’ve had a chance to explain, even though early feedback could save time later.",
+        "words": [
+          "reluctant",
+          "criticism",
+          "feedback"
+        ],
+        "starters": [
+          "They may fear …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with criticism or confidence?",
+        "rephrase": "Tell me about criticism or confidence."
+      },
+      {
+        "prompt": "How might technology change the relationship between creativity and practical skills?",
+        "role": "examiner",
+        "model": "Digital tools make experiments cheaper, yet people still need practical experience to recognise whether a design would work in real life.",
+        "words": [
+          "recognise",
+          "digital",
+          "design"
+        ],
+        "starters": [
+          "Digital tools make …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with digital design or practical experience?",
+        "rephrase": "Tell me about digital design or practical experience."
+      }
+    ],
+    "question": "How could school projects help pupils develop useful skills?",
+    "icons": [
+      "A robot",
+      "Art",
+      "A play",
+      "A computer",
+      "A garden"
+    ],
+    "comparison": {
+      "scenes": [
+        {
+          "scene": "robot",
+          "description": "Two children are building a robot at a table. There are wires and wheels on the table."
+        },
+        {
+          "scene": "painting",
+          "description": "Two children are painting a mural of trees at school. There are pots of paint on the ground."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "Compare the two pictures and say why working together might be important for the people in each situation. Speak for about a minute.",
+          "role": "examiner",
+          "model": "Both pictures show young people creating something together, but the kind of cooperation they need seems quite different. In the first picture they’re working on a small robot, so even a tiny mistake with a wire might stop it moving. One could check the instructions while the other puts the parts together. In contrast, the pupils painting a mural seem to have more freedom. They probably need to agree on colours and share the space so that their separate ideas fit together. In either case, listening to another point of view could improve the final result and make the task more enjoyable.",
+          "words": [
+            "cooperation",
+            "precision",
+            "whereas"
+          ],
+          "starters": [
+            "Both pictures show …",
+            "For example …"
+          ],
+          "choice": "Would you like to start with precision or creative freedom?",
+          "rephrase": "Tell me about precision or creative freedom."
+        },
+        {
+          "prompt": "Which project would benefit more from having a third person involved? Give your reasons in about thirty seconds.",
+          "role": "examiner",
+          "model": "I’d say the mural, largely because it covers such a wide area. An extra painter could finish the background while the others concentrate on details. Around the robot, however, another pair of hands might simply get in the way.",
+          "words": [
+            "background",
+            "whereas",
+            "concentrate"
+          ],
+          "starters": [
+            "I’d say the …",
+            "For example …"
+          ],
+          "choice": "Would you like to start with the size of the task or the space available?",
+          "rephrase": "Tell me about the size of the task or the space available."
+        }
+      ]
+    },
+    "metadata": {
+      "id": "first-1",
+      "level": "first",
+      "set": 1,
+      "cefr": "B2",
+      "partSeconds": [
+        120,
+        90,
+        180,
+        240
+      ],
+      "targetVocabulary": [
+        "editing",
+        "technique",
+        "develop",
+        "guidance",
+        "independence",
+        "experiment",
+        "feedback",
+        "approach",
+        "audience",
+        "workshop",
+        "exchange",
+        "practical",
+        "patience",
+        "testing",
+        "encourage",
+        "uncertainty",
+        "freedom",
+        "respond",
+        "whereas",
+        "responsibility",
+        "worthwhile",
+        "benefit",
+        "balance",
+        "communication",
+        "compromise",
+        "materials",
+        "budget",
+        "assessment",
+        "cooperation",
+        "fairness",
+        "contribution",
+        "reflection",
+        "effort",
+        "reluctant",
+        "criticism",
+        "recognise",
+        "digital",
+        "design",
+        "precision",
+        "background",
+        "concentrate"
+      ]
+    }
+  },
+  {
+    "title": "Food for the future",
+    "items": [
+      "Buying locally",
+      "Growing vegetables",
+      "Sharing recipes",
+      "Planning lunches",
+      "Learning about waste"
+    ],
+    "interview": [
+      {
+        "prompt": "What influences the way you choose a snack when you’re busy?",
+        "role": "examiner",
+        "model": "Convenience usually comes first, although preparing something beforehand makes it easier to choose food I actually enjoy.",
+        "words": [
+          "convenience",
+          "prepare",
+          "influence"
+        ],
+        "starters": [
+          "Convenience usually comes …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with convenience or taste?",
+        "rephrase": "Tell me about convenience or taste."
+      },
+      {
+        "prompt": "How have your tastes changed since you were younger?",
+        "role": "examiner",
+        "model": "I used to avoid strong flavours, but cooking with relatives has made me more willing to try unfamiliar ingredients.",
+        "words": [
+          "flavour",
+          "unfamiliar",
+          "ingredients"
+        ],
+        "starters": [
+          "I used to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with new flavours or family traditions?",
+        "rephrase": "Tell me about new flavours or family traditions."
+      },
+      {
+        "prompt": "Describe a responsibility you enjoy having at home.",
+        "role": "examiner",
+        "model": "I enjoy planning one meal each week because I get to be creative while considering everyone else’s preferences.",
+        "words": [
+          "responsibility",
+          "preference",
+          "consider"
+        ],
+        "starters": [
+          "I enjoy planning …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with planning or helping others?",
+        "rephrase": "Tell me about planning or helping others."
+      },
+      {
+        "prompt": "What local business would you like to see in your area and why?",
+        "role": "examiner",
+        "model": "I’d welcome a small bakery where people could buy fresh bread without travelling across town.",
+        "words": [
+          "bakery",
+          "local",
+          "convenience"
+        ],
+        "starters": [
+          "I’d welcome a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with local produce or convenience?",
+        "rephrase": "Tell me about local produce or convenience."
+      }
+    ],
+    "discussion": [
+      {
+        "prompt": "How might these ideas help pupils think more carefully about food? Start with one that interests you.",
+        "role": "examiner",
+        "model": "Buying locally might help pupils understand when different foods are in season and why prices vary throughout the year.",
+        "words": [
+          "seasonal",
+          "local",
+          "vary"
+        ],
+        "starters": [
+          "Buying locally might …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with seasonal food or prices?",
+        "rephrase": "Tell me about seasonal food or prices."
+      },
+      {
+        "prompt": "Growing vegetables sounds appealing, but what if our school has little space?",
+        "role": "partner",
+        "model": "Even a window box could demonstrate how plants grow, though we’d need volunteers to look after it during holidays.",
+        "words": [
+          "volunteer",
+          "demonstrate",
+          "space"
+        ],
+        "starters": [
+          "Even a window …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with small spaces or shared care?",
+        "rephrase": "Tell me about small spaces or shared care."
+      },
+      {
+        "prompt": "Would you expect sharing recipes or planning lunches to change habits more quickly?",
+        "role": "partner",
+        "model": "Planning lunches could reduce waste immediately, whereas swapping recipes might gradually encourage people to experiment.",
+        "words": [
+          "gradually",
+          "reduce",
+          "waste"
+        ],
+        "starters": [
+          "Planning lunches could …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with immediate results or gradual change?",
+        "rephrase": "Tell me about immediate results or gradual change."
+      },
+      {
+        "prompt": "Ask me how we could measure the food we waste.",
+        "role": "partner",
+        "model": "How would you find out whether we were actually wasting less food each week?",
+        "words": [
+          "measure",
+          "compare",
+          "record"
+        ],
+        "starters": [
+          "How would you …",
+          "Could you tell me …"
+        ],
+        "choice": "Would you like to start with recording waste or comparing weeks?",
+        "rephrase": "Try a question about recording waste or comparing weeks."
+      },
+      {
+        "prompt": "We could weigh leftovers. Now which two ideas would have the greatest lasting effect?",
+        "role": "partner",
+        "model": "I’d choose growing vegetables and measuring waste because they connect effort with results. What do you think?",
+        "words": [
+          "lasting",
+          "awareness",
+          "results"
+        ],
+        "starters": [
+          "I’d choose growing …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with awareness or practical action?",
+        "rephrase": "Tell me about awareness or practical action."
+      },
+      {
+        "prompt": "I’d rather involve families too. Can we agree on two ideas that work at home as well?",
+        "role": "partner",
+        "model": "In that case, shall we combine sharing recipes with tracking leftovers? Both could involve families without costing much.",
+        "words": [
+          "combine",
+          "track",
+          "affordable"
+        ],
+        "starters": [
+          "In that case …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with family recipes or waste records?",
+        "rephrase": "Tell me about family recipes or waste records."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "How much responsibility should schools take for young people’s eating habits?",
+        "role": "examiner",
+        "model": "Schools can provide balanced choices, but pupils also need opportunities to make decisions for themselves.",
+        "words": [
+          "responsibility",
+          "balanced",
+          "choice"
+        ],
+        "starters": [
+          "Schools can provide …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with personal choice or school rules?",
+        "rephrase": "Tell me about personal choice or school rules."
+      },
+      {
+        "prompt": "Why do people sometimes buy more food than they need?",
+        "role": "examiner",
+        "model": "Special offers make large amounts seem cheaper even when families are unlikely to use everything before it goes off.",
+        "words": [
+          "offers",
+          "advertising",
+          "quantity"
+        ],
+        "starters": [
+          "Special offers make …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with advertising or planning?",
+        "rephrase": "Tell me about advertising or planning."
+      },
+      {
+        "prompt": "What are the advantages and disadvantages of buying only local food?",
+        "role": "examiner",
+        "model": "It may support nearby farms, although the range of fresh produce could be limited during colder months.",
+        "words": [
+          "support",
+          "limited",
+          "season"
+        ],
+        "starters": [
+          "It may support …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with local jobs or seasonal choice?",
+        "rephrase": "Tell me about local jobs or seasonal choice."
+      },
+      {
+        "prompt": "Could small changes in individual behaviour solve the problem of food waste?",
+        "role": "examiner",
+        "model": "Small changes add up, but businesses also need to reconsider how much food they order and how they sell it.",
+        "words": [
+          "individual",
+          "reduce",
+          "reconsider"
+        ],
+        "starters": [
+          "Small changes add …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with individual choices or businesses?",
+        "rephrase": "Tell me about individual choices or businesses."
+      }
+    ],
+    "question": "How might schools encourage more thoughtful food choices?",
+    "icons": [
+      "A market",
+      "A garden",
+      "A book",
+      "Sandwiches",
+      "Recycling"
+    ],
+    "comparison": {
+      "scenes": [
+        {
+          "scene": "market",
+          "description": "Two children are choosing fruit at a market stall. There are crates of fruit and a basket."
+        },
+        {
+          "scene": "garden",
+          "description": "Two pupils are growing plants in a school garden. One is watering a row of seedlings beside a fence."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "Compare these two pictures and say what the young people might be learning about food in each situation. Take about a minute.",
+          "role": "examiner",
+          "model": "In both pictures young people are dealing with fresh produce, although they’re involved at different stages. At the market, the children seem to be choosing fruit from several boxes. They might be comparing prices or trying to judge which pears are ripe. The pupils in the garden, on the other hand, are learning what happens long before anything reaches a shop. Watering tiny plants regularly could teach them how much patience growing food requires. While the first experience is likely to give immediate results, the second might make pupils appreciate the effort behind every item they buy and think twice before wasting it.",
+          "words": [
+            "produce",
+            "whereas",
+            "appreciate"
+          ],
+          "starters": [
+            "In both pictures …",
+            "For example …"
+          ],
+          "choice": "Would you like to start with immediate choices or long-term effort?",
+          "rephrase": "Tell me about immediate choices or long-term effort."
+        },
+        {
+          "prompt": "Which experience might have a greater influence on everyday decisions? Explain your view in about thirty seconds.",
+          "role": "examiner",
+          "model": "Growing food might have a more lasting effect. If you’ve spent weeks caring for plants, throwing vegetables away probably feels quite different. That said, learning to compare prices at a market could be useful every time you go shopping.",
+          "words": [
+            "lasting",
+            "effect",
+            "compare"
+          ],
+          "starters": [
+            "Growing food might …",
+            "For example …"
+          ],
+          "choice": "Would you like to start with lasting habits or daily shopping?",
+          "rephrase": "Tell me about lasting habits or daily shopping."
+        }
+      ]
+    },
+    "metadata": {
+      "id": "first-2",
+      "level": "first",
+      "set": 2,
+      "cefr": "B2",
+      "partSeconds": [
+        120,
+        90,
+        180,
+        240
+      ],
+      "targetVocabulary": [
+        "convenience",
+        "prepare",
+        "influence",
+        "flavour",
+        "unfamiliar",
+        "ingredients",
+        "responsibility",
+        "preference",
+        "consider",
+        "bakery",
+        "local",
+        "seasonal",
+        "vary",
+        "volunteer",
+        "demonstrate",
+        "space",
+        "gradually",
+        "reduce",
+        "waste",
+        "measure",
+        "compare",
+        "record",
+        "lasting",
+        "awareness",
+        "results",
+        "combine",
+        "track",
+        "affordable",
+        "balanced",
+        "choice",
+        "offers",
+        "advertising",
+        "quantity",
+        "support",
+        "limited",
+        "season",
+        "individual",
+        "reconsider",
+        "produce",
+        "whereas",
+        "appreciate",
+        "effect"
+      ]
+    }
+  },
+  {
+    "title": "Time away from screens",
+    "items": [
+      "A larger library",
+      "Outdoor seating",
+      "A music venue",
+      "Better transport",
+      "Indoor games"
+    ],
+    "interview": [
+      {
+        "prompt": "What helps you switch off after concentrating for a long time?",
+        "role": "examiner",
+        "model": "I usually go for a walk because changing my surroundings makes it easier to stop thinking about unfinished work.",
+        "words": [
+          "concentrate",
+          "surroundings",
+          "unwind"
+        ],
+        "starters": [
+          "I usually go …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with fresh air or quiet activities?",
+        "rephrase": "Tell me about fresh air or quiet activities."
+      },
+      {
+        "prompt": "How much planning goes into your weekends?",
+        "role": "examiner",
+        "model": "I arrange anything involving friends in advance but prefer to leave some time free for unexpected invitations.",
+        "words": [
+          "arrange",
+          "unexpected",
+          "spontaneous"
+        ],
+        "starters": [
+          "I arrange anything …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with plans or spontaneity?",
+        "rephrase": "Tell me about plans or spontaneity."
+      },
+      {
+        "prompt": "Tell me about a place where you can concentrate particularly well.",
+        "role": "examiner",
+        "model": "I work well in a library because watching other people concentrate encourages me to do the same.",
+        "words": [
+          "atmosphere",
+          "encourage",
+          "focus"
+        ],
+        "starters": [
+          "I work well …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with the atmosphere or other people?",
+        "rephrase": "Tell me about the atmosphere or other people."
+      },
+      {
+        "prompt": "How would your free time change if you lived in a different town?",
+        "role": "examiner",
+        "model": "I might spend more time exploring because even ordinary places would be unfamiliar to me at first.",
+        "words": [
+          "explore",
+          "unfamiliar",
+          "opportunity"
+        ],
+        "starters": [
+          "I might spend …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with new places or different activities?",
+        "rephrase": "Tell me about new places or different activities."
+      }
+    ],
+    "discussion": [
+      {
+        "prompt": "Discuss how these changes might improve young people’s free time in a town. Where shall we begin?",
+        "role": "examiner",
+        "model": "A larger library could give people somewhere free to meet, especially if it included rooms for group activities.",
+        "words": [
+          "facilities",
+          "include",
+          "activities"
+        ],
+        "starters": [
+          "A larger library …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with space or cost?",
+        "rephrase": "Tell me about space or cost."
+      },
+      {
+        "prompt": "I’d prefer outdoor seating. What problems might that solve or create?",
+        "role": "partner",
+        "model": "It would give friends a place to chat without spending money, although noise might disturb nearby residents.",
+        "words": [
+          "residents",
+          "disturb",
+          "afford"
+        ],
+        "starters": [
+          "It would give …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with cost or noise?",
+        "rephrase": "Tell me about cost or noise."
+      },
+      {
+        "prompt": "How would a music venue compare with somewhere to play indoor games?",
+        "role": "partner",
+        "model": "A venue could attract different performers, but indoor games would probably offer more regular opportunities to join in.",
+        "words": [
+          "venue",
+          "performers",
+          "regular"
+        ],
+        "starters": [
+          "A venue could …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with special events or regular activities?",
+        "rephrase": "Tell me about special events or regular activities."
+      },
+      {
+        "prompt": "Ask me why I think transport should be part of this discussion.",
+        "role": "partner",
+        "model": "What difference would better transport make to the way young people use these facilities?",
+        "words": [
+          "transport",
+          "facilities",
+          "access"
+        ],
+        "starters": [
+          "What difference would …",
+          "Could you tell me …"
+        ],
+        "choice": "Would you like to start with travel times or access?",
+        "rephrase": "Try a question about travel times or access."
+      },
+      {
+        "prompt": "Even excellent facilities are useless if nobody can reach them. Which two changes should take priority?",
+        "role": "partner",
+        "model": "I’d put transport first and then improve the library. Would that give the widest range of people something useful?",
+        "words": [
+          "priority",
+          "range",
+          "improve"
+        ],
+        "starters": [
+          "I’d put transport …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with access or variety?",
+        "rephrase": "Tell me about access or variety."
+      },
+      {
+        "prompt": "What about people who hate reading? Let’s agree on two changes that include them too.",
+        "role": "partner",
+        "model": "Could we choose transport and indoor games instead? That would help people reach existing facilities and add an active option.",
+        "words": [
+          "existing",
+          "option",
+          "compromise"
+        ],
+        "starters": [
+          "Could we choose …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with changing one idea or adapting the library?",
+        "rephrase": "Tell me about changing one idea or adapting the library."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "What makes a public space feel welcoming to different generations?",
+        "role": "examiner",
+        "model": "Flexible seating and activities for different ages help people share a space without feeling they’re in each other’s way.",
+        "words": [
+          "generation",
+          "flexible",
+          "share"
+        ],
+        "starters": [
+          "Flexible seating and …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with design or activities?",
+        "rephrase": "Tell me about design or activities."
+      },
+      {
+        "prompt": "Should young people have a vote in decisions about local facilities?",
+        "role": "examiner",
+        "model": "Yes, because they know which places they actually use, although they need clear information about costs first.",
+        "words": [
+          "decision",
+          "facilities",
+          "experience"
+        ],
+        "starters": [
+          "Yes, because they …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with experience or costs?",
+        "rephrase": "Tell me about experience or costs."
+      },
+      {
+        "prompt": "Has technology made it easier or harder to spend meaningful time with friends?",
+        "role": "examiner",
+        "model": "It makes arranging meetings easier, yet checking messages constantly can interrupt the conversations we arranged to have.",
+        "words": [
+          "meaningful",
+          "interrupt",
+          "arrange"
+        ],
+        "starters": [
+          "It makes arranging …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with planning or interruptions?",
+        "rephrase": "Tell me about planning or interruptions."
+      },
+      {
+        "prompt": "Why might doing nothing occasionally be valuable?",
+        "role": "examiner",
+        "model": "Unplanned time allows ideas to develop naturally and can help people notice when they really need a break.",
+        "words": [
+          "valuable",
+          "unplanned",
+          "develop"
+        ],
+        "starters": [
+          "Unplanned time allows …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with creativity or rest?",
+        "rephrase": "Tell me about creativity or rest."
+      }
+    ],
+    "question": "How could a town make free time more enjoyable for young people?",
+    "icons": [
+      "The library",
+      "A bench",
+      "A concert",
+      "A bus",
+      "A board game"
+    ],
+    "comparison": {
+      "scenes": [
+        {
+          "scene": "library",
+          "description": "Two pupils are choosing books in a library. One is reading and the other is reaching towards a shelf."
+        },
+        {
+          "scene": "picnic",
+          "description": "Two friends are sharing food by a river. There is a picnic basket on a blanket."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "Compare the pictures and explain what the people might enjoy about spending time in each place. Speak for about a minute.",
+          "role": "examiner",
+          "model": "Both scenes suggest a break from a busy routine. The pupils in the library are surrounded by books and seem to be making their own choices. One is already reading, whereas the other is reaching for a book. They may appreciate having space to concentrate without needing to talk. By contrast, the friends beside the river seem to be enjoying each other’s company as much as the food. Being outside might give them a sense of freedom after spending hours indoors. Although the activities are different, both places seem to offer a chance to slow down and forget about everyday pressures for a while.",
+          "words": [
+            "contrast",
+            "company",
+            "pressure"
+          ],
+          "starters": [
+            "Both scenes suggest …",
+            "For example …"
+          ],
+          "choice": "Would you like to start with quiet concentration or company?",
+          "rephrase": "Tell me about quiet concentration or company."
+        },
+        {
+          "prompt": "Which place would you recommend to someone who has just moved to the area? You have about thirty seconds.",
+          "role": "examiner",
+          "model": "I’d suggest the library because it’s somewhere you can visit alone without feeling uncomfortable. You might also find a reading group there. A picnic would be lovely once you’ve made a few friends, but arranging one on your own could be awkward.",
+          "words": [
+            "recommend",
+            "awkward",
+            "arrange"
+          ],
+          "starters": [
+            "I’d suggest the …",
+            "For example …"
+          ],
+          "choice": "Would you like to start with meeting people or feeling comfortable?",
+          "rephrase": "Tell me about meeting people or feeling comfortable."
+        }
+      ]
+    },
+    "metadata": {
+      "id": "first-3",
+      "level": "first",
+      "set": 3,
+      "cefr": "B2",
+      "partSeconds": [
+        120,
+        90,
+        180,
+        240
+      ],
+      "targetVocabulary": [
+        "concentrate",
+        "surroundings",
+        "unwind",
+        "arrange",
+        "unexpected",
+        "spontaneous",
+        "atmosphere",
+        "encourage",
+        "focus",
+        "explore",
+        "unfamiliar",
+        "opportunity",
+        "facilities",
+        "include",
+        "activities",
+        "residents",
+        "disturb",
+        "afford",
+        "venue",
+        "performers",
+        "regular",
+        "transport",
+        "access",
+        "priority",
+        "range",
+        "improve",
+        "existing",
+        "option",
+        "compromise",
+        "generation",
+        "flexible",
+        "share",
+        "decision",
+        "experience",
+        "meaningful",
+        "interrupt",
+        "valuable",
+        "unplanned",
+        "develop",
+        "contrast",
+        "company",
+        "pressure",
+        "recommend",
+        "awkward"
+      ]
+    }
+  },
+  {
+    "title": "Performing under pressure",
+    "items": [
+      "Team sports",
+      "Performing music",
+      "Peer coaching",
+      "Creative activities",
+      "Time outdoors"
+    ],
+    "interview": [
+      {
+        "prompt": "When do you feel most comfortable showing other people what you can do?",
+        "role": "examiner",
+        "model": "I’m most confident after practising with a small group because I know which parts might be challenging.",
+        "words": [
+          "confident",
+          "practise",
+          "challenge"
+        ],
+        "starters": [
+          "I’m most confident …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with preparation or company?",
+        "rephrase": "Tell me about preparation or company."
+      },
+      {
+        "prompt": "How do you react when a plan goes wrong at the last minute?",
+        "role": "examiner",
+        "model": "I try to work out what still matters and concentrate on that rather than changing everything at once.",
+        "words": [
+          "priorities",
+          "alternative",
+          "react"
+        ],
+        "starters": [
+          "I try to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with priorities or alternatives?",
+        "rephrase": "Tell me about priorities or alternatives."
+      },
+      {
+        "prompt": "Tell me about a performance or match that stayed in your memory.",
+        "role": "examiner",
+        "model": "I remember a school concert where everyone kept singing despite a power cut, which made the ending unforgettable.",
+        "words": [
+          "performance",
+          "despite",
+          "memorable"
+        ],
+        "starters": [
+          "I remember a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a surprising moment or a particular performer?",
+        "rephrase": "Tell me about a surprising moment or a particular performer."
+      },
+      {
+        "prompt": "What would you like to be more confident about in the future?",
+        "role": "examiner",
+        "model": "I’d like to speak more confidently in debates so I can respond to unexpected questions without losing my point.",
+        "words": [
+          "debate",
+          "respond",
+          "confidence"
+        ],
+        "starters": [
+          "I’d like to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with speaking or practical skills?",
+        "rephrase": "Tell me about speaking or practical skills."
+      }
+    ],
+    "discussion": [
+      {
+        "prompt": "How might each of these activities help young people deal with pressure? Which would you consider first?",
+        "role": "examiner",
+        "model": "Team sports can help players cope with setbacks because they have to focus on the next move immediately.",
+        "words": [
+          "setback",
+          "focus",
+          "cope"
+        ],
+        "starters": [
+          "Team sports can …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with setbacks or teamwork?",
+        "rephrase": "Tell me about setbacks or teamwork."
+      },
+      {
+        "prompt": "I think performing music could actually increase pressure. How do you see it?",
+        "role": "partner",
+        "model": "That’s possible, although performing for a few friends first could gradually build confidence before a larger event.",
+        "words": [
+          "gradually",
+          "confidence",
+          "perform"
+        ],
+        "starters": [
+          "That’s possible, although …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with gradual practice or a large audience?",
+        "rephrase": "Tell me about gradual practice or a large audience."
+      },
+      {
+        "prompt": "Would peer coaching offer something that creative activities couldn’t?",
+        "role": "partner",
+        "model": "A pupil who has faced a similar challenge could offer personal advice, whereas drawing might simply provide a welcome distraction.",
+        "words": [
+          "coaching",
+          "distraction",
+          "advice"
+        ],
+        "starters": [
+          "A pupil who …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with advice or distraction?",
+        "rephrase": "Tell me about advice or distraction."
+      },
+      {
+        "prompt": "Ask me why I would include time outdoors in our plan.",
+        "role": "partner",
+        "model": "How do you think getting outside would help someone preparing for a difficult event?",
+        "words": [
+          "routine",
+          "outdoors",
+          "prepare"
+        ],
+        "starters": [
+          "How do you …",
+          "Could you tell me …"
+        ],
+        "choice": "Would you like to start with fresh air or a change of routine?",
+        "rephrase": "Try a question about fresh air or a change of routine."
+      },
+      {
+        "prompt": "It gives people a break from worrying. Which two ideas would you recommend for our school?",
+        "role": "partner",
+        "model": "I’d combine time outdoors with peer coaching so pupils get both a break and practical support. Would you agree?",
+        "words": [
+          "support",
+          "combine",
+          "practical"
+        ],
+        "starters": [
+          "I’d combine time …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with relaxation or practical help?",
+        "rephrase": "Tell me about relaxation or practical help."
+      },
+      {
+        "prompt": "Coaching needs volunteers. Let’s decide on two options we could start next week.",
+        "role": "partner",
+        "model": "Shall we start with outdoor walks and creative activities? Both are easy to arrange while we look for volunteers.",
+        "words": [
+          "volunteer",
+          "arrange",
+          "decision"
+        ],
+        "starters": [
+          "Shall we start …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with quick arrangements or finding volunteers?",
+        "rephrase": "Tell me about quick arrangements or finding volunteers."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "How far should schools encourage competition between pupils?",
+        "role": "examiner",
+        "model": "Competition can motivate some pupils, but rewarding improvement as well as winning would give more people a reason to participate.",
+        "words": [
+          "competition",
+          "improvement",
+          "participate"
+        ],
+        "starters": [
+          "Competition can motivate …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with motivation or inclusion?",
+        "rephrase": "Tell me about motivation or inclusion."
+      },
+      {
+        "prompt": "Why can it be difficult to accept useful criticism?",
+        "role": "examiner",
+        "model": "People sometimes confuse criticism of their work with criticism of themselves, particularly when they’ve invested a lot of effort.",
+        "words": [
+          "criticism",
+          "effort",
+          "personal"
+        ],
+        "starters": [
+          "People sometimes confuse …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with personal feelings or effort?",
+        "rephrase": "Tell me about personal feelings or effort."
+      },
+      {
+        "prompt": "What can an audience do to help nervous performers?",
+        "role": "examiner",
+        "model": "Listening attentively and reacting warmly to mistakes can reassure performers without interrupting their concentration.",
+        "words": [
+          "attentively",
+          "reassure",
+          "concentration"
+        ],
+        "starters": [
+          "Listening attentively and …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with attention or encouragement?",
+        "rephrase": "Tell me about attention or encouragement."
+      },
+      {
+        "prompt": "Is learning to cope with failure as important as celebrating success?",
+        "role": "examiner",
+        "model": "I’d say it matters even more because understanding a setback gives us a practical way to improve next time.",
+        "words": [
+          "failure",
+          "setback",
+          "success"
+        ],
+        "starters": [
+          "I’d say it …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with improvement or confidence?",
+        "rephrase": "Tell me about improvement or confidence."
+      }
+    ],
+    "question": "How can schools help young people cope with pressure?",
+    "icons": [
+      "Football",
+      "A guitar",
+      "Peer support",
+      "Art",
+      "The park"
+    ],
+    "comparison": {
+      "scenes": [
+        {
+          "scene": "sport",
+          "description": "One pupil kicks a football towards a goal while another prepares to save it."
+        },
+        {
+          "scene": "concert",
+          "description": "Two pupils perform under stage lights. One sings into a microphone and the other plays guitar."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "Compare these pictures and say what challenges the people might face when performing in these situations. Speak for about a minute.",
+          "role": "examiner",
+          "model": "Both pictures show people who have probably spent quite a long time practising, yet they’re facing different kinds of pressure. On the football pitch, the player taking a shot and the goalkeeper are trying to outwit each other, so they have to react in a fraction of a second. On stage, by contrast, the singer and guitarist need to cooperate closely. If one speeds up unexpectedly, the other must adjust without distracting the audience. What the situations have in common is that nobody can simply stop and start again. Recovering calmly from a mistake might matter just as much as getting everything right in the first place.",
+          "words": [
+            "pressure",
+            "cooperate",
+            "adjust"
+          ],
+          "starters": [
+            "Both pictures show …",
+            "For example …"
+          ],
+          "choice": "Would you like to start with competition or cooperation?",
+          "rephrase": "Tell me about competition or cooperation."
+        },
+        {
+          "prompt": "In which situation might a mistake be harder to recover from? Give your reasons in about thirty seconds.",
+          "role": "examiner",
+          "model": "A goalkeeper may find it harder because one mistake can change the result permanently. Musicians can often carry on without the audience noticing. However, losing your place in a song could be particularly stressful if your partner depends on you.",
+          "words": [
+            "recover",
+            "permanently",
+            "depend"
+          ],
+          "starters": [
+            "A goalkeeper may …",
+            "For example …"
+          ],
+          "choice": "Would you like to start with the final result or the audience?",
+          "rephrase": "Tell me about the final result or the audience."
+        }
+      ]
+    },
+    "metadata": {
+      "id": "first-4",
+      "level": "first",
+      "set": 4,
+      "cefr": "B2",
+      "partSeconds": [
+        120,
+        90,
+        180,
+        240
+      ],
+      "targetVocabulary": [
+        "confident",
+        "practise",
+        "challenge",
+        "priorities",
+        "alternative",
+        "react",
+        "performance",
+        "despite",
+        "memorable",
+        "debate",
+        "respond",
+        "confidence",
+        "setback",
+        "focus",
+        "cope",
+        "gradually",
+        "perform",
+        "coaching",
+        "distraction",
+        "advice",
+        "routine",
+        "outdoors",
+        "prepare",
+        "support",
+        "combine",
+        "practical",
+        "volunteer",
+        "arrange",
+        "decision",
+        "competition",
+        "improvement",
+        "participate",
+        "criticism",
+        "effort",
+        "personal",
+        "attentively",
+        "reassure",
+        "concentration",
+        "failure",
+        "success",
+        "pressure",
+        "cooperate",
+        "adjust",
+        "recover",
+        "permanently",
+        "depend"
+      ]
+    }
+  }
+]

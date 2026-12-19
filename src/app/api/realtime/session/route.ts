@@ -26,10 +26,14 @@ Do not add new questions or feedback unless asked by the app. Never reveal a hid
       max_output_tokens: 300,
       audio: {
         input: {
-          transcription: { model: 'gpt-4o-mini-transcribe', language: 'en' },
+          transcription: {
+            model: 'gpt-4o-mini-transcribe',
+            language: 'en',
+            prompt: 'Cambridge English speaking exam practice. Transcribe the child’s words exactly, including grammar slips and self-corrections.',
+          },
           turn_detection: mode === 'ptt' ? null : {
             type: 'server_vad',
-            silence_duration_ms: 6000,
+            silence_duration_ms: 2200,
             create_response: false,
             interrupt_response: true,
           },

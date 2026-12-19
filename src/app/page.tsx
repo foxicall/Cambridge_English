@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Check, Clock3, GraduationCap, Layers, Mic, Sprout, Zap } from 'lucide-react'
+import { setCounts } from '@/lib/exam'
 import { levelNames, levels } from '@/lib/progress'
 import { useStore } from '@/lib/store'
 import type { Level, Mode } from '@/lib/types'
@@ -10,7 +11,7 @@ import { ParkLesson, usePark } from '@/components/ParkLesson'
 import './home.css'
 
 const details = {
-  flyers: ['4 parts','7–9 min'], key:['2 parts','8–10 min'], preliminary:['4 parts','10–12 min'],
+  flyers: ['4 parts','7–9 min'], key:['2 parts','8–10 min'], preliminary:['4 parts','10–12 min'], first:['4 parts','10–12 min'],
 }
 
 function LevelPicker({initial}:{initial:Level}) {
@@ -19,8 +20,8 @@ function LevelPicker({initial}:{initial:Level}) {
   const [mode, setMode] = useState<Mode>('practice')
   const park = usePark()
   if (park.open) return <ParkLesson {...park} />
-  const last = profile.sessions.find(s => s.level === level && !s.part)
-  const url = '/exam/'+level+'?mode='+mode+'&set='+((last?.set ?? 0)%3+1)
+  const last = profile.sessions.find(s => s.level === level && !s.part && s.variant !== 'drill')
+  const url = '/exam/'+level+'?mode='+mode+'&set='+((last?.set ?? 0)%setCounts[level]+1)
   const first = level === 'flyers' && mode === 'practice' && (!profile.sessions.length || !!profile.park)
   return <main className="home">
     <h1>Let’s get speaking!<svg className="rays" aria-hidden viewBox="0 0 44 44" fill="none">
@@ -32,6 +33,7 @@ function LevelPicker({initial}:{initial:Level}) {
         <span aria-hidden className={'scene '+l} />
         <span className="level-text">
           <strong>{levelNames[l]}</strong>
+          {l === 'first' && <span className="challenge">Challenge</span>}
           <span className="detail"><Layers size={18}/>{details[l][0]}<span/><Clock3 size={18}/>{details[l][1]}</span>
         </span>
         <span className="tick" aria-hidden>{l === level && <Check size={19} strokeWidth={3.5}/>}</span>

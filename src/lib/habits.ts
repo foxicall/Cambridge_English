@@ -1,4 +1,4 @@
-import {findTurn, type Level, type Turn} from './exam'
+import {findTurn, setNumbers, type Level, type Turn} from './exam'
 import type {Observation, Session} from './types'
 
 const targets = {
@@ -6,31 +6,31 @@ const targets = {
     name: 'Listen for the detail',
     cue: 'Listen for words like “where” or “when”. Answer that part first.',
     stretch: 'Give the detail first, then add a second fact.',
-    part: {flyers: 1, key: 1, preliminary: 1},
+    part: {flyers: 1, key: 1, preliminary: 1, first: 1},
   },
   ask: {
     name: 'Ask a question',
     cue: 'Find out something new by asking the other speaker.',
     stretch: 'Ask a follow-up about something the other speaker said.',
-    part: {flyers: 2, key: 2, preliminary: 3},
+    part: {flyers: 2, key: 2, preliminary: 3, first: 3},
   },
   explain: {
     name: 'Make the idea clear',
     cue: 'Give your answer, then add a reason with “because”.',
     stretch: 'Give a reason and a real or imagined example.',
-    part: {flyers: 4, key: 1, preliminary: 4},
+    part: {flyers: 4, key: 1, preliminary: 4, first: 4},
   },
   repair: {
     name: 'Keep going',
     cue: 'Try “Say that again” or correct a detail with “I mean …”.',
     stretch: 'If you get stuck, try saying the idea in different words.',
-    part: {flyers: 1, key: 1, preliminary: 1},
+    part: {flyers: 1, key: 1, preliminary: 1, first: 1},
   },
   connect: {
     name: 'Connect ideas',
     cue: 'Link one idea to the next with “then”, “but” or “so”.',
     stretch: 'Connect two ideas and explain how they affect each other.',
-    part: {flyers: 3, key: 2, preliminary: 2},
+    part: {flyers: 3, key: 2, preliminary: 2, first: 2},
   },
 }
 
@@ -41,7 +41,7 @@ function habit(turn: Turn): Habit {
   const visual = turn.visual
   if (visual?.kind === 'difference') return 'listen'
   if (visual?.kind === 'card') return visual.asking ? 'ask' : 'listen'
-  if (visual?.kind === 'story' || visual?.kind === 'photo') return 'connect'
+  if (visual?.kind === 'story' || visual?.kind === 'photo' || visual?.kind === 'comparison') return 'connect'
   if (visual?.kind === 'discussion') {
     if (turn.role === 'examiner') return 'explain'
     return turn.model.includes('?') ? 'ask' : 'connect'
@@ -96,7 +96,7 @@ export function skillHistory(level: Level, sessions: PracticeRecord[]) {
     const target = targets[id]
     const part = target.part[level]
     const latest = (set: number) => lastUsed.get(part + '-' + set) ?? 0
-    const set = [1,2,3].sort((a,b) => latest(a) - latest(b))[0]
+    const set = setNumbers(level).sort((a,b) => latest(a) - latest(b))[0]
     const counts = summarise(attempts[id])
     return {
       id, ...counts, name: target.name, cue: counts.stretch ? target.stretch : target.cue,

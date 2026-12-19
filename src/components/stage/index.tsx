@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -8,13 +8,23 @@ import {
   Headphones, Keyboard, Lightbulb, Mic, Pause, Play, RotateCcw, Send, Sparkles,
   Square, Timer, Users, Volume2, X,
 } from 'lucide-react'
+import { findDrill } from '@/lib/drills'
+import { setNumbers } from '@/lib/exam'
+import { levelNames } from '@/lib/progress'
+import { supportsBrowserSpeech } from '@/lib/voice'
 import { useStore } from '@/lib/store'
 import { SettingsButton } from '@/components/Header'
 import ExamVisual from '@/components/illustrations'
 import { type ExamProps, type Input, SpeakingSession } from './session'
 import './stage.css'
 
-const names = { flyers: 'A2 Flyers', key: 'A2 Key', preliminary: 'B1 Preliminary' }
+const phases = { comparison: 'Compare', response: 'Respond', discussion: 'Discuss', decision: 'Decide' }
+const providers = {
+  realtime: 'Live AI conversation',
+  http: 'AI speech recognition',
+  browser: 'Browser speech recognition',
+  local: 'Record and review',
+}
 const inputs = [
   { value: 'vad', label: 'Hands-free', icon: AudioLines },
   { value: 'ptt', label: 'Hold to talk', icon: Mic },
@@ -57,16 +67,22 @@ function SpeedPicker() {
 function Preflight({ session }: Props) {
   const { preferences, online, setOnline, configured } = useStore()
   const router = useRouter()
-  const { level, part, mode, set } = session.props
+  const { level, part, mode, set, drill } = session.props
+  const [browserSpeech, allowBrowser] = useState(false)
+  const [supported] = useState(supportsBrowserSpeech)
   const { input, phase, checked, notice, retell } = session.snapshot()
-  const check = input !== 'text' && input !== 'partner' && !checked
+  const voice = input === 'vad' || input === 'ptt'
+  const check = voice && !checked
+  const topic = findDrill(drill?.id)?.topic
   const testing = phase === 'checking'
-  const begin = () => session.start(configured && online, preferences.speed, preferences.captions)
+  const aiEnabled = configured && online && input !== 'partner'
+  const browserEnabled = voice && !aiEnabled && supported && browserSpeech
+  const begin = () => session.start(aiEnabled, preferences.speed, preferences.captions, browserEnabled)
   return (
     <>
       <header className="sp-top">
-        <Link href={part ? '/practice' : '/'} className="icon-btn" aria-label="Go back"><ArrowLeft /></Link>
-        <span>{names[level]} <span aria-hidden>·</span> {part ? 'Quick practice' : mode === 'exam' ? 'Real exam mode' : 'Practice mode'}</span>
+        <Link href={session.returnPath} className="icon-btn" aria-label="Go back"><ArrowLeft /></Link>
+        <span>{levelNames[level]} <span aria-hidden>·</span> {drill ? 'Question drill' : part ? 'Quick practice' : mode === 'exam' ? 'Real exam mode' : 'Practice mode'}</span>
         <SettingsButton />
       </header>
       <section className="sp-start sp-panel">
@@ -81,34 +97,39 @@ function Preflight({ session }: Props) {
             : 'Say “Hello, Ms Clara!” for two seconds.'}
         </p>
         {testing ? (
-          <div className="sp-meter" aria-label="Microphone volume" role="img"><div /></div>
+          <Meter />
         ) : (
           <InputPicker input={input} choose={choice => session.select(choice)} />
         )}
         {notice && <p className="sp-note" role="alert">{notice}</p>}
         <div className="sp-options">
-          {part ? (
-            <span>{session.names[part - 1]}</span>
+          {drill || part ? (
+            <span>{drill ? 'One question' + (topic ? ' · ' + topic : '') : session.names[session.snapshot().turn.part - 1]}</span>
           ) : (
             <label className="sp-set">
               <span className="sr-only">Choose a test set</span>
               <select value={set} disabled={testing} onChange={e => router.replace(`/exam/${level}?mode=${mode}&set=${e.target.value}`)}>
-                {[1, 2, 3].map(n => <option key={n} value={n}>Test set {n}</option>)}
+                {setNumbers(level).map(n => <option key={n} value={n}>Test set {n}</option>)}
               </select>
             </label>
           )}
-          <SpeedPicker />
+          {session.turns.some(turn => turn.visual) && mode === 'practice' && (
+            <label className="sp-extra">
+              <input type="checkbox" aria-label="Audio descriptions · Listen and retell" checked={retell} onChange={e => session.retell(e.target.checked)} />
+              <span>Audio descriptions</span>
+            </label>
+          )}
         </div>
-        {session.turns.some(turn => turn.visual) && mode === 'practice' && (
-          <label className="sp-extra">
-            <input type="checkbox" checked={retell} onChange={e => session.retell(e.target.checked)} />
-            <span>Listen and retell · Audio descriptions</span>
-          </label>
-        )}
         {configured && input !== 'partner' && (
           <label className="sp-opt-in">
             <input type="checkbox" checked={online} onChange={e => setOnline(e.target.checked)} />
-            <span><strong>Grown-ups only</strong> · I agree to send speech and typed answers to OpenAI for a live conversation and feedback this visit.</span>
+            <span><strong>Grown-ups only</strong> · Allow OpenAI to process spoken and typed answers for live feedback this visit.</span>
+          </label>
+        )}
+        {voice && !aiEnabled && supported && (
+          <label className="sp-opt-in">
+            <input type="checkbox" checked={browserSpeech} onChange={e => allowBrowser(e.target.checked)} />
+            <span><strong>Grown-ups only</strong> · Allow browser speech recognition this session. Audio may go to the browser’s speech service.</span>
           </label>
         )}
         {testing ? (
@@ -120,9 +141,9 @@ function Preflight({ session }: Props) {
         )}
         <div className="sp-privacy">
           {input === 'partner' || input === 'text' ? <span>Your microphone will stay off.</span> :
-            <span>{!online && 'Listen back and check your answer. '}Recordings stay in memory until you leave.</span>}
+            <span>{!aiEnabled && !browserEnabled && (supported ? 'Listen back and check your answer. ' : 'Speech recognition is unavailable here. You can listen back or type. ')}Recordings stay in memory until you leave.</span>}
           {!configured && <details>
-            <summary>On-device mode <CircleHelp size={16} aria-hidden /></summary>
+            <summary>About online AI <CircleHelp size={16} aria-hidden /></summary>
             For live AI conversation, a grown-up can set <code>OPENAI_API_KEY</code> in the server’s <code>.env.local</code> file and restart the app. You can practise here without a key.
           </details>}
         </div>
@@ -158,11 +179,15 @@ function BreakDialog({ session }: Props) {
         </>
       )}
       <div className="sp-row">
-        <Link href={session.props.part ? '/practice' : '/'} onClick={() => session.dispose()} className="secondary">End session</Link>
+        <Link href={session.returnPath} onClick={() => session.dispose()} className="secondary">End session</Link>
         <button className="primary" onClick={resume}><Play size={19} /> Resume</button>
       </div>
     </dialog>
   )
+}
+
+function Meter() {
+  return <div className="sp-meter" role="meter" aria-label="Microphone volume" aria-valuenow={0} aria-valuemin={0} aria-valuemax={100}><div /></div>
 }
 
 function Speaker({ session }: Props) {
@@ -172,11 +197,11 @@ function Speaker({ session }: Props) {
   const thinking = voice === 'thinking'
   const status = phase === 'connecting' ? 'Getting ready…'
     : phase === 'grading' ? 'Making your report…'
-    : phase === 'review' ? 'Listen to your answer'
+    : phase === 'review' ? input === 'partner' ? 'Check together' : 'Listen to your answer'
     : thinking ? 'Thinking…'
     : talking ? `${session.role} is speaking`
     : phase === 'feedback' ? 'Your turn is complete'
-    : recording ? 'Recording your voice'
+    : recording ? 'Listening… Recording'
     : input === 'vad' ? 'Your turn · Listening' : 'Your turn'
   const Icon = talking ? Volume2 : recording ? Mic : input === 'text' ? Keyboard : Headphones
   return (
@@ -189,15 +214,27 @@ function Speaker({ session }: Props) {
 }
 
 function Transcript({ session }: Props) {
-  const { history, childCaption, spokenCaption, voice } = session.snapshot()
+  const { history, recognised, spokenCaption, voice } = session.snapshot()
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = box.current!
-    node.scrollTop = node.scrollHeight
-  }, [history, childCaption, spokenCaption])
+    const line = node.lastElementChild
+    // Keep the whole current prompt visible, even when it wraps after zoom
+    // or orientation changes. Earlier turns remain available by scrolling.
+    function reveal() {
+      node.style.setProperty('--current-line', (line?.clientHeight ?? 0) + 10 + 'px')
+      node.scrollTop = node.scrollHeight
+    }
+    reveal()
+    if (!line) return
+    const observer = new ResizeObserver(reveal)
+    observer.observe(line)
+    return () => observer.disconnect()
+  }, [history, recognised])
   return (
     <div className="sp-transcript" role="log" aria-label="Live captions" aria-live="polite" ref={box} tabIndex={0}>
       {history.map(({ name, text }, i) => {
+        if (i === recognised) return null
         const current = i === history.length - 1
         return (
           <p key={i} className={current ? 'sp-current' : undefined}>
@@ -205,7 +242,24 @@ function Transcript({ session }: Props) {
           </p>
         )
       })}
-      {childCaption && <p><b>You</b> {childCaption}</p>}
+    </div>
+  )
+}
+
+function SpokenAnswer({ session }: Props) {
+  const { captions, childCaption, history, recognised } = session.snapshot()
+  const partial = captions && childCaption
+  const text = partial || (recognised !== undefined && history[recognised]?.text)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = box.current
+    if (node) node.scrollTop = node.scrollHeight
+  }, [text])
+  if (!text) return null
+  return (
+    <div ref={box} className="sp-utterance" tabIndex={0} role="status" aria-live={partial ? 'off' : 'polite'}>
+      <strong>{partial ? 'I hear' : 'You said'}</strong>{' '}
+      <span>{text}</span>
     </div>
   )
 }
@@ -231,6 +285,8 @@ function Review({ session }: Props) {
   if (transcribe) return <AnswerBox session={session} />
   const question = turn.visual?.kind === 'card' && turn.visual.asking ? 'Did you ask for the missing detail?'
     : turn.visual?.kind === 'difference' ? 'Did you explain what changed?'
+    : turn.phase === 'comparison' ? 'Did you compare the two pictures?'
+    : turn.phase === 'decision' ? 'Did you agree on a choice together?'
     : turn.visual?.kind === 'story' ? 'Did you tell this part of the story?'
     : 'Was your answer clear to the listener?'
   return (
@@ -304,20 +360,27 @@ function VoiceInput({ session }: Props) {
         onClick={e => { if (!hold || !e.detail) session.toggleMic() }}>
         {recording ? <Square size={20} /> : <Mic size={24} />} {label}
       </button>
-      <button className="secondary" onClick={() => session.typeInstead()} aria-label="Type instead"><Keyboard size={21} /> Type</button>
+      <button className="secondary sp-type-instead" onClick={() => session.typeInstead()} aria-label="Type instead"><Keyboard size={21} /> <span>Type</span></button>
     </div>
   )
 }
 
 function Controls({ session }: Props) {
-  const { phase, turn, retry, input, voice, hints, captions, index } = session.snapshot()
+  const { phase, turn, retry, input, voice, hints, captions, index, provider } = session.snapshot()
   const { preferences } = useStore()
   const isFinal = index === session.turns.length - 1
   const canAnswer = phase === 'turn' || phase === 'review'
   return (
     <div className="sp-controls">
       <Speaker session={session} />
+      {(input === 'vad' || input === 'ptt') && (
+        <div className="sp-source">
+          <span role="status">{providers[provider]}</span>
+          {phase === 'turn' && (voice === 'recording' || voice === 'listening') && <Meter />}
+        </div>
+      )}
       {captions && <Transcript session={session} />}
+      <SpokenAnswer session={session} />
       {canAnswer && (hints || session.cue) && (
         <div role="status" className="sp-help">
           {session.cue && <p>{session.cue}</p>}
@@ -367,14 +430,22 @@ function Stage({ session }: Props) {
   const { phase, turn, paused, notice, celebrate, index } = session.snapshot()
   const { mode } = session.props
   const seconds = session.timeLeft
-  const timed = mode === 'exam' || turn.visual?.kind === 'photo'
+  const timed = mode === 'exam' || turn.visual?.kind === 'photo' || Boolean(turn.phaseSeconds)
   const ready = phase !== 'grading' && phase !== 'connecting'
-  const title = session.names[turn.part - 1]
+  const title = session.props.drill ? 'Question drill' : session.names[turn.part - 1]
+  const topic = findDrill(session.props.drill?.id)?.topic
   return (
     <>
       <header className="sp-top">
-        <span className="sp-part">Part {turn.part} of {session.names.length}</span>
+        <span className="sp-part">
+          {session.props.drill ? levelNames[session.props.level] : <>Part {turn.part} of {session.names.length}</>}
+          {celebrate && <span role="status" className="sp-celebrate">
+            <Sparkles size={18} aria-hidden />
+            <span className="sr-only">Part {turn.part - 1} complete!</span>
+          </span>}
+        </span>
         {timed && <span className="sp-clock" role="timer"><Timer size={18} />
+          {turn.phase && <span>{phases[turn.phase]}</span>}
           {seconds ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : 'Finish your turn'}
         </span>}
         <button className="icon-btn" onClick={session.pause} aria-keyshortcuts="Escape" aria-label="Pause or end session">
@@ -384,10 +455,11 @@ function Stage({ session }: Props) {
       {ready ? (
         <section className="sp-board">
           <h1>{title}</h1>
+          {topic && <p className="sp-topic">{topic}</p>}
           {session.snapshot().retell && <p>Listen and retell · Audio descriptions</p>}
-          <div className="sp-progress" role="progressbar" aria-label="Question" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={session.turns.length}>
+          {!session.props.drill && <div className="sp-progress" role="progressbar" aria-label="Question" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={session.turns.length}>
             <div style={{ width: (index + 1) / session.turns.length * 100 + '%' }} />
-          </div>
+          </div>}
           {turn.visual && <div className="sp-visual"><ExamVisual turn={turn} mock={mode === 'exam'} /></div>}
           <div className={turn.visual ? 'sp-panel sp-task' : 'sp-panel sp-task sp-no-picture'}>
             {!paused && <Controls session={session} />}
@@ -395,9 +467,8 @@ function Stage({ session }: Props) {
           {notice && <p role="status" className="sp-note">{notice}</p>}
         </section>
       ) : (
-        <section className="sp-busy sp-panel"><h1>{phase === 'grading' ? 'Well done!' : 'Let’s begin'}</h1><Speaker session={session} /></section>
+        <section className="sp-busy sp-panel"><h1>{phase === 'grading' ? 'Well done!' : 'Let’s begin'}</h1><Speaker session={session} /><SpokenAnswer session={session} /></section>
       )}
-      {celebrate && <p role="status" className="sp-celebrate"><Sparkles size={24} /> Part {turn.part - 1} complete!</p>}
       {paused && <BreakDialog session={session} />}
     </>
   )
@@ -408,9 +479,13 @@ export default function ExamStage(props: ExamProps) {
   const [session] = useState(() => new SpeakingSession(props, preferences))
   const view = useSyncExternalStore(session.subscribe, session.snapshot, session.snapshot)
   const root = useRef<HTMLElement>(null)
-  useEffect(() => { session.setCompletion(props.onComplete) }, [session, props.onComplete])
+  useEffect(() => { session.setHandlers(props) }, [session, props])
   useEffect(() => {
-    session.watchLevel(value => root.current?.style.setProperty('--voice-level', String(Math.max(0, Math.min(1, value)))))
+    session.watchLevel(value => {
+      const level = Math.max(0, Math.min(1, value))
+      root.current?.style.setProperty('--voice-level', String(level))
+      root.current?.querySelector('[role=meter]')?.setAttribute('aria-valuenow', String(Math.round(100 * level)))
+    })
     const clock = window.setInterval(session.tick, 250)
     function keydown(event: KeyboardEvent) {
       if (session.snapshot().paused || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return

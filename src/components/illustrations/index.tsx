@@ -4,17 +4,18 @@ import Image from 'next/image'
 import { memo, useState } from 'react'
 import type { Turn, Visual } from '@/lib/exam'
 import { Differences } from './Differences'
+import { Scene } from './Scenes'
+import { photographs } from './assets'
 import { StoryPicture } from './Stories'
 import { Tile } from './Tiles'
 import { Zoom } from './Zoom'
 import styles from './Pictures.module.css'
 
 type Art = Exclude<Visual, {kind: 'difference'}>
-const names: Record<string, string> = { hat: 'Mia and Sam', cake: 'Tom and Eva', puppy: 'Lily and Ben' }
-
 function Pictures({ picture }: { picture: Art }) {
   const [selected, select] = useState<number | null>(null)
   const [open, enlarge] = useState(false)
+  const [illustrated, showIllustration] = useState(false)
   const pick = (index: number) => {
     select(index)
     enlarge(true)
@@ -39,27 +40,49 @@ function Pictures({ picture }: { picture: Art }) {
     </figure>
   }
   if (picture.kind === 'photo') {
-    const image = <Image unoptimized src={'/'+picture.scene+'.webp'} width={1200} height={800} alt={picture.description}/>
-    return <>
-      <button className={styles.photo} onClick={()=>pick(0)} type="button">
-        <span className="sr-only">Enlarge photo. </span>{image}
+    const hasPhoto = photographs.includes(picture.scene)
+    const image = illustrated || !hasPhoto ? <Scene {...picture}/> :
+      <Image unoptimized src={'/'+picture.scene+'.webp'} width={1200} height={800} alt={picture.description}/>
+    return <figure>
+      <button className={styles.photo} onClick={()=>pick(0)} type="button" aria-haspopup="dialog">
+        <span className="sr-only">Enlarge picture. </span>{image}
       </button>
-      {open && <Zoom title="Your photograph" dismiss={()=>enlarge(false)}>{image}</Zoom>}
-    </>
+      {hasPhoto && <figcaption>
+        <button className={styles.toggleImage} type="button" onClick={()=>showIllustration(!illustrated)}>
+          {illustrated ? 'Show photograph' : 'Show illustration'}
+        </button>
+      </figcaption>}
+      {open && <Zoom title="Your picture" dismiss={()=>enlarge(false)}>{image}</Zoom>}
+    </figure>
+  }
+  if (picture.kind === 'comparison') {
+    return <figure className={styles.comparison} aria-label="Compare the pictures">
+      {picture.scenes.map((scene, i) => <button type="button" key={scene.scene}
+        onClick={()=>pick(i)} aria-pressed={selected===i} aria-haspopup="dialog"
+        aria-label={`Enlarge picture ${i+1}. ${scene.description}`}>
+        <Scene {...scene} />
+        <span>{i+1}</span>
+      </button>)}
+      {open && selected !== null &&
+        <Zoom title={`Picture ${selected+1}`} dismiss={()=>enlarge(false)}>
+          <Scene {...picture.scenes[selected]}/>
+        </Zoom>}
+    </figure>
   }
   const story = picture.kind === 'story'
   const subjects = story ? picture.panels : picture.items
-  function graphic(index: number) {
+  const graphic = (index: number) => {
     // Four-picture quick practice skips the middle beat of the five-picture story.
     const beat = index + (subjects.length === 4 && index > 1 ? 2 : 1)
     return picture.kind === 'story' ?
       <StoryPicture scene={picture.scene} beat={beat}/> :
-      <Tile subject={subjects[index]} index={index}/>
+      <Tile subject={picture.icons?.[index] ?? subjects[index]} index={index}/>
   }
   return <figure>
     {story && <figcaption className={styles.title}>
-      <strong>{picture.title}</strong>{picture.scene !== 'puppy' && ` · ${names[picture.scene]}`}
+      <strong>{picture.title}</strong>{!picture.characters.every(name => picture.title.includes(name)) && ` · ${picture.characters.join(' and ')}`}
     </figcaption>}
+    {!story && picture.question && <figcaption className={styles.title}><strong>{picture.question}</strong></figcaption>}
     <div className={story ? styles.story : styles.tiles}>
       {subjects.map((subject,i)=><button type="button" key={subject} onClick={()=>pick(i)}
         aria-label={story ? `Enlarge picture ${i+1}. ${subject}` : `Enlarge picture. ${subject}`}

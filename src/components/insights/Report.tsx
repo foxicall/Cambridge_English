@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, Printer, Shield, Sparkles, Star } from 'lucide-react'
-import { getExam, partNames, quickTurns } from '@/lib/exam'
+import { drillHref, findDrill, nextDrill } from '@/lib/drills'
+import { getExam, mockTurns, partNames, quickTurns } from '@/lib/exam'
 import { useStore } from '@/lib/store'
 import type { Session } from '@/lib/types'
 import { dateLabel, duration, labels, scoreLabel, sessionLabel } from './history'
@@ -15,6 +16,7 @@ type Props = {
   recordings?: Record<string, Blob>
   online?: boolean
   archived?: boolean
+  topic?: string
 }
 
 function Awards({ score, flyers }: { score: number; flyers: boolean }) {
@@ -28,7 +30,7 @@ function Awards({ score, flyers }: { score: number; flyers: boolean }) {
   )
 }
 
-export default function Report({ session, recordings = {}, online, archived = false }: Props) {
+export default function Report({ session, recordings = {}, online, topic, archived = false }: Props) {
   const { profile } = useStore()
   const player = useReviewAudio(online)
   const { level, evaluation: result } = session
@@ -39,7 +41,9 @@ export default function Report({ session, recordings = {}, online, archived = fa
   const reviewed = observed.filter(o => o.outcome !== 'Unobserved').length
   const evidence = { self: 'Self-review', human: 'Partner review', local: 'Local check', ai: 'AI review' }
   const reviewTypes = new Set(observed.map(o => evidence[o.evidence]))
-  const turns = session.part ? quickTurns(exam, session.part) : exam.turns
+  const drill = findDrill(session.drillId)
+  const turns = drill ? [drill] : session.part ? quickTurns(exam, session.part)
+    : session.mode === 'exam' ? mockTurns(exam) : exam.turns
   const clips = turns.filter(t => recordings[t.id])
   return (
     <main className={css.page}>
@@ -56,7 +60,7 @@ export default function Report({ session, recordings = {}, online, archived = fa
         <div>
           <p className={css.kicker}>{labels[level]} · {sessionLabel(session)}</p>
           <h1>{archived ? profile.name + '’s report' : 'Well done, ' + profile.name + '!'}</h1>
-          <p>{exam.title} · {dateLabel(session.date)}</p>
+          <p>{drill?.topic ?? exam.title} · {dateLabel(session.date)}</p>
           {session.seconds > 0 && <p>{duration(session.seconds)} of speaking</p>}
         </div>
         <div className={css.award}>
@@ -90,7 +94,7 @@ export default function Report({ session, recordings = {}, online, archived = fa
 
       {result.upgrades.length > 0 && (
         <section className={css.panel}>
-          <h2>{result.source === 'ai' ? 'Sentence upgrades' : 'Example answers'}</h2>
+          <h2>Sentence upgrades</h2>
           <p>Listen to the new sentence, then try saying it yourself.</p>
           {result.upgrades.map(({ turnId, said, better }, i) => (
             <article key={turnId} className={css.upgrade}>
@@ -100,7 +104,7 @@ export default function Report({ session, recordings = {}, online, archived = fa
                 {recordings[turnId] && <Playback player={player} sound={recordings[turnId]} label="Hear my answer" description={'Answer ' + (i + 1)} />}
               </div>
               <div>
-                <h3 className={css.kicker}>{flyers && result.source === 'ai' ? '5-shield version' : 'Try this version'}</h3>
+                <h3 className={css.kicker}>{flyers && result.source === 'ai' ? '5-shield version' : 'Upgraded version'}</h3>
                 <p><strong>“{better}”</strong></p>
                 <div className={css.actions}>
                   <Playback player={player} sound={better} label="Listen" description={'Sentence ' + (i + 1)} />
@@ -125,7 +129,7 @@ export default function Report({ session, recordings = {}, online, archived = fa
                 <summary>Review each turn</summary>
                 <ol className={css.notes}>
                   {observed.map((o, index) => (
-                    <li key={index}>{partNames[level][o.part - 1]} · {o.outcome} · {evidence[o.evidence]}</li>
+                    <li key={index}>{drill?.topic ?? partNames[level][o.part - 1]} · {o.outcome} · {evidence[o.evidence]}</li>
                   ))}
                 </ol>
               </details>
@@ -188,8 +192,18 @@ export default function Report({ session, recordings = {}, online, archived = fa
         </details>
       )}
 
+      {drill && <section className={css.panel}>
+        <h2>Try another way to say it</h2>
+        <p>{drill.prompt}</p>
+        <p><strong>{drill.model}</strong></p>
+        <div className={css.actions}>
+          <Playback player={player} sound={drill.model} label="Hear example" />
+          <Shadow player={player}/>
+        </div>
+      </section>}
       <div className={css.actions + ' ' + css.noPrint}>
-        <Link className="primary" href={archived ? '/progress' : '/'}>{archived ? 'Back to progress' : 'Finish'}</Link>
+        {drill && !archived && <Link className="primary" href={drillHref(nextDrill(level, profile.seenDrills, topic),topic)}>Next question <ArrowRight size={20}/></Link>}
+        <Link className={drill && !archived ? 'secondary' : 'primary'} href={archived ? '/progress' : '/'}>{archived ? 'Back to progress' : 'Finish'}</Link>
         <Link className="secondary" href={archived ? '/practice' : '/progress'}>{archived ? 'Quick practice' : 'My progress'}</Link>
       </div>
     </main>

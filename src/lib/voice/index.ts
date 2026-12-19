@@ -1,33 +1,24 @@
-import { abortable, abortError, microphone, rootMeanSquare, splitTake, Take } from "./audio"
+import { abortable, abortError, microphone, rootMeanSquare, Take } from "./audio"
 import { playPrompt } from "./speech"
-import { timedFetch } from "./network"
-import { Realtime } from "./realtime"
+import { BrowserRecognition, supportsBrowserSpeech } from "./recognition"
+import { transcribe, UploadRecording } from "./transcribe"
+import { Realtime, silenceMs } from "./realtime"
 
+export { supportsBrowserSpeech } from "./recognition"
 export { audioSample, recordLocal } from "./audio"
 export { speak, stopSpeaking } from "./speech"
 
+export type VoiceProvider = "realtime" | "http" | "browser" | "local"
 export type VoiceStatus = "idle" | "speaking" | "listening" | "recording" | "thinking"
 type Mode = "vad" | "ptt"
 type VoiceEvents = {
+  onProvider?: (provider: VoiceProvider) => void
   onLevel: (level: number) => void
   onStatus: (status: VoiceStatus) => void
   onCaption: (text: string, who: "child" | "examiner") => void
   onAnswer: (text: string, blob: Blob, seconds: number) => void
   onFallback: (message: string) => void
   onError: (message: string) => void
-}
-
-async function transcribe(take: Blob, signal: AbortSignal) {
-  const transcript: string[] = []
-  for (const chunk of splitTake(take)) {
-    const body = new FormData()
-    body.set("audio", chunk, "answer.wav")
-    const response = await timedFetch("/api/stt", { method: "POST", body }, signal, 20000)
-    const { text } = await response.json()
-    if (typeof text !== "string" || !text.trim()) throw Error("No speech detected.")
-    transcript.push(text.trim())
-  }
-  return transcript.join(" ")
 }
 
 const displayLevel = (rms: number) => Math.min(1, Math.sqrt(7 * rms))
@@ -43,7 +34,10 @@ export class VoiceEngine {
   private speed = 1
   private online = false
   private armed = false
-  private extended = false
+  private browserSpeech = false
+  private recognition?: BrowserRecognition
+  private upload = new UploadRecording()
+  private words: string[] = []
   private take = new Take()
   private quiet = 0
   private voiced = 0
@@ -75,7 +69,7 @@ export class VoiceEngine {
     }
   }
 
-  async connect(mode: Mode, speed: number, online = false) {
+  async connect(mode: Mode, speed: number, online = false, browserSpeech = false) {
     this.pause()
     this.mode = mode
     this.speed = speed
@@ -90,7 +84,13 @@ export class VoiceEngine {
     })
     if (signal.aborted) { mic.close(); throw abortError() }
     this.mic = mic
-    if (!online) return
+    this.browserSpeech = !online && browserSpeech && supportsBrowserSpeech()
+    if (!online) {
+      this.events.onProvider?.(this.browserSpeech ? "browser" : "local")
+      if (browserSpeech && !this.browserSpeech)
+        this.events.onFallback("Browser speech recognition is unavailable. Listen back or type instead.")
+      return
+    }
     try {
       const rtc = new Realtime(mic.stream, mic.context, mode, {
         start: () => this.startRecording(),
@@ -100,6 +100,7 @@ export class VoiceEngine {
       })
       this.rtc = rtc
       await rtc.open(speed, signal)
+      if (this.rtc === rtc && !signal.aborted) this.events.onProvider?.("realtime")
     } catch {
       if (signal.aborted) throw abortError()
       this.fallback()
@@ -109,7 +110,24 @@ export class VoiceEngine {
   private fallback() {
     this.rtc?.close()
     this.rtc = undefined
-    this.events.onFallback("Live audio is unavailable. We’ll take turns instead.")
+    this.events.onProvider?.("http")
+    this.events.onFallback("Live speech is unavailable. I’ll show your words after each turn.")
+  }
+
+  private capture() {
+    if (!this.mic || !this.armed) return
+    if (this.online) this.upload.start(this.mic.stream)
+    if (!this.browserSpeech || this.recognition) return
+    this.recognition = new BrowserRecognition({
+      started: () => this.startRecording(),
+      caption: text => this.events.onCaption(text, "child"),
+      fallback: message => {
+        this.browserSpeech = false
+        this.events.onProvider?.("local")
+        this.events.onFallback(message)
+      },
+    })
+    this.recognition.start()
   }
 
   // Keep a rolling local onset buffer for VAD. During WebRTC playback
@@ -134,8 +152,8 @@ export class VoiceEngine {
     this.quiet = rms < 0.008 ? this.quiet + duration : 0
     // Server VAD normally commits first. If it never arrives (loss of
     // connectivity), the in-memory take still goes through Whisper.
-    const threshold = (this.extended ? 8 : 6) + (this.rtc ? 1.25 : 0)
-    if (this.quiet >= threshold) void this.submit(false)
+    const threshold = silenceMs + (this.rtc ? 250 : 0)
+    if (1000 * this.quiet >= threshold) void this.submit(false)
   }
 
   private cancelTurn() {
@@ -143,19 +161,22 @@ export class VoiceEngine {
     this.playback?.abort()
     this.turn.abort()
     this.rtc?.reset()
+    this.recognition?.cancel()
+    this.recognition = undefined
+    this.upload.cancel()
     this.take = new Take()
     this.peak = this.voiced = this.quiet = 0
   }
 
-  async speak(text: string, slow = false, arm = true, partner = false, extended = false) {
+  async speak(text: string, slow = false, arm = true, partner = false, words: string[] = []) {
     if (!this.mic) return
     this.cancelTurn()
     this.turn = new AbortController()
     this.playback = new AbortController()
     const { signal } = this.playback
-    this.extended = extended
+    this.words = words
     this.armed = arm
-    if (arm) this.rtc?.arm(extended)
+    if (arm) this.rtc?.arm()
     this.status("speaking")
     const caption = (words: string) => {
       if (!signal.aborted) this.events.onCaption(words, "examiner")
@@ -182,18 +203,22 @@ export class VoiceEngine {
     if (signal.aborted) return
     caption(text)
     this.status(arm ? "listening" : "idle")
+    if (arm && this.mode === "vad") this.capture()
     this.events.onLevel(0)
   }
 
-  listen() {
+  listen(words = this.words) {
     if (!this.mic || this.state === "thinking" || this.state === "recording") return
     this.playback?.abort()
+    this.words = words
     if (!this.armed) {
+      this.cancelTurn()
       this.turn = new AbortController()
       this.armed = true
-      this.rtc?.arm(this.extended)
+      this.rtc?.arm()
     }
     this.status("listening")
+    if (this.mode === "vad") this.capture()
   }
 
   press() {
@@ -208,6 +233,7 @@ export class VoiceEngine {
     this.playback?.abort()
     this.quiet = 0
     this.status("recording")
+    this.capture()
   }
 
   release() {
@@ -221,15 +247,16 @@ export class VoiceEngine {
     const take = this.take.finish(Math.max(0, this.quiet - 0.3))
     const seconds = (take.size - 44) / 32000
     this.events.onLevel(0)
-    if (seconds < 0.15 || (this.peak < 0.002 && !serverCommitted)) {
+    if (seconds < 0.15 || (this.peak < 0.002 && !serverCommitted && !this.recognition)) {
       this.events.onFallback("I couldn’t hear that. Try speaking a little closer.")
       this.cancelTurn()
       this.listen()
       return
     }
     this.status("thinking")
-    let text = ""
-    if (this.rtc) {
+    const compressed = this.upload.finish()
+    let text = this.recognition ? await this.recognition.finish() : ""
+    if (this.rtc && !signal.aborted) {
       try {
         text = await this.rtc.transcript(serverCommitted, signal)
       } catch {
@@ -237,10 +264,15 @@ export class VoiceEngine {
       }
     }
     if (!text && this.online && !signal.aborted) {
+      if (this.rtc) this.fallback()
       try {
-        text = await transcribe(take, signal)
+        const audio = await compressed
+        if (signal.aborted) return
+        if (!audio)
+          this.events.onFallback("I’ll use your recording to check the words instead.")
+        text = await transcribe(audio ?? take, this.words, signal)
       } catch {
-        if (!signal.aborted) this.events.onFallback("I didn’t catch all the words. Listen back and type what you said.")
+        if (!signal.aborted) this.events.onFallback("I couldn’t check your words. Listen back, try again or type your answer.")
       }
     }
     if (signal.aborted) return

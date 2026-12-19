@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { Suspense, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, ChevronRight, Download, Flame, Mic, NotebookTabs, Shield, Star, Trash2, Upload } from 'lucide-react'
-import { getExam, partNames } from '@/lib/exam'
+import { findDrill } from '@/lib/drills'
+import { getExam, partNames, setCounts } from '@/lib/exam'
 import { useSearchParams } from 'next/navigation'
 import Report from '@/components/insights/Report'
 import Resources from '@/components/insights/Resources'
@@ -93,10 +94,10 @@ function ProgressForLevel({ profile, sessions }: { profile: Profile; sessions: S
   const levels = [...new Set([profile.level, ...sessions.map(s => s.level)])]
   const [selection, setLevel] = useState(profile.level)
   const level = levels.includes(selection) ? selection : profile.level
-  const history = sessions.filter(s => s.level === level && s.variant !== 'retell')
+  const history = sessions.filter(s => s.level === level && s.variant !== 'retell' && s.variant !== 'drill')
   const next = nextPart(history)
   const part = next ?? 1
-  const set = history[0] ? history[0].set % 3 + 1 : 1
+  const set = history[0] ? history[0].set % setCounts[level] + 1 : 1
   const rows = trends(history)
   return (
     <>
@@ -154,7 +155,7 @@ function SessionHistory({ sessions }: { sessions: Session[] }) {
         return (
           <Link className={css.reportLink} href={'/progress?report=' + encodeURIComponent(s.id)} key={s.id}>
             <div>
-              <h3>{labels[s.level]} · {getExam(s.level, s.set).title}</h3>
+              <h3>{labels[s.level]} · {findDrill(s.drillId)?.topic ?? getExam(s.level, s.set).title}</h3>
               <p>{sessionLabel(s)} · {dateLabel(s.date)}</p>
             </div>
             <span>

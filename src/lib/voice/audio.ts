@@ -56,10 +56,13 @@ export async function microphone(
   // Start the context from the original tap, before the permission dialogue.
   const context = new AudioContext()
   let stream: MediaStream | undefined
-  let node: AudioWorkletNode | undefined
+  let node: AudioWorkletNode | ScriptProcessorNode | undefined
   function close() {
     stream?.getTracks().forEach(track => track.stop())
-    node?.port.close()
+    if (node && "port" in node) {
+      node.onprocessorerror = null
+      node.port.close()
+    } else if (node) node.onaudioprocess = null
     node?.disconnect()
     if (context.state !== "closed") void context.close().catch(() => undefined)
     signal.removeEventListener("abort", close)
@@ -78,19 +81,33 @@ export async function microphone(
     stream = await abortable(request, signal)
     if (signal.aborted) { close(); throw abortError() }
     const source = context.createMediaStreamSource(stream)
-    const url = URL.createObjectURL(new Blob([worklet], { type: "text/javascript" }))
-    try {
-      const deadline = withTimeout(signal, 5000)
-      await abortable(Promise.all([resumed, context.audioWorklet.addModule(url)]), deadline)
-      if (context.state !== "running") throw Error("Microphone interrupted.")
-    } finally {
-      URL.revokeObjectURL(url)
+    const deadline = withTimeout(signal, 5000)
+    await abortable(resumed, deadline)
+    if (context.state !== "running") throw Error("Microphone interrupted.")
+    if (context.audioWorklet && typeof AudioWorkletNode === "function") {
+      const url = URL.createObjectURL(new Blob([worklet], { type: "text/javascript" }))
+      try {
+        await abortable(context.audioWorklet.addModule(url), deadline)
+        node = new AudioWorkletNode(context, "practice-capture")
+        node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
+          if (!signal.aborted) receive(data, context.sampleRate)
+        }
+        node.onprocessorerror = interrupted
+      } catch {
+        if (signal.aborted) throw abortError()
+      } finally {
+        URL.revokeObjectURL(url)
+      }
     }
-    node = new AudioWorkletNode(context, "practice-capture")
-    node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
-      if (!signal.aborted) receive(data, context.sampleRate)
+    if (!node) {
+      // Some older iPads have MediaRecorder but no AudioWorklet. Keep the
+      // same Web Audio level, VAD and WAV path with the legacy callback.
+      const legacy = context.createScriptProcessor(1024, 1, 1)
+      legacy.onaudioprocess = ({ inputBuffer }) => {
+        if (!signal.aborted) receive(inputBuffer.getChannelData(0).slice(), context.sampleRate)
+      }
+      node = legacy
     }
-    node.onprocessorerror = interrupted
     stream.getAudioTracks()[0].onended = interrupted
     source.connect(node)
     // The processor writes no output samples. There is no mic monitoring.

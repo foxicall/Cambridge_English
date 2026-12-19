@@ -1,13 +1,15 @@
 'use client'
 
 import {useEffect, useRef, useState} from 'react'
+import {flushSync} from 'react-dom'
 import Link from 'next/link'
-import {ArrowRight, Keyboard, Lightbulb, Mic, RotateCcw, Square, Star, Users, X} from 'lucide-react'
+import {ArrowRight, Keyboard, Lightbulb, Mic, RotateCcw, Star, Users, Volume2, X} from 'lucide-react'
 import {Zoom} from './illustrations/Zoom'
 import {ParkScene} from './illustrations/ParkScene'
 import {useStore} from '@/lib/store'
-import {localOutcome, localReply} from '@/lib/scoring/local'
-import {recordLocal, speak, stopSpeaking} from '@/lib/voice'
+import {localOutcome, localReply, safeForReview} from '@/lib/scoring/local'
+import ParkMicrophone from './ParkMicrophone'
+import {speak, stopSpeaking} from '@/lib/voice'
 import {getExam} from '@/lib/exam'
 import type {Observation, Outcome} from '@/lib/types'
 import './park.css'
@@ -29,6 +31,7 @@ export function usePark() {
     serial.current++
     stopSpeaking()
     setPlaying(false)
+    setNotice('')
   }
   function play(text:string,slow=false) {
     const token = ++serial.current
@@ -56,12 +59,14 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
   const [attempts,setAttempts] = useState(0)
   const [reply,setReply] = useState('')
   const [seconds,setSeconds] = useState(0)
-  const [kind,setKind] = useState<'choice'|'text'|'human'|'self'>('choice')
-  const [recording,setRecording] = useState(false)
+  const [kind,setKind] = useState<'choice'|'text'|'human'|'self'|'mic'|'spoken'>('choice')
+  const [checked,setChecked] = useState(false)
+  const [consent,setConsent] = useState(false)
+  const [said,setSaid] = useState('')
+  const microphone = kind === 'mic'
   const [clip,setClip] = useState('')
   const [observation,setObservation] = useState<Observation>()
   const [summary,setSummary] = useState('')
-  const control = useRef<AbortController | null>(null)
   const source = useRef('')
   const audio = useRef<HTMLAudioElement>(null)
   const main = useRef<HTMLElement>(null)
@@ -69,8 +74,6 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
   const question = prompts[index]
 
   function clear() {
-    control.current?.abort()
-    control.current = null
     if (source.current) URL.revokeObjectURL(source.current)
     source.current = ''
   }
@@ -78,7 +81,6 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
     main.current?.focus()
     const hidden = () => {
       if (document.hidden) {
-        control.current?.abort()
         audio.current?.pause()
         stopSpeaking()
       }
@@ -93,6 +95,7 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
     play(question,true)
   }
   function exit() {
+    if (microphone) flushSync(() => change('choice'))
     if (summary || confirm('Leave this warm-up? Completed pictures will be saved.')) close()
   }
   function hint() {
@@ -101,27 +104,43 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
     audio.current?.pause()
     play(cues[index])
   }
-  async function record() {
+  function change(input: 'choice'|'text'|'human'|'mic') {
+    stop()
     clear()
     setClip('')
+    setSeconds(0)
+    setSaid('')
+    setKind(input)
     setReply('')
-    setKind('self')
-    setRecording(true)
-    const controller = new AbortController()
-    control.current = controller
-    try {
-      const blob = await recordLocal(controller.signal,60)
-      if (control.current !== controller) return
-      source.current = URL.createObjectURL(blob)
-      setClip(source.current)
-      setSeconds(Math.max(0,(blob.size-44)/32000))
-    } catch {
-      setKind('choice')
-      setReply('Check your microphone permission, type or practise with someone.')
-    } finally {
-      setRecording(false)
+    setObservation(undefined)
+  }
+
+  function recorded(text:string, blob:Blob, duration:number, message:string) {
+    source.current = URL.createObjectURL(blob)
+    setClip(source.current)
+    setSeconds(duration)
+    if (!text) {
+      setKind('self')
+      setReply(message)
+      return
+    }
+    const answer = {turnId:turn.id,text,helped:help,seconds:duration,words:turn.words,part:1,prompt:question,input:'voice' as const}
+    const result = localReply(answer,'practice')
+    if (result.feedback === turn.prompt) {
+      change('choice')
+      repeat()
+      return
+    }
+    setKind('spoken')
+    if (safeForReview(text)) setSaid(text)
+    const outcome = localOutcome(answer)
+    review(outcome, result.feedback, /\b(sorry|actually|I mean)\b/i.test(text))
+    if (outcome === 'Independent' || outcome === 'With a hint') {
+      play(result.feedback === 'Yes, the dog is on the bench!' ? models[index] : result.feedback)
     }
   }
+
+  const evidence = kind === 'self' ? 'self' : kind === 'human' ? 'human' : 'local'
   function review(outcome:Outcome, feedback?:string, corrected = false) {
     if (outcome === 'Try again' || outcome === 'Unobserved') {
       setAttempts(attempts+1)
@@ -129,13 +148,15 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
       else setReply('Please try that again, or ask someone to listen.')
       return
     }
-    setObservation({turnId:turn.id,part:1,repair:corrected || repair || attempts>0,evidence:kind === 'text' ? 'local' : kind === 'self' ? 'self' : 'human',outcome})
+    setObservation({turnId:turn.id,part:1,repair:corrected || repair || attempts>0,evidence,outcome})
     setReply(feedback || (index ? 'You described the kite!' : 'You told me where the dog was. Can you tell me the whole idea?'))
   }
   function next() {
     stop()
     clear()
-    const result:Observation = observation ?? {turnId:turn.id,part:1,evidence:kind === 'text' ? 'local' : kind === 'human' ? 'human' : 'self',
+    setSaid('')
+    setClip('')
+    const result:Observation = observation ?? {turnId:turn.id,part:1,evidence,
       outcome:attempts && help ? 'Try again' : 'Unobserved'}
     if (!index) {
       savePark({observation:result,seconds})
@@ -144,7 +165,6 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
       setHelp(false)
       setRepair(false)
       setReply('')
-      setClip('')
       setKind('choice')
       setSeconds(0)
       setAttempts(0)
@@ -163,8 +183,11 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
   }
   return <main className="park" tabIndex={-1} ref={main} onKeyDown={e => {
     if (zoom) return
-    if (e.key === 'Escape') exit()
-    if (!summary && !recording && !(e.target instanceof HTMLInputElement)) {
+    if (e.key === 'Escape') {
+      if (microphone) change('choice')
+      else exit()
+    }
+    if (!summary && !microphone && !(e.target instanceof HTMLInputElement)) {
       if (e.key.toLowerCase()==='r') repeat()
       if (e.key.toLowerCase()==='h') hint()
     }
@@ -174,7 +197,7 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
       <button className="icon-btn shrink-0" aria-label="Close warm-up" onClick={exit}><X/></button>
     </div>
     <p>Today’s warm-up · 3 min</p>
-    <button className="park-art" aria-label="Enlarge the park picture" onClick={() => showZoom(true)}>
+    <button className="park-art" disabled={microphone} aria-label="Enlarge the park picture" onClick={() => showZoom(true)}>
       <ParkScene kite={!!index}/>
     </button>
     {zoom && <Zoom title="Your picture" dismiss={()=>showZoom(false)}><ParkScene kite={!!index}/></Zoom>}
@@ -185,18 +208,24 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
         <Link className="secondary" href="/exam/flyers?mode=practice&set=2&part=1">One more</Link></div>
     </> : <>
       <div aria-live="polite">
-        <p>{playing ? 'Ms Clara is speaking' : recording ? 'Listening' : observation ? 'Nice work!' : 'Your turn'}</p>
+        <p>{playing ? 'Ms Clara is speaking' : microphone ? 'Ms Clara says' : observation ? 'Nice work!' : 'Your turn'}</p>
         <h2>{question}</h2>
-        <p>{reply || notice}</p>
+        {reply && <p>{reply}</p>}{notice && <p>{notice}</p>}
       </div>
+      {said && <section className="park-upgrade" aria-label="Your answer" aria-live="polite">
+        <div><strong>You said</strong><p>{said}</p></div>
+        {observation && <div><strong>The full sentence</strong><p>{models[index]}</p>
+          <button onClick={() => {audio.current?.pause();play(models[index],true)}}><Volume2 aria-hidden/>Hear the full sentence</button></div>}
+      </section>}
       {clip && <audio aria-label="Listen to your answer" className="mx-auto max-w-full mt-3" ref={audio} controls src={clip} onPlay={stop}/>}
-      {recording ? <button className="primary mt-4" onClick={() => control.current?.abort()}><Square/>I’m done</button> :
+      {microphone ? <ParkMicrophone words={turn.words} checked={checked} setChecked={setChecked} consent={consent}
+        setConsent={setConsent} onAnswer={recorded} onSwitch={change}/> :
       observation ? <div className="park-row">
         <button className="primary" onClick={next}>{index ? 'Finish pictures' : 'Next picture'}<ArrowRight/></button>
-        <button className="secondary" onClick={() => {setObservation(undefined);setKind('choice');setReply('');setClip('');setSeconds(0)}}>Try again</button>
+        <button className="secondary" onClick={() => {setRepair(true);change('choice')}}>Try again</button>
       </div> : <>
         {kind === 'choice' && <div className="park-row">
-          <button className="primary" disabled={playing} onClick={record}><Mic/>Record my answer</button>
+          <button className="primary" disabled={playing} onClick={() => change('mic')}><Mic/>Record my answer</button>
           <button className="secondary" onClick={() => setKind('text')}><Keyboard/>Type</button>
           <button className="secondary" onClick={() => setKind('human')}><Users/>Practise with someone</button>
         </div>}
@@ -209,22 +238,23 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
           else review(localOutcome(answer),response.feedback,/\b(sorry|actually|I mean)\b/i.test(text))
           e.currentTarget.reset()
         }}><input aria-label="Your answer" name="text" autoComplete="off" placeholder="Your answer" required maxLength={240}/><button className="primary">Check</button></form>
+        : kind === 'spoken' ? <button className="primary mt-4" onClick={() => change('mic')}><Mic/>Try again</button>
         : kind !== 'choice' && <>
           <p className="mt-4">{kind === 'human' ? 'Ask your partner' : 'Listen back'} · Did you say where the {index ? 'kite' : 'dog'} was?</p>
           <div className="park-row">
             <button className="primary" onClick={() => review(help ? 'With a hint' : 'Independent')}>Yes</button>
-            <button className="secondary" onClick={() => {review('Try again');setKind('choice');setSeconds(0);setClip('')}}>Try again</button>
+            <button className="secondary" onClick={() => {change('choice');review('Try again')}}>Try again</button>
           </div>
         </>}
         {help && <p>{starter[index]} <button onClick={() => {setReply(models[index]);play(models[index])}}>Hear an example</button></p>}
         <div className="park-row">
           <button onClick={repeat}><RotateCcw/>Say that again</button>
           <button onClick={hint}><Lightbulb/>Help me start</button>
-          {kind !== 'choice' && <button onClick={() => {setKind('choice');setClip('');setSeconds(0)}}>Change input</button>}
+          {kind !== 'choice' && <button onClick={() => change('choice')}>Change input</button>}
           <button onClick={next}>Skip picture</button>
         </div>
       </>}
     </>}
-    {!recording && <Link className="park-full" href="/exam/flyers?mode=practice&set=1">Full Flyers practice <ArrowRight size={18}/></Link>}
+    {!microphone && <Link className="park-full" href="/exam/flyers?mode=practice&set=1">Full Flyers practice <ArrowRight size={18}/></Link>}
   </main>
 }

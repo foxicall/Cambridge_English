@@ -25,3 +25,11 @@
   .part-link span {grid-column:1/-1}
   .warm>div {min-width:0}
 }
+.practice-type {display:flex; padding:5px; gap:4px; margin-top:22px; background:var(--soft); border-radius:18px}
+.practice-type button {flex:1; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:14px; font-weight:850; padding:6px}
+.practice-type button[aria-pressed=true] {color:var(--blue); background:var(--paper); box-shadow:0 0 0 1px var(--blue)}
+.drill-panel {background:var(--paper); border-radius:24px; border:1px solid var(--line); padding:clamp(20px,5vw,42px); text-align:center}
+.drill-panel h2 {font-size:clamp(1.4rem,4vw,1.85rem); line-height:1.35; max-width:32ch; margin:16px auto 28px}
+.drill-panel p.drill-topic {color:var(--blue); font-weight:850}
+.drill-panel>p {font-size:1rem;margin-top:24px}
+@container (max-width:19rem) { .practice-type button svg,.drill-panel a svg {display:none} }

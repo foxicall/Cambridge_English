@@ -6,5 +6,5 @@ export default async function ExamPage({ params, searchParams }: PageProps<'/exa
   const route = examRoute((await params).level, await searchParams)
   if (!route) notFound()
   const { level, mode, set, part } = route
-  return <Exam key={[level, mode, set, part].join('-')} {...route} />
+  return <Exam key={[level, mode, set, part, route.drill?.id].join('-')} {...route} />
 }

@@ -1,0 +1,2054 @@
+[
+  {
+    "id": "flyers-drill-1",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "School",
+    "prompt": "How would you show a new pupil around your classroom?",
+    "words": [
+      "corner",
+      "projects",
+      "show"
+    ],
+    "model": "I’d take them to the reading corner first. Then I’d show them where we keep our projects.",
+    "rephrase": "Think about the desks. What example comes to mind?",
+    "choice": "Would you like to start with the desks or the book corner?",
+    "starters": [
+      "I’d take them …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-2",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "School",
+    "prompt": "Tell me about a school project you enjoyed making.",
+    "words": [
+      "bridge",
+      "built",
+      "painted"
+    ],
+    "model": "We built a model town out of boxes. I made a bridge and painted it with a friend.",
+    "rephrase": "Think about what you made. What example comes to mind?",
+    "choice": "Would you like to start with what you made or who helped?",
+    "starters": [
+      "We built a …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-3",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "School",
+    "prompt": "What could your class do together on a wet afternoon?",
+    "words": [
+      "play",
+      "choose",
+      "act"
+    ],
+    "model": "We could write a funny play and act it out. Everyone could choose a part.",
+    "rephrase": "Think about a team game. What example comes to mind?",
+    "choice": "Would you like to start with a team game or a class play?",
+    "starters": [
+      "We could write …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-4",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Travel",
+    "prompt": "What would you pack for a long train journey and why?",
+    "words": [
+      "journey",
+      "pack",
+      "snack"
+    ],
+    "model": "I’d pack a puzzle book and a snack. I get hungry when I travel for a long time.",
+    "rephrase": "Think about something to read. What example comes to mind?",
+    "choice": "Would you like to start with something to read or something to eat?",
+    "starters": [
+      "I’d pack a …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-5",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Travel",
+    "prompt": "Describe a place you would like to visit by boat.",
+    "words": [
+      "sail",
+      "island",
+      "lighthouse"
+    ],
+    "model": "I’d like to sail to a small island. There’s a lighthouse there and you can see seals on the rocks.",
+    "rephrase": "Think about an island. What example comes to mind?",
+    "choice": "Would you like to start with an island or a quiet beach?",
+    "starters": [
+      "I’d like to …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-6",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Travel",
+    "prompt": "What can you see on a bus ride through a busy town?",
+    "words": [
+      "cyclists",
+      "crossing",
+      "shops"
+    ],
+    "model": "I can see people waiting at the crossing. Some cyclists are going past the shops.",
+    "rephrase": "Think about the buildings. What example comes to mind?",
+    "choice": "Would you like to start with the buildings or the people?",
+    "starters": [
+      "I can see …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-7",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Hobbies",
+    "prompt": "How could you teach a friend to make something you like?",
+    "words": [
+      "fold",
+      "paper",
+      "birds"
+    ],
+    "model": "First I’d show her how to fold the paper. Then we could make a whole family of paper birds.",
+    "rephrase": "Think about drawing. What example comes to mind?",
+    "choice": "Would you like to start with drawing or making a model?",
+    "starters": [
+      "First I’d show …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-8",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Hobbies",
+    "prompt": "Tell me about something you collect or would like to collect.",
+    "words": [
+      "collect",
+      "postcards",
+      "album"
+    ],
+    "model": "I collect postcards from different places. I put them in an album and write about each one.",
+    "rephrase": "Think about things from nature. What example comes to mind?",
+    "choice": "Would you like to start with things from nature or things from trips?",
+    "starters": [
+      "I collect postcards …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-9",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Hobbies",
+    "prompt": "How do you choose a new story to read?",
+    "words": [
+      "cover",
+      "page",
+      "mystery"
+    ],
+    "model": "I look at the cover and read the first page. I like stories that start with a mystery.",
+    "rephrase": "Think about the pictures. What example comes to mind?",
+    "choice": "Would you like to start with the pictures or the first few lines?",
+    "starters": [
+      "I look at …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-10",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Science & Tech",
+    "prompt": "What could a helpful robot do at your school?",
+    "words": [
+      "carry",
+      "heavy",
+      "library"
+    ],
+    "model": "It could carry heavy books to the library. It could also find a book when we need one.",
+    "rephrase": "Think about helping in the library. What example comes to mind?",
+    "choice": "Would you like to start with helping in the library or in the playground?",
+    "starters": [
+      "It could carry …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-11",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Science & Tech",
+    "prompt": "What would you like to watch through a telescope at night?",
+    "words": [
+      "moon",
+      "telescope",
+      "surface"
+    ],
+    "model": "I’d like to look at the moon. I want to see the big holes on its surface.",
+    "rephrase": "Think about the moon. What example comes to mind?",
+    "choice": "Would you like to start with the moon or the stars?",
+    "starters": [
+      "I’d like to …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-12",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Science & Tech",
+    "prompt": "Explain how you would take a good photo of a moving animal.",
+    "words": [
+      "quietly",
+      "pond",
+      "pictures"
+    ],
+    "model": "I’d wait quietly near the pond. When a duck came close, I’d take lots of pictures.",
+    "rephrase": "Think about where to stand. What example comes to mind?",
+    "choice": "Would you like to start with where to stand or when to take the picture?",
+    "starters": [
+      "I’d wait quietly …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-13",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Environment",
+    "prompt": "How could your class make the playground better for birds?",
+    "words": [
+      "bushes",
+      "water",
+      "plant"
+    ],
+    "model": "We could plant bushes and put out fresh water. Then the birds would have somewhere safe to rest.",
+    "rephrase": "Think about food for birds. What example comes to mind?",
+    "choice": "Would you like to start with food for birds or somewhere to hide?",
+    "starters": [
+      "We could plant …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-14",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Environment",
+    "prompt": "What would you do with a box you no longer needed?",
+    "words": [
+      "box",
+      "roof",
+      "paint"
+    ],
+    "model": "I’d cut a door in the side and make a house for my toy animals. I’d paint the roof green.",
+    "rephrase": "Think about a toy. What example comes to mind?",
+    "choice": "Would you like to start with a toy or a place to keep things?",
+    "starters": [
+      "I’d cut a …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-15",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Environment",
+    "prompt": "Tell me about a change you notice outside in autumn.",
+    "words": [
+      "leaves",
+      "autumn",
+      "path"
+    ],
+    "model": "The leaves turn orange and fall on the path. I like the sound they make under my feet.",
+    "rephrase": "Think about the trees. What example comes to mind?",
+    "choice": "Would you like to start with the trees or the weather?",
+    "starters": [
+      "The leaves turn …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-16",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Food",
+    "prompt": "How would you make a sandwich for a picnic?",
+    "words": [
+      "slices",
+      "bread",
+      "cucumber"
+    ],
+    "model": "I’d put some cheese and cucumber between two slices of bread. Then I’d cut it into triangles.",
+    "rephrase": "Think about what goes inside. What example comes to mind?",
+    "choice": "Would you like to start with what goes inside or how to cut it?",
+    "starters": [
+      "I’d put some …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-17",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Food",
+    "prompt": "Describe a meal you would like to cook with a friend.",
+    "words": [
+      "soup",
+      "carrots",
+      "bowls"
+    ],
+    "model": "We could make vegetable soup. I’d wash the carrots while my friend got the bowls ready.",
+    "rephrase": "Think about a hot meal. What example comes to mind?",
+    "choice": "Would you like to start with a hot meal or a cold lunch?",
+    "starters": [
+      "We could make …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-18",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Food",
+    "prompt": "What happens when you help to get ready for a special meal?",
+    "words": [
+      "plate",
+      "drinks",
+      "table"
+    ],
+    "model": "I lay the table and put a little card by each plate. My brother brings the drinks.",
+    "rephrase": "Think about preparing the table. What example comes to mind?",
+    "choice": "Would you like to start with preparing the table or choosing the food?",
+    "starters": [
+      "I lay the …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-19",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Sports",
+    "prompt": "How do you get ready for a long bike ride?",
+    "words": [
+      "wheels",
+      "helmet",
+      "ride"
+    ],
+    "model": "I check the wheels and put on my helmet. I always take some water in my bag.",
+    "rephrase": "Think about checking your bike. What example comes to mind?",
+    "choice": "Would you like to start with checking your bike or packing your bag?",
+    "starters": [
+      "I check the …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-20",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Sports",
+    "prompt": "Tell me about a game you can play with a ball and a wall.",
+    "words": [
+      "throw",
+      "catch",
+      "wall"
+    ],
+    "model": "We throw the ball against the wall and catch it. Each time we move a little further away.",
+    "rephrase": "Think about how to start. What example comes to mind?",
+    "choice": "Would you like to start with how to start or how to win?",
+    "starters": [
+      "We throw the …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-21",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Sports",
+    "prompt": "How could you help a friend who is learning to swim?",
+    "words": [
+      "shallow",
+      "kicking",
+      "practise"
+    ],
+    "model": "I’d stay with them in the shallow end. We could practise kicking while holding the side.",
+    "rephrase": "Think about staying close. What example comes to mind?",
+    "choice": "Would you like to start with staying close or showing a movement?",
+    "starters": [
+      "I’d stay with …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-22",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Holidays",
+    "prompt": "What would you like to do on the first day of a camping holiday?",
+    "words": [
+      "tent",
+      "explore",
+      "woods"
+    ],
+    "model": "I’d help put up the tent. After that I’d explore the woods with my family.",
+    "rephrase": "Think about setting up camp. What example comes to mind?",
+    "choice": "Would you like to start with setting up camp or exploring nearby?",
+    "starters": [
+      "I’d help put …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-23",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Holidays",
+    "prompt": "How could you have a special holiday without leaving your town?",
+    "words": [
+      "visit",
+      "photos",
+      "park"
+    ],
+    "model": "We could visit a different park every day and take photos. At the end we could make a holiday book.",
+    "rephrase": "Think about visiting a local place. What example comes to mind?",
+    "choice": "Would you like to start with visiting a local place or trying a new activity?",
+    "starters": [
+      "We could visit …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-24",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Holidays",
+    "prompt": "Tell me about a present you could bring back from a trip.",
+    "words": [
+      "wooden",
+      "present",
+      "boat"
+    ],
+    "model": "I’d bring my cousin a little wooden boat. He could sail it in the bath.",
+    "rephrase": "Think about something useful. What example comes to mind?",
+    "choice": "Would you like to start with something useful or something to play with?",
+    "starters": [
+      "I’d bring my …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-25",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Future Plans",
+    "prompt": "What would you like to learn to do before your next birthday?",
+    "words": [
+      "learn",
+      "skate",
+      "backwards"
+    ],
+    "model": "I’d love to learn to skate. My friend can skate backwards and she could teach me.",
+    "rephrase": "Think about an outdoor skill. What example comes to mind?",
+    "choice": "Would you like to start with an outdoor skill or a musical skill?",
+    "starters": [
+      "I’d love to …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-26",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Future Plans",
+    "prompt": "How would you spend a free afternoon next week?",
+    "words": [
+      "afternoon",
+      "visit",
+      "bake"
+    ],
+    "model": "I’d visit my grandparents and ask them to show me their old photographs. We could bake together too.",
+    "rephrase": "Think about spending time with someone. What example comes to mind?",
+    "choice": "Would you like to start with spending time with someone or doing a hobby?",
+    "starters": [
+      "I’d visit my …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "flyers-drill-27",
+    "level": "flyers",
+    "levelName": "A2 Flyers",
+    "topic": "Future Plans",
+    "prompt": "What would you build if you had a space of your own one day?",
+    "words": [
+      "ladder",
+      "window",
+      "build"
+    ],
+    "model": "I’d build a tree house with a ladder and a little window. I could read up there after school.",
+    "rephrase": "Think about a quiet place. What example comes to mind?",
+    "choice": "Would you like to start with a quiet place or a play area?",
+    "starters": [
+      "I’d build a …",
+      "Then I could …"
+    ]
+  },
+  {
+    "id": "key-drill-1",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "School",
+    "prompt": "Which lesson would you move outdoors, and how would it work?",
+    "words": [
+      "measure",
+      "plan",
+      "pairs"
+    ],
+    "model": "I’d take maths outside. We could measure the playground and draw a plan of it in pairs.",
+    "rephrase": "Think about maths outside. What example comes to mind?",
+    "choice": "Would you like to start with maths outside or an art lesson?",
+    "starters": [
+      "I’d take maths …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-2",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "School",
+    "prompt": "What advice would you give someone who feels nervous about a class talk?",
+    "words": [
+      "notes",
+      "practising",
+      "advice"
+    ],
+    "model": "I’d suggest practising with a friend first. It helps to have a few notes so you don’t forget the main points.",
+    "rephrase": "Think about practising beforehand. What example comes to mind?",
+    "choice": "Would you like to start with practising beforehand or using notes?",
+    "starters": [
+      "I’d suggest practising …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-3",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "School",
+    "prompt": "How should two classmates divide the work on a school poster?",
+    "words": [
+      "facts",
+      "poster",
+      "together"
+    ],
+    "model": "One of us could find the facts while the other draws the pictures. Shall we check the finished poster together?",
+    "rephrase": "Think about sharing tasks by interest. What example comes to mind?",
+    "choice": "Would you like to start with sharing tasks by interest or taking turns?",
+    "starters": [
+      "One of us …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-4",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Travel",
+    "prompt": "Would you rather see a new city on foot or by bus? Explain your choice.",
+    "words": [
+      "walk",
+      "street",
+      "stop"
+    ],
+    "model": "I’d rather walk because I can stop whenever I see an interesting street. A bus is better if it starts raining, though.",
+    "rephrase": "Think about the places you could see. What example comes to mind?",
+    "choice": "Would you like to start with the places you could see or how long it takes?",
+    "starters": [
+      "I’d rather walk …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-5",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Travel",
+    "prompt": "What would you do if you missed a train on a class trip?",
+    "words": [
+      "timetable",
+      "catch",
+      "another"
+    ],
+    "model": "I’d tell the teacher straight away and look at the timetable with them. We might catch another train in half an hour.",
+    "rephrase": "Think about asking for help. What example comes to mind?",
+    "choice": "Would you like to start with asking for help or checking times?",
+    "starters": [
+      "I’d tell the …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-6",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Travel",
+    "prompt": "What makes a long car journey more enjoyable for everyone?",
+    "words": [
+      "songs",
+      "walks",
+      "journey"
+    ],
+    "model": "We take turns choosing songs and we stop for short walks. That way nobody gets too tired of sitting still.",
+    "rephrase": "Think about entertainment. What example comes to mind?",
+    "choice": "Would you like to start with entertainment or breaks?",
+    "starters": [
+      "We take turns …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-7",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Hobbies",
+    "prompt": "How has a hobby helped you make friends?",
+    "words": [
+      "joined",
+      "chess",
+      "club"
+    ],
+    "model": "I joined a chess club last term and met students from other classes. We often play together at lunchtime now.",
+    "rephrase": "Think about meeting someone new. What example comes to mind?",
+    "choice": "Would you like to start with meeting someone new or sharing an interest?",
+    "starters": [
+      "I joined a …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-8",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Hobbies",
+    "prompt": "Which activity would you choose for a club with very little money?",
+    "words": [
+      "sketching",
+      "share",
+      "materials"
+    ],
+    "model": "I’d choose sketching because all we need is paper and pencils. We could share the materials we already have.",
+    "rephrase": "Think about something creative. What example comes to mind?",
+    "choice": "Would you like to start with something creative or an outdoor activity?",
+    "starters": [
+      "I’d choose sketching …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-9",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Hobbies",
+    "prompt": "Tell me about a time you had to practise something many times.",
+    "words": [
+      "guitar",
+      "slowly",
+      "manage"
+    ],
+    "model": "I kept missing the same notes on my guitar. I played that part slowly every evening until I could manage it.",
+    "rephrase": "Think about what went wrong. What example comes to mind?",
+    "choice": "Would you like to start with what went wrong or how you improved?",
+    "starters": [
+      "I kept missing …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-10",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Science & Tech",
+    "prompt": "How could a class use a tablet to find out how plants grow?",
+    "words": [
+      "photograph",
+      "compare",
+      "changes"
+    ],
+    "model": "We could photograph the plants every morning and compare the pictures. Then we could show the changes in a short film.",
+    "rephrase": "Think about taking pictures. What example comes to mind?",
+    "choice": "Would you like to start with taking pictures or recording measurements?",
+    "starters": [
+      "We could photograph …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-11",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Science & Tech",
+    "prompt": "Which invention makes your daily routine easier, and why?",
+    "words": [
+      "invention",
+      "routine",
+      "alarm"
+    ],
+    "model": "An alarm clock helps me get ready on time. I set it early enough to have breakfast without rushing.",
+    "rephrase": "Think about getting ready. What example comes to mind?",
+    "choice": "Would you like to start with getting ready or travelling to school?",
+    "starters": [
+      "An alarm clock …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-12",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Science & Tech",
+    "prompt": "What would you show visitors at a school science fair?",
+    "words": [
+      "bridge",
+      "coins",
+      "shapes"
+    ],
+    "model": "I’d show them how a paper bridge can hold coins. Visitors could try different shapes to see which one is strongest.",
+    "rephrase": "Think about a simple experiment. What example comes to mind?",
+    "choice": "Would you like to start with a simple experiment or a working model?",
+    "starters": [
+      "I’d show them …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-13",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Environment",
+    "prompt": "How would you persuade friends to use less plastic at lunch?",
+    "words": [
+      "wrappers",
+      "reusable",
+      "plastic"
+    ],
+    "model": "I’d show them how many wrappers we throw away each day. Then we could bring reusable boxes for a week and compare.",
+    "rephrase": "Think about showing the problem. What example comes to mind?",
+    "choice": "Would you like to start with showing the problem or suggesting a change?",
+    "starters": [
+      "I’d show them …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-14",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Environment",
+    "prompt": "Which local place needs more trees, and what difference would they make?",
+    "words": [
+      "shade",
+      "cooler",
+      "summer"
+    ],
+    "model": "The bus stop needs more trees because there’s no shade in summer. Waiting there would feel much cooler.",
+    "rephrase": "Think about a place to wait. What example comes to mind?",
+    "choice": "Would you like to start with a place to wait or a place to play?",
+    "starters": [
+      "The bus stop …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-15",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Environment",
+    "prompt": "How could students save water during a dry summer?",
+    "words": [
+      "collect",
+      "rainwater",
+      "garden"
+    ],
+    "model": "We could collect rainwater in a barrel and use it for the school garden. We’d water the plants early in the morning.",
+    "rephrase": "Think about collecting water. What example comes to mind?",
+    "choice": "Would you like to start with collecting water or using less?",
+    "starters": [
+      "We could collect …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-16",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Food",
+    "prompt": "What would you serve at a class party with different tastes to consider?",
+    "words": [
+      "wraps",
+      "fillings",
+      "ingredients"
+    ],
+    "model": "I’d make a table of wraps with separate fillings. Everyone could choose what they like after checking the ingredients.",
+    "rephrase": "Think about a shared dish. What example comes to mind?",
+    "choice": "Would you like to start with a shared dish or separate choices?",
+    "starters": [
+      "I’d make a …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-17",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Food",
+    "prompt": "How is eating in a café different from eating at home?",
+    "words": [
+      "serves",
+      "table",
+      "wait"
+    ],
+    "model": "At home we usually help with the washing up. In a café someone serves us, but we have to wait for a table sometimes.",
+    "rephrase": "Think about the service. What example comes to mind?",
+    "choice": "Would you like to start with the service or the atmosphere?",
+    "starters": [
+      "At home we …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-18",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Food",
+    "prompt": "Which snack would you recommend for a long afternoon of rehearsals?",
+    "words": [
+      "snack",
+      "carry",
+      "energy"
+    ],
+    "model": "I’d bring a banana and some crackers because they’re easy to carry. They also give me energy until dinner.",
+    "rephrase": "Think about how easy it is to pack. What example comes to mind?",
+    "choice": "Would you like to start with how easy it is to pack or how filling it is?",
+    "starters": [
+      "I’d bring a …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-19",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Sports",
+    "prompt": "How would you make a sports day fun for someone who dislikes racing?",
+    "words": [
+      "team",
+      "challenge",
+      "points"
+    ],
+    "model": "I’d add a team challenge where everyone helps move a ball without dropping it. We could give points for working together.",
+    "rephrase": "Think about a team game. What example comes to mind?",
+    "choice": "Would you like to start with a team game or a new role?",
+    "starters": [
+      "I’d add a …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-20",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Sports",
+    "prompt": "Would you prefer to watch a match at home or at the stadium? Why?",
+    "words": [
+      "stadium",
+      "crowd",
+      "cheer"
+    ],
+    "model": "I’d go to the stadium because I love hearing the crowd cheer. At home I can see the action better, though.",
+    "rephrase": "Think about the atmosphere. What example comes to mind?",
+    "choice": "Would you like to start with the atmosphere or the view?",
+    "starters": [
+      "I’d go to …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-21",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Sports",
+    "prompt": "Explain how a team can stay cheerful after losing a match.",
+    "words": [
+      "match",
+      "team",
+      "practise"
+    ],
+    "model": "We could talk about what went well and thank each other for trying. Then we could plan one thing to practise next time.",
+    "rephrase": "Think about remembering a good moment. What example comes to mind?",
+    "choice": "Would you like to start with remembering a good moment or making a new plan?",
+    "starters": [
+      "We could talk …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-22",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Holidays",
+    "prompt": "How would you plan a weekend away if the weather might change?",
+    "words": [
+      "campsite",
+      "museum",
+      "indoors"
+    ],
+    "model": "I’d choose a campsite near a town with a museum. We could walk if it was sunny and go indoors if it rained.",
+    "rephrase": "Think about a sunny plan. What example comes to mind?",
+    "choice": "Would you like to start with a sunny plan or a rainy plan?",
+    "starters": [
+      "I’d choose a …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-23",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Holidays",
+    "prompt": "What would you put in a holiday diary to help you remember the trip?",
+    "words": [
+      "diary",
+      "tickets",
+      "map"
+    ],
+    "model": "I’d stick in my train tickets and draw a map of our walks. I’d also write about the funniest thing that happened each day.",
+    "rephrase": "Think about objects to keep. What example comes to mind?",
+    "choice": "Would you like to start with objects to keep or stories to write?",
+    "starters": [
+      "I’d stick in …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-24",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Holidays",
+    "prompt": "Would you rather spend a holiday in one place or visit several? Why?",
+    "words": [
+      "village",
+      "paths",
+      "visit"
+    ],
+    "model": "I’d stay in one village because I like getting to know a place. After a few days I’d know the best paths and cafés.",
+    "rephrase": "Think about time to relax. What example comes to mind?",
+    "choice": "Would you like to start with time to relax or seeing more places?",
+    "starters": [
+      "I’d stay in …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-25",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Future Plans",
+    "prompt": "What would you like to organise for your classmates next term?",
+    "words": [
+      "organise",
+      "swap",
+      "term"
+    ],
+    "model": "I’d love to organise a book swap. We could bring books we’ve finished and choose a new one without spending any money.",
+    "rephrase": "Think about an event for readers. What example comes to mind?",
+    "choice": "Would you like to start with an event for readers or an event for players?",
+    "starters": [
+      "I’d love to …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-26",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Future Plans",
+    "prompt": "Which new skill would be useful when you travel in the future?",
+    "words": [
+      "maps",
+      "plan",
+      "signal"
+    ],
+    "model": "I’d like to learn to read maps properly. Then I could help plan walks even when there’s no phone signal.",
+    "rephrase": "Think about finding the way. What example comes to mind?",
+    "choice": "Would you like to start with finding the way or speaking another language?",
+    "starters": [
+      "I’d like to …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "key-drill-27",
+    "level": "key",
+    "levelName": "A2 Key",
+    "topic": "Future Plans",
+    "prompt": "How do you plan to make time for something you enjoy next month?",
+    "words": [
+      "finish",
+      "drums",
+      "afterwards"
+    ],
+    "model": "I’m going to finish my homework before dinner twice a week. That will leave me an hour to practise the drums afterwards.",
+    "rephrase": "Think about changing your routine. What example comes to mind?",
+    "choice": "Would you like to start with changing your routine or making a timetable?",
+    "starters": [
+      "I’m going to …",
+      "One reason is …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-1",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "School",
+    "prompt": "What would change if students had a say in planning one lesson a week?",
+    "words": [
+      "topic",
+      "choose",
+      "skills"
+    ],
+    "model": "Students might pay more attention because they’d helped choose the topic. However, the teacher would still need to make sure we covered the important skills.",
+    "rephrase": "Think about motivation. What example comes to mind?",
+    "choice": "Would you like to start with motivation or what pupils learn?",
+    "starters": [
+      "Students might pay …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-2",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "School",
+    "prompt": "How does working with a partner affect the way you solve a difficult problem?",
+    "words": [
+      "explaining",
+      "methods",
+      "result"
+    ],
+    "model": "Explaining my ideas aloud often helps me notice a mistake. If we disagree, we can try both methods and see which gives a clearer result.",
+    "rephrase": "Think about explaining ideas. What example comes to mind?",
+    "choice": "Would you like to start with explaining ideas or checking mistakes?",
+    "starters": [
+      "Explaining my ideas …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-3",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "School",
+    "prompt": "Describe a time when feedback changed the way you learnt something.",
+    "words": [
+      "feedback",
+      "timeline",
+      "organise"
+    ],
+    "model": "My teacher said my story was hard to follow, so I tried drawing a timeline before writing. Since then I’ve found it much easier to organise events.",
+    "rephrase": "Think about a suggestion from someone. What example comes to mind?",
+    "choice": "Would you like to start with a suggestion from someone or the change you made?",
+    "starters": [
+      "My teacher said …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-4",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Travel",
+    "prompt": "What can you learn about a place by travelling on public transport?",
+    "words": [
+      "daily",
+      "transport",
+      "sights"
+    ],
+    "model": "You get a sense of daily life because you see where people shop and go to work. On a tour bus you’d probably only see the main sights.",
+    "rephrase": "Think about local routines. What example comes to mind?",
+    "choice": "Would you like to start with local routines or famous sights?",
+    "starters": [
+      "You get a …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-5",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Travel",
+    "prompt": "How might a visitor explore a city without spending much money?",
+    "words": [
+      "route",
+      "market",
+      "public"
+    ],
+    "model": "They could download a free walking route and visit a market. I’d also recommend the public parks, especially when there are concerts in summer.",
+    "rephrase": "Think about free activities. What example comes to mind?",
+    "choice": "Would you like to start with free activities or cheaper ways to travel?",
+    "starters": [
+      "They could download …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-6",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Travel",
+    "prompt": "Describe a journey that turned out differently from what you expected.",
+    "words": [
+      "delayed",
+      "harbour",
+      "repair"
+    ],
+    "model": "Our ferry was delayed by fog, so we spent the morning in the harbour. We ended up watching fishermen repair their nets, which was the best part of the trip.",
+    "rephrase": "Think about an unexpected delay. What example comes to mind?",
+    "choice": "Would you like to start with an unexpected delay or a surprise discovery?",
+    "starters": [
+      "Our ferry was …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-7",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Hobbies",
+    "prompt": "Is it better to learn a hobby from videos or from someone in person? Why?",
+    "words": [
+      "repeat",
+      "tricky",
+      "teacher"
+    ],
+    "model": "A video lets you repeat a tricky step as often as you like. I still prefer a real teacher because they can spot mistakes I haven’t noticed.",
+    "rephrase": "Think about controlling the pace. What example comes to mind?",
+    "choice": "Would you like to start with controlling the pace or getting feedback?",
+    "starters": [
+      "A video lets …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-8",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Hobbies",
+    "prompt": "What could a school do to help students discover unusual hobbies?",
+    "words": [
+      "workshops",
+      "animation",
+      "discover"
+    ],
+    "model": "It could hold short workshops run by older students. Trying something like animation for half an hour feels less risky than joining a club for a whole term.",
+    "rephrase": "Think about trying a workshop. What example comes to mind?",
+    "choice": "Would you like to start with trying a workshop or watching an exhibition?",
+    "starters": [
+      "It could hold …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-9",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Hobbies",
+    "prompt": "How do you decide whether to continue a hobby when it gets difficult?",
+    "words": [
+      "goal",
+      "confidence",
+      "finishing"
+    ],
+    "model": "I think about why I started and set myself a smaller goal. When I learnt to sew, finishing a pencil case gave me the confidence to try making a bag.",
+    "rephrase": "Think about enjoyment. What example comes to mind?",
+    "choice": "Would you like to start with enjoyment or a sign of improvement?",
+    "starters": [
+      "I think about …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-10",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Science & Tech",
+    "prompt": "How would you check whether an amazing science story online was true?",
+    "words": [
+      "original",
+      "experiment",
+      "compare"
+    ],
+    "model": "I’d look for the original experiment and check who carried it out. I’d also compare the story with a university website before sharing it.",
+    "rephrase": "Think about checking the author. What example comes to mind?",
+    "choice": "Would you like to start with checking the author or finding another source?",
+    "starters": [
+      "I’d look for …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-11",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Science & Tech",
+    "prompt": "What difference could a translation app make on a school exchange?",
+    "words": [
+      "exchange",
+      "conversation",
+      "practise"
+    ],
+    "model": "It could help when you need to explain something quickly. If you used it for every conversation, though, you might miss the chance to practise the language.",
+    "rephrase": "Think about getting help quickly. What example comes to mind?",
+    "choice": "Would you like to start with getting help quickly or learning the language?",
+    "starters": [
+      "It could help …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-12",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Science & Tech",
+    "prompt": "How might a small invention improve accessibility in your classroom?",
+    "words": [
+      "flashes",
+      "clearly",
+      "workshop"
+    ],
+    "model": "A light that flashes when the bell rings could help pupils who can’t hear it clearly. It would be useful in a noisy workshop as well.",
+    "rephrase": "Think about seeing a signal. What example comes to mind?",
+    "choice": "Would you like to start with seeing a signal or hearing instructions?",
+    "starters": [
+      "A light that …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-13",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Environment",
+    "prompt": "Which change would make your school journey kinder to the environment?",
+    "words": [
+      "cycle",
+      "encourage",
+      "road"
+    ],
+    "model": "A safe cycle path would encourage more families to leave their cars at home. At the moment the road is quite busy, so some pupils are nervous about cycling.",
+    "rephrase": "Think about safer cycling. What example comes to mind?",
+    "choice": "Would you like to start with safer cycling or sharing transport?",
+    "starters": [
+      "A safe cycle …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-14",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Environment",
+    "prompt": "How could a community find out whether a river is getting cleaner?",
+    "words": [
+      "volunteers",
+      "rubbish",
+      "invisible"
+    ],
+    "model": "Volunteers could count the rubbish they collect along the same path each month. They’d also need someone to test the water because some problems are invisible.",
+    "rephrase": "Think about what people can see. What example comes to mind?",
+    "choice": "Would you like to start with what people can see or what they could measure?",
+    "starters": [
+      "Volunteers could count …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-15",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Environment",
+    "prompt": "What are the advantages and disadvantages of buying second-hand clothes?",
+    "words": [
+      "second-hand",
+      "size",
+      "save"
+    ],
+    "model": "You can save money and keep useful clothes out of the bin. On the other hand, it can take longer to find something in the right size.",
+    "rephrase": "Think about the cost. What example comes to mind?",
+    "choice": "Would you like to start with the cost or the choice available?",
+    "starters": [
+      "You can save …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-16",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Food",
+    "prompt": "Why do you think some recipes get passed down through families?",
+    "words": [
+      "recipe",
+      "memories",
+      "familiar"
+    ],
+    "model": "Cooking a familiar dish brings back memories of people and places. Our family makes soup from an old recipe, although each person adds something different.",
+    "rephrase": "Think about a memory. What example comes to mind?",
+    "choice": "Would you like to start with a memory or a tradition?",
+    "starters": [
+      "Cooking a familiar …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-17",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Food",
+    "prompt": "How could a school canteen introduce unfamiliar food without wasting it?",
+    "words": [
+      "samples",
+      "menu",
+      "dish"
+    ],
+    "model": "The cooks could offer tiny samples before students order lunch. If enough people enjoyed a dish, the canteen could put it on the menu the following week.",
+    "rephrase": "Think about tasting portions. What example comes to mind?",
+    "choice": "Would you like to start with tasting portions or asking for opinions?",
+    "starters": [
+      "The cooks could …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-18",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Food",
+    "prompt": "What would you teach a friend who wanted to cook more independently?",
+    "words": [
+      "prepare",
+      "sauce",
+      "independently"
+    ],
+    "model": "I’d start with a simple pasta sauce and show them how to prepare everything before cooking. That way they wouldn’t have to rush when the pan was hot.",
+    "rephrase": "Think about planning the meal. What example comes to mind?",
+    "choice": "Would you like to start with planning the meal or learning one recipe?",
+    "starters": [
+      "I’d start with …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-19",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Sports",
+    "prompt": "How can taking part in sport help outside the playing field?",
+    "words": [
+      "pressure",
+      "responsibility",
+      "suggestions"
+    ],
+    "model": "When I joined a team, I learnt to listen to other people’s suggestions under pressure. That has helped me share responsibility during school projects too.",
+    "rephrase": "Think about working in a group. What example comes to mind?",
+    "choice": "Would you like to start with working in a group or handling setbacks?",
+    "starters": [
+      "When I joined …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-20",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Sports",
+    "prompt": "Should beginners and experienced players train together? Give reasons.",
+    "words": [
+      "beginners",
+      "experienced",
+      "skills"
+    ],
+    "model": "It helps beginners to watch stronger players, but they also need time to practise basic skills. I’d start together and then split into smaller groups.",
+    "rephrase": "Think about learning from others. What example comes to mind?",
+    "choice": "Would you like to start with learning from others or working at your own pace?",
+    "starters": [
+      "It helps beginners …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-21",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Sports",
+    "prompt": "What makes a sports coach someone you want to listen to?",
+    "words": [
+      "coach",
+      "specific",
+      "exercise"
+    ],
+    "model": "A good coach explains why we’re doing an exercise and gives specific advice. I’m more likely to keep trying if I know exactly what to change.",
+    "rephrase": "Think about clear instructions. What example comes to mind?",
+    "choice": "Would you like to start with clear instructions or encouragement?",
+    "starters": [
+      "A good coach …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-22",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Holidays",
+    "prompt": "How might volunteering during a holiday be different from going sightseeing?",
+    "words": [
+      "volunteering",
+      "sightseeing",
+      "local"
+    ],
+    "model": "Volunteering gives you time to get to know local people. You may have fewer chances to visit famous places, but you learn what everyday life is like.",
+    "rephrase": "Think about meeting people. What example comes to mind?",
+    "choice": "Would you like to start with meeting people or visiting attractions?",
+    "starters": [
+      "Volunteering gives you …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-23",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Holidays",
+    "prompt": "What would you change about the length of school holidays and why?",
+    "words": [
+      "autumn",
+      "break",
+      "concentrate"
+    ],
+    "model": "I’d make the summer break slightly shorter and add a week in autumn. By November I’m often tired and a longer break would help me concentrate.",
+    "rephrase": "Think about one long break. What example comes to mind?",
+    "choice": "Would you like to start with one long break or several shorter ones?",
+    "starters": [
+      "I’d make the …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-24",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Holidays",
+    "prompt": "Describe a holiday activity that could bring different generations together.",
+    "words": [
+      "relatives",
+      "album",
+      "generations"
+    ],
+    "model": "Making a family photo album would work well. Younger people could organise the pictures while older relatives explained what was happening in them.",
+    "rephrase": "Think about sharing stories. What example comes to mind?",
+    "choice": "Would you like to start with sharing stories or doing an activity together?",
+    "starters": [
+      "Making a family …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-25",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Future Plans",
+    "prompt": "How might trying several activities help you choose a future job?",
+    "words": [
+      "roles",
+      "designing",
+      "scenery"
+    ],
+    "model": "Trying different roles helps you discover what you actually enjoy. I thought I wanted to act until I found out how much I loved designing the scenery.",
+    "rephrase": "Think about finding a strength. What example comes to mind?",
+    "choice": "Would you like to start with finding a strength or changing your mind?",
+    "starters": [
+      "Trying different roles …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-26",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Future Plans",
+    "prompt": "What would you do if two of your plans for next year clashed?",
+    "words": [
+      "event",
+      "priority",
+      "depending"
+    ],
+    "model": "I’d check whether either event could be moved. If that wasn’t possible, I’d give priority to the one where other people were depending on me.",
+    "rephrase": "Think about changing the date. What example comes to mind?",
+    "choice": "Would you like to start with changing the date or deciding what matters most?",
+    "starters": [
+      "I’d check whether …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "preliminary-drill-27",
+    "level": "preliminary",
+    "levelName": "B1 Preliminary",
+    "topic": "Future Plans",
+    "prompt": "How do you know when a long-term goal is realistic?",
+    "words": [
+      "weekly",
+      "deadline",
+      "realistic"
+    ],
+    "model": "I break it into weekly steps and check how much time each step needs. If I can’t fit it around school, I change the deadline rather than give up.",
+    "rephrase": "Think about the time available. What example comes to mind?",
+    "choice": "Would you like to start with the time available or the skills you need?",
+    "starters": [
+      "I break it …",
+      "For instance, …"
+    ]
+  },
+  {
+    "id": "first-drill-1",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "School",
+    "prompt": "To what extent should schools reward improvement as well as achievement?",
+    "words": [
+      "progress",
+      "standards",
+      "motivate"
+    ],
+    "model": "Recognising progress can motivate pupils who rarely come top, especially when they’ve overcome a particular difficulty. I’d still keep clear standards so that everyone knows what a strong performance looks like.",
+    "rephrase": "Think about individual effort. What example comes to mind?",
+    "choice": "Would you like to start with individual effort or common standards?",
+    "starters": [
+      "Recognising progress can …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-2",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "School",
+    "prompt": "What might be lost if schools replaced most written exams with group projects?",
+    "words": [
+      "cooperate",
+      "contributions",
+      "reflection"
+    ],
+    "model": "Projects reveal how well people cooperate, yet they can make individual contributions hard to judge. A brief individual reflection afterwards might show whether everyone understood the ideas behind the project.",
+    "rephrase": "Think about fairness in marking. What example comes to mind?",
+    "choice": "Would you like to start with fairness in marking or the skills being tested?",
+    "starters": [
+      "Projects reveal how …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-3",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "School",
+    "prompt": "How could schools make student councils genuinely representative?",
+    "words": [
+      "representative",
+      "elections",
+      "influence"
+    ],
+    "model": "Holding elections is a start, but confident speakers tend to attract more votes. Councils could also invite anonymous suggestions and rotate meeting chairs so that quieter students have a real influence.",
+    "rephrase": "Think about how members are chosen. What example comes to mind?",
+    "choice": "Would you like to start with how members are chosen or how others are heard?",
+    "starters": [
+      "Holding elections is …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-4",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Travel",
+    "prompt": "Should popular destinations limit visitor numbers even if local businesses depend on tourism?",
+    "words": [
+      "seasonal",
+      "fragile",
+      "communities"
+    ],
+    "model": "I’d support seasonal limits where crowds damage fragile sites. Local shops could still benefit if visitors were encouraged to explore nearby towns, provided those communities helped plan the changes.",
+    "rephrase": "Think about protecting the site. What example comes to mind?",
+    "choice": "Would you like to start with protecting the site or protecting livelihoods?",
+    "starters": [
+      "I’d support seasonal …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-5",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Travel",
+    "prompt": "How far can virtual travel replace the experience of visiting another country?",
+    "words": [
+      "accessible",
+      "recreate",
+      "unexpected"
+    ],
+    "model": "A virtual tour can make remote places accessible and explain their history in detail. What it struggles to recreate is the unexpected conversation or wrong turn that changes your understanding of a place.",
+    "rephrase": "Think about access to places. What example comes to mind?",
+    "choice": "Would you like to start with access to places or personal encounters?",
+    "starters": [
+      "A virtual tour …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-6",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Travel",
+    "prompt": "What responsibilities do travel writers have towards the places they recommend?",
+    "words": [
+      "customs",
+      "disruption",
+      "attention"
+    ],
+    "model": "They should consider whether a place can cope with sudden attention. Explaining local customs and suggesting quieter travel periods might reduce disruption without discouraging readers from visiting altogether.",
+    "rephrase": "Think about accuracy for readers. What example comes to mind?",
+    "choice": "Would you like to start with accuracy for readers or effects on residents?",
+    "starters": [
+      "They should consider …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-7",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Hobbies",
+    "prompt": "Can turning a hobby into a competition take away some of its value?",
+    "words": [
+      "competition",
+      "experiments",
+      "risks"
+    ],
+    "model": "Competition can encourage deliberate practice, but it can also narrow the reasons people take part. A young artist who experiments freely might stop taking risks if every picture is judged.",
+    "rephrase": "Think about the motivation to improve. What example comes to mind?",
+    "choice": "Would you like to start with the motivation to improve or the freedom to experiment?",
+    "starters": [
+      "Competition can encourage …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-8",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Hobbies",
+    "prompt": "How important is it to have a hobby that produces nothing measurable?",
+    "words": [
+      "worthwhile",
+      "measurable",
+      "overlook"
+    ],
+    "model": "An activity can be worthwhile simply because it gives your attention a rest. Watching birds without keeping a list, for instance, makes me notice small changes that I might otherwise overlook.",
+    "rephrase": "Think about relaxation. What example comes to mind?",
+    "choice": "Would you like to start with relaxation or the pleasure of noticing things?",
+    "starters": [
+      "An activity can …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-9",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Hobbies",
+    "prompt": "Should communities spend public money on hobbies that only a few people enjoy?",
+    "words": [
+      "specialist",
+      "grants",
+      "newcomers"
+    ],
+    "model": "Small groups often keep specialist skills alive, which can benefit the wider community later. I’d favour modest grants if members occasionally offered free workshops to newcomers.",
+    "rephrase": "Think about the number of people involved. What example comes to mind?",
+    "choice": "Would you like to start with the number of people involved or preserving skills?",
+    "starters": [
+      "Small groups often …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-10",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Science & Tech",
+    "prompt": "How should a school decide when artificial intelligence is useful for learning?",
+    "words": [
+      "decisions",
+      "alternative",
+      "curiosity"
+    ],
+    "model": "I’d ask whether pupils still have to make the important decisions themselves. A tool that suggests alternative explanations can encourage curiosity, whereas one that writes the whole answer removes valuable practice.",
+    "rephrase": "Think about supporting a learner. What example comes to mind?",
+    "choice": "Would you like to start with supporting a learner or doing the work?",
+    "starters": [
+      "I’d ask whether …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-11",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Science & Tech",
+    "prompt": "Why might two scientists draw different conclusions from the same evidence?",
+    "words": [
+      "assumptions",
+      "evidence",
+      "conclusions"
+    ],
+    "model": "They might start with different assumptions or attach more importance to particular results. Comparing their methods openly would help others decide whether the disagreement calls for another experiment.",
+    "rephrase": "Think about the methods used. What example comes to mind?",
+    "choice": "Would you like to start with the methods used or the assumptions made?",
+    "starters": [
+      "They might start …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-12",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Science & Tech",
+    "prompt": "What should designers consider before introducing smart devices into public spaces?",
+    "words": [
+      "sensor",
+      "residents",
+      "information"
+    ],
+    "model": "They should explain what information the devices collect and who benefits. A sensor that reduces energy use might be welcome, but residents should still have a say in how long data is kept.",
+    "rephrase": "Think about public benefits. What example comes to mind?",
+    "choice": "Would you like to start with public benefits or personal privacy?",
+    "starters": [
+      "They should explain …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-13",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Environment",
+    "prompt": "Who should take the lead in reducing waste, manufacturers or consumers?",
+    "words": [
+      "manufacturers",
+      "demand",
+      "alternatives"
+    ],
+    "model": "Manufacturers can change packaging across thousands of products at once, so I’d put more responsibility on them. Consumers still influence demand, particularly when affordable alternatives are easy to find.",
+    "rephrase": "Think about how things are made. What example comes to mind?",
+    "choice": "Would you like to start with how things are made or how people shop?",
+    "starters": [
+      "Manufacturers can change …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-14",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Environment",
+    "prompt": "How can a town balance the need for housing with the protection of wildlife?",
+    "words": [
+      "housing",
+      "habitats",
+      "woodland"
+    ],
+    "model": "Redeveloping unused buildings could reduce pressure on green spaces. Where new homes are essential, connected strips of woodland would let animals move safely between habitats.",
+    "rephrase": "Think about reusing buildings. What example comes to mind?",
+    "choice": "Would you like to start with reusing buildings or protecting habitats?",
+    "starters": [
+      "Redeveloping unused buildings …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-15",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Environment",
+    "prompt": "What makes an environmental campaign persuasive rather than discouraging?",
+    "words": [
+      "persuasive",
+      "achievable",
+      "efforts"
+    ],
+    "model": "A convincing campaign acknowledges the scale of the problem while showing an achievable next step. Publishing local results can help people see why their individual efforts matter.",
+    "rephrase": "Think about the tone of the message. What example comes to mind?",
+    "choice": "Would you like to start with the tone of the message or the evidence it offers?",
+    "starters": [
+      "A convincing campaign …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-16",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Food",
+    "prompt": "Should restaurants tell customers how far their food has travelled?",
+    "words": [
+      "distance",
+      "ingredients",
+      "transport"
+    ],
+    "model": "Distance can be a useful clue, although the way food is grown may matter even more. I’d prefer a short explanation of how ingredients were produced alongside information about transport.",
+    "rephrase": "Think about the journey. What example comes to mind?",
+    "choice": "Would you like to start with the journey or the production method?",
+    "starters": [
+      "Distance can be …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-17",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Food",
+    "prompt": "How can a traditional dish change without losing its cultural identity?",
+    "words": [
+      "identity",
+      "flavours",
+      "occasion"
+    ],
+    "model": "Recipes have always adapted to ingredients that are available locally. I’d say a dish keeps its identity when people recognise its flavours and understand the occasion it was created for.",
+    "rephrase": "Think about the ingredients. What example comes to mind?",
+    "choice": "Would you like to start with the ingredients or the meaning of the dish?",
+    "starters": [
+      "Recipes have always …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-18",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Food",
+    "prompt": "What could persuade more families to cook together despite busy schedules?",
+    "words": [
+      "schedules",
+      "ingredient",
+      "joint"
+    ],
+    "model": "Sharing small tasks may be more realistic than expecting everyone to prepare an entire meal. If each person chooses one ingredient, even a quick supper can feel like a joint decision.",
+    "rephrase": "Think about saving time. What example comes to mind?",
+    "choice": "Would you like to start with saving time or giving everyone a role?",
+    "starters": [
+      "Sharing small tasks …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-19",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Sports",
+    "prompt": "Should schools give equal recognition to sports that attract very different audiences?",
+    "words": [
+      "dedication",
+      "recognition",
+      "funding"
+    ],
+    "model": "A small audience tells us little about the dedication an activity requires. Celebrating different achievements could help pupils find a sport they enjoy, even if funding still reflects practical needs.",
+    "rephrase": "Think about the effort involved. What example comes to mind?",
+    "choice": "Would you like to start with the effort involved or the size of the audience?",
+    "starters": [
+      "A small audience …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-20",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Sports",
+    "prompt": "How might technology change the fairness of a sporting competition?",
+    "words": [
+      "fairness",
+      "equipment",
+      "standard"
+    ],
+    "model": "Video reviews can correct an obvious error, yet expensive equipment is rarely available at every level. I’d introduce it only where the same standard could be offered to all teams.",
+    "rephrase": "Think about more accurate decisions. What example comes to mind?",
+    "choice": "Would you like to start with more accurate decisions or equal access?",
+    "starters": [
+      "Video reviews can …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-21",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Sports",
+    "prompt": "Does being a talented athlete automatically make someone a good leader? Why?",
+    "words": [
+      "leadership",
+      "teammate",
+      "respect"
+    ],
+    "model": "Technical ability can earn respect, but leadership also depends on noticing when a teammate needs support. A less experienced player who listens carefully might bring the group together more effectively.",
+    "rephrase": "Think about personal skill. What example comes to mind?",
+    "choice": "Would you like to start with personal skill or supporting others?",
+    "starters": [
+      "Technical ability can …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-22",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Holidays",
+    "prompt": "Is it possible to plan a holiday too carefully? Explain your view.",
+    "words": [
+      "uncertainty",
+      "recommendation",
+      "travelling"
+    ],
+    "model": "Detailed plans reduce uncertainty, especially when several people are travelling together. Leaving an afternoon free, however, gives everyone a chance to follow an unexpected recommendation.",
+    "rephrase": "Think about avoiding problems. What example comes to mind?",
+    "choice": "Would you like to start with avoiding problems or allowing surprises?",
+    "starters": [
+      "Detailed plans reduce …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-23",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Holidays",
+    "prompt": "How can visitors take part in a local celebration respectfully?",
+    "words": [
+      "respectfully",
+      "organisers",
+      "meaning"
+    ],
+    "model": "Visitors could learn about the celebration beforehand and follow the organisers’ advice. Asking before taking photographs matters because an event that looks spectacular may have a deeply personal meaning.",
+    "rephrase": "Think about learning beforehand. What example comes to mind?",
+    "choice": "Would you like to start with learning beforehand or behaving thoughtfully?",
+    "starters": [
+      "Visitors could learn …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-24",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Holidays",
+    "prompt": "Should a holiday always involve a change of surroundings? Why or why not?",
+    "words": [
+      "surroundings",
+      "routine",
+      "exploring"
+    ],
+    "model": "For me, a break depends more on changing my routine than on covering a great distance. Spending a week exploring familiar streets with a sketchbook could feel surprisingly different.",
+    "rephrase": "Think about a change of scenery. What example comes to mind?",
+    "choice": "Would you like to start with a change of scenery or a different routine?",
+    "starters": [
+      "For me, a …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-25",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Future Plans",
+    "prompt": "How useful is a detailed career plan when new jobs are constantly appearing?",
+    "words": [
+      "career",
+      "transferable",
+      "revise"
+    ],
+    "model": "A plan can give you direction as long as you’re willing to revise it. I’d focus on transferable skills, such as explaining complex ideas, because those remain useful even when job titles change.",
+    "rephrase": "Think about a clear goal. What example comes to mind?",
+    "choice": "Would you like to start with a clear goal or the freedom to adapt?",
+    "starters": [
+      "A plan can …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-26",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Future Plans",
+    "prompt": "Should future cities be designed mainly around the needs of young people?",
+    "words": [
+      "residents",
+      "decades",
+      "generations"
+    ],
+    "model": "Young residents will live with today’s decisions for decades, so their views deserve serious attention. Still, features such as safe crossings can benefit several generations at once.",
+    "rephrase": "Think about long-term effects. What example comes to mind?",
+    "choice": "Would you like to start with long-term effects or different age groups?",
+    "starters": [
+      "Young residents will …",
+      "On the other hand, …"
+    ]
+  },
+  {
+    "id": "first-drill-27",
+    "level": "first",
+    "levelName": "B2 First",
+    "topic": "Future Plans",
+    "prompt": "How can someone tell the difference between an ambitious goal and an unrealistic one?",
+    "words": [
+      "ambitious",
+      "obstacles",
+      "progress"
+    ],
+    "model": "An ambitious goal should stretch your abilities while leaving room to adjust your approach. I’d look for early signs of progress and ask an experienced person which obstacles I might have underestimated.",
+    "rephrase": "Think about early progress. What example comes to mind?",
+    "choice": "Would you like to start with early progress or advice from others?",
+    "starters": [
+      "An ambitious goal …",
+      "On the other hand, …"
+    ]
+  }
+]

@@ -3,7 +3,7 @@ import type { Evaluation, Level } from '@/lib/types'
 export function criterionNames(level: Level) {
   if (level === 'flyers') return ['Vocabulary & Grammar', 'Pronunciation', 'Interaction']
   return ['Grammar & Vocabulary', 'Pronunciation', 'Interactive Communication',
-    ...(level === 'preliminary' ? ['Discourse Management'] : [])]
+    ...(level === 'preliminary' || level === 'first' ? ['Discourse Management'] : [])]
 }
 
 // Practice estimate only. Cambridge also uses trained examiners, global

@@ -219,7 +219,96 @@
         "model": "I’d go with a friend because I’d feel more confident.",
         "role": "examiner"
       }
-    ]
+    ],
+    "followup": [
+      {
+        "prompt": "How can clubs help people make friends at a new school?",
+        "role": "examiner",
+        "model": "People can start a conversation about an activity they both enjoy.",
+        "words": [
+          "friendship",
+          "interest",
+          "together"
+        ],
+        "starters": [
+          "People can start …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a shared interest or a team task?",
+        "rephrase": "Tell me about a shared interest or a team task."
+      },
+      {
+        "prompt": "How might you find time for a club during a busy week?",
+        "role": "examiner",
+        "model": "I’d finish my homework early on the day we meet.",
+        "words": [
+          "plan",
+          "busy",
+          "week"
+        ],
+        "starters": [
+          "I’d finish my …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with planning ahead or sharing jobs?",
+        "rephrase": "Tell me about planning ahead or sharing jobs."
+      }
+    ],
+    "metadata": {
+      "id": "key-1",
+      "level": "key",
+      "set": 1,
+      "cefr": "A2",
+      "partSeconds": [
+        210,
+        330
+      ],
+      "targetVocabulary": [
+        "walk",
+        "journey",
+        "bus",
+        "lesson",
+        "break",
+        "playground",
+        "snack",
+        "relax",
+        "homework",
+        "cousins",
+        "friends",
+        "family",
+        "went",
+        "visited",
+        "played",
+        "learn",
+        "skill",
+        "practise",
+        "club",
+        "interesting",
+        "experiment",
+        "stage",
+        "acting",
+        "nervous",
+        "try",
+        "make",
+        "rocket",
+        "play",
+        "prefer",
+        "creative",
+        "draw",
+        "sing",
+        "together",
+        "choose",
+        "agree",
+        "alone",
+        "friend",
+        "confident",
+        "friendship",
+        "interest",
+        "plan",
+        "busy",
+        "week"
+      ]
+    }
   },
   {
     "title": "A free Saturday",
@@ -441,7 +530,94 @@
         "model": "I prefer quiet weekends because I need a rest after school.",
         "role": "examiner"
       }
-    ]
+    ],
+    "followup": [
+      {
+        "prompt": "What can you do at the weekend without spending money?",
+        "role": "examiner",
+        "model": "I can borrow a book from the library or ride my bike.",
+        "words": [
+          "free",
+          "borrow",
+          "local"
+        ],
+        "starters": [
+          "I can borrow …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with an indoor activity or an outdoor one?",
+        "rephrase": "Tell me about an indoor activity or an outdoor one."
+      },
+      {
+        "prompt": "What makes a place good for meeting friends?",
+        "role": "examiner",
+        "model": "I like places with seats where everyone can sit and talk.",
+        "words": [
+          "meet",
+          "seats",
+          "space"
+        ],
+        "starters": [
+          "I like places …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with space or things to do?",
+        "rephrase": "Tell me about space or things to do."
+      }
+    ],
+    "metadata": {
+      "id": "key-2",
+      "level": "key",
+      "set": 2,
+      "cefr": "A2",
+      "partSeconds": [
+        210,
+        330
+      ],
+      "targetVocabulary": [
+        "early",
+        "late",
+        "morning",
+        "toast",
+        "cereal",
+        "fruit",
+        "exercise",
+        "run",
+        "swim",
+        "park",
+        "cinema",
+        "meet",
+        "adventure",
+        "funny",
+        "exciting",
+        "plan",
+        "visit",
+        "relax",
+        "weekend",
+        "picnic",
+        "film",
+        "distance",
+        "pool",
+        "nearby",
+        "cycle",
+        "path",
+        "river",
+        "prefer",
+        "indoors",
+        "read",
+        "watch",
+        "sunny",
+        "together",
+        "busy",
+        "quiet",
+        "rest",
+        "free",
+        "borrow",
+        "local",
+        "seats",
+        "space"
+      ]
+    }
   },
   {
     "title": "A class party",
@@ -663,6 +839,1549 @@
         "model": "I’d rather make the food because my friends can help.",
         "role": "examiner"
       }
-    ]
+    ],
+    "followup": [
+      {
+        "prompt": "How can the class make sure every guest feels welcome?",
+        "role": "examiner",
+        "model": "We can ask everyone what food they can eat before we plan the menu.",
+        "words": [
+          "guest",
+          "menu",
+          "welcome"
+        ],
+        "starters": [
+          "We can ask …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with the menu or party games?",
+        "rephrase": "Tell me about the menu or party games."
+      },
+      {
+        "prompt": "What would you do with food left after a party?",
+        "role": "examiner",
+        "model": "We could put it in boxes and share it with our families.",
+        "words": [
+          "save",
+          "leftovers",
+          "share"
+        ],
+        "starters": [
+          "We could put …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with sharing or saving food?",
+        "rephrase": "Tell me about sharing or saving food."
+      }
+    ],
+    "metadata": {
+      "id": "key-3",
+      "level": "key",
+      "set": 3,
+      "cefr": "A2",
+      "partSeconds": [
+        210,
+        330
+      ],
+      "targetVocabulary": [
+        "lunch",
+        "pasta",
+        "sandwich",
+        "cook",
+        "together",
+        "dinner",
+        "cut",
+        "mix",
+        "prepare",
+        "danced",
+        "played",
+        "celebrated",
+        "dance",
+        "fast",
+        "slow",
+        "term",
+        "celebrate",
+        "trip",
+        "bring",
+        "share",
+        "slices",
+        "fresh",
+        "serve",
+        "bowls",
+        "inside",
+        "cheese",
+        "salad",
+        "hot",
+        "cold",
+        "easy",
+        "melt",
+        "carry",
+        "sweet",
+        "both",
+        "savoury",
+        "shop",
+        "fun",
+        "guest",
+        "menu",
+        "welcome",
+        "save",
+        "leftovers"
+      ]
+    }
+  },
+  {
+    "title": "A visitor from abroad",
+    "items": [
+      "The park",
+      "The beach",
+      "The zoo",
+      "A museum",
+      "The cinema"
+    ],
+    "interview": [
+      {
+        "prompt": "Tell me about an interesting place you’ve visited recently.",
+        "role": "examiner",
+        "model": "I went to a museum where I tried on an old hat.",
+        "words": [
+          "visit",
+          "museum",
+          "history"
+        ],
+        "starters": [
+          "I went to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a building or somewhere outside?",
+        "rephrase": "Tell me about a building or somewhere outside."
+      },
+      {
+        "prompt": "How do you usually travel when you go somewhere new?",
+        "role": "examiner",
+        "model": "We often take a train because I like looking out of the window.",
+        "words": [
+          "travel",
+          "train",
+          "journey"
+        ],
+        "starters": [
+          "We often take …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with public transport or walking?",
+        "rephrase": "Tell me about public transport or walking."
+      },
+      {
+        "prompt": "What do you like to find out before you visit somewhere?",
+        "role": "examiner",
+        "model": "I check the opening times so we don’t arrive too late.",
+        "words": [
+          "ticket",
+          "opening",
+          "check"
+        ],
+        "starters": [
+          "I check the …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with opening times or ticket prices?",
+        "rephrase": "Tell me about opening times or ticket prices."
+      },
+      {
+        "prompt": "What would you show someone visiting your area for the first time?",
+        "role": "examiner",
+        "model": "I’d take them to a quiet beach where we could look for shells.",
+        "words": [
+          "visit",
+          "beach",
+          "shells"
+        ],
+        "starters": [
+          "I’d take them …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a local attraction or a quiet spot?",
+        "rephrase": "Tell me about a local attraction or a quiet spot."
+      },
+      {
+        "prompt": "Tell me about a time you met somebody new.",
+        "role": "examiner",
+        "model": "I met a new teammate when we joined the same sports club.",
+        "words": [
+          "teammate",
+          "join",
+          "club"
+        ],
+        "starters": [
+          "I met a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a school activity or a team?",
+        "rephrase": "Tell me about a school activity or a team."
+      },
+      {
+        "prompt": "Which language would you like to know better and why?",
+        "role": "examiner",
+        "model": "I’d like to learn Spanish so I could talk to more people on holiday.",
+        "words": [
+          "language",
+          "learn",
+          "travel"
+        ],
+        "starters": [
+          "I’d like to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with travel or making friends?",
+        "rephrase": "Tell me about travel or making friends."
+      }
+    ],
+    "discussion": [
+      {
+        "prompt": "A pupil from another country is visiting. Which of these places would you show them first?",
+        "role": "examiner",
+        "model": "I’d start at the park because we can chat while we walk.",
+        "words": [
+          "welcome",
+          "walk",
+          "visit"
+        ],
+        "starters": [
+          "I’d start at …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with the park or the museum?",
+        "rephrase": "Tell me about the park or the museum."
+      },
+      {
+        "prompt": "I’d like to go to the beach, but it might be windy. How could we prepare?",
+        "role": "partner",
+        "model": "We could take warm jackets and fly a kite if the wind is strong.",
+        "words": [
+          "windy",
+          "jacket",
+          "kite"
+        ],
+        "starters": [
+          "We could take …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with clothes or activities?",
+        "rephrase": "Tell me about clothes or activities."
+      },
+      {
+        "prompt": "Ask me what our visitor likes doing.",
+        "role": "partner",
+        "model": "What does our visitor like doing in their free time?",
+        "words": [
+          "enjoy",
+          "visitor",
+          "hobbies"
+        ],
+        "starters": [
+          "What does our …",
+          "Could you tell me …"
+        ],
+        "choice": "Would you like to start with hobbies or sports?",
+        "rephrase": "Try a question about hobbies or sports."
+      },
+      {
+        "prompt": "They love animals. Which would they enjoy more, the zoo or the park?",
+        "role": "partner",
+        "model": "The zoo has more animals, but we could feed the ducks at the park.",
+        "words": [
+          "ducks",
+          "feed",
+          "animals"
+        ],
+        "starters": [
+          "The zoo has …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with wild animals or ducks?",
+        "rephrase": "Tell me about wild animals or ducks."
+      },
+      {
+        "prompt": "The cinema is indoors. How might a museum be better?",
+        "role": "partner",
+        "model": "At a museum we could talk and try things together.",
+        "words": [
+          "museum",
+          "indoors",
+          "exhibition"
+        ],
+        "starters": [
+          "At a museum …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with conversation or things to try?",
+        "rephrase": "Tell me about conversation or things to try."
+      },
+      {
+        "prompt": "We have one afternoon. Suggest a place and see if I agree.",
+        "role": "partner",
+        "model": "Shall we visit the zoo so our guest can see lots of animals?",
+        "words": [
+          "decide",
+          "guest",
+          "choice"
+        ],
+        "starters": [
+          "Shall we visit …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with the zoo or the museum?",
+        "rephrase": "Tell me about the zoo or the museum."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "What makes someone a good guide for a visitor?",
+        "role": "examiner",
+        "model": "A good guide asks questions and listens to the visitor’s ideas.",
+        "words": [
+          "guide",
+          "ideas",
+          "listen"
+        ],
+        "starters": [
+          "A good guide …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with listening or explaining?",
+        "rephrase": "Tell me about listening or explaining."
+      },
+      {
+        "prompt": "How can you remember a special day out afterwards?",
+        "role": "examiner",
+        "model": "I like taking photos and writing a few lines about the best part.",
+        "words": [
+          "memory",
+          "diary",
+          "photos"
+        ],
+        "starters": [
+          "I like taking …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with photos or a diary?",
+        "rephrase": "Tell me about photos or a diary."
+      }
+    ],
+    "metadata": {
+      "id": "key-4",
+      "level": "key",
+      "set": 4,
+      "cefr": "A2",
+      "partSeconds": [
+        210,
+        330
+      ],
+      "targetVocabulary": [
+        "visit",
+        "museum",
+        "history",
+        "travel",
+        "train",
+        "journey",
+        "ticket",
+        "opening",
+        "check",
+        "beach",
+        "shells",
+        "teammate",
+        "join",
+        "club",
+        "language",
+        "learn",
+        "welcome",
+        "walk",
+        "windy",
+        "jacket",
+        "kite",
+        "enjoy",
+        "visitor",
+        "hobbies",
+        "ducks",
+        "feed",
+        "animals",
+        "indoors",
+        "exhibition",
+        "decide",
+        "guest",
+        "choice",
+        "guide",
+        "ideas",
+        "listen",
+        "memory",
+        "diary",
+        "photos"
+      ]
+    }
+  },
+  {
+    "title": "A birthday collection",
+    "items": [
+      "A camera",
+      "A guitar",
+      "A football",
+      "A book",
+      "A bike"
+    ],
+    "interview": [
+      {
+        "prompt": "What do you enjoy most about birthdays?",
+        "role": "examiner",
+        "model": "I enjoy seeing my friends and playing games together.",
+        "words": [
+          "birthday",
+          "tradition",
+          "celebrate"
+        ],
+        "starters": [
+          "I enjoy seeing …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with friends or traditions?",
+        "rephrase": "Tell me about friends or traditions."
+      },
+      {
+        "prompt": "How do you choose presents for your friends?",
+        "role": "examiner",
+        "model": "I listen when they talk about things they’d like to try.",
+        "words": [
+          "choose",
+          "listen",
+          "hobby"
+        ],
+        "starters": [
+          "I listen when …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with hobbies or favourite things?",
+        "rephrase": "Tell me about hobbies or favourite things."
+      },
+      {
+        "prompt": "Tell me about something you’ve kept for a long time.",
+        "role": "examiner",
+        "model": "I still have a storybook my aunt gave me years ago.",
+        "words": [
+          "keep",
+          "remember",
+          "story"
+        ],
+        "starters": [
+          "I still have …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a book or a toy?",
+        "rephrase": "Tell me about a book or a toy."
+      },
+      {
+        "prompt": "Where do you like to shop and why?",
+        "role": "examiner",
+        "model": "I like the local market because I can see unusual things.",
+        "words": [
+          "market",
+          "local",
+          "unusual"
+        ],
+        "starters": [
+          "I like the …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with shops or a market?",
+        "rephrase": "Tell me about shops or a market."
+      },
+      {
+        "prompt": "What do you usually save your money for?",
+        "role": "examiner",
+        "model": "I save up for books because I like reading on long journeys.",
+        "words": [
+          "save",
+          "buy",
+          "books"
+        ],
+        "starters": [
+          "I save up …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with an activity or something to keep?",
+        "rephrase": "Tell me about an activity or something to keep."
+      },
+      {
+        "prompt": "What would you do if you forgot a friend’s birthday?",
+        "role": "examiner",
+        "model": "I’d say sorry and make them a card that afternoon.",
+        "words": [
+          "sorry",
+          "card",
+          "friend"
+        ],
+        "starters": [
+          "I’d say sorry …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with an apology or a surprise?",
+        "rephrase": "Tell me about an apology or a surprise."
+      }
+    ],
+    "discussion": [
+      {
+        "prompt": "We’re choosing a present for a classmate. Which picture gives you a good idea?",
+        "role": "examiner",
+        "model": "I think a camera would be great for taking pictures on trips.",
+        "words": [
+          "present",
+          "photos",
+          "trips"
+        ],
+        "starters": [
+          "I think a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a camera or a book?",
+        "rephrase": "Tell me about a camera or a book."
+      },
+      {
+        "prompt": "I like the guitar, but it might be too noisy. What do you think?",
+        "role": "partner",
+        "model": "It could be noisy, but our friend could practise after school.",
+        "words": [
+          "noisy",
+          "guitar",
+          "practise"
+        ],
+        "starters": [
+          "It could be …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with noise or practice time?",
+        "rephrase": "Tell me about noise or practice time."
+      },
+      {
+        "prompt": "Find out what our classmate likes to read.",
+        "role": "partner",
+        "model": "What kind of books does our classmate enjoy?",
+        "words": [
+          "books",
+          "enjoy",
+          "read"
+        ],
+        "starters": [
+          "What kind of …",
+          "Could you tell me …"
+        ],
+        "choice": "Would you like to start with stories or comics?",
+        "rephrase": "Try a question about stories or comics."
+      },
+      {
+        "prompt": "Our friend loves adventure stories. Would a book be better than a football?",
+        "role": "partner",
+        "model": "A book would be fun indoors, but a football is better for sharing.",
+        "words": [
+          "adventure",
+          "football",
+          "share"
+        ],
+        "starters": [
+          "A book would …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with reading or team games?",
+        "rephrase": "Tell me about reading or team games."
+      },
+      {
+        "prompt": "I think a bike would be useful. What could be difficult about buying one?",
+        "role": "partner",
+        "model": "We’d need to know the right size and bikes can cost a lot.",
+        "words": [
+          "size",
+          "price",
+          "bike"
+        ],
+        "starters": [
+          "We’d need to …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with size or price?",
+        "rephrase": "Tell me about size or price."
+      },
+      {
+        "prompt": "Let’s choose something we can afford. Ask if I agree with your suggestion.",
+        "role": "partner",
+        "model": "How about an adventure book? We could all sign it.",
+        "words": [
+          "afford",
+          "sign",
+          "agree"
+        ],
+        "starters": [
+          "How about an …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with a book or a football?",
+        "rephrase": "Tell me about a book or a football."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "How does a handmade gift compare with a shop present?",
+        "role": "examiner",
+        "model": "A handmade gift can feel special because someone spent time making it.",
+        "words": [
+          "handmade",
+          "cost",
+          "special"
+        ],
+        "starters": [
+          "A handmade gift …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with cost or time?",
+        "rephrase": "Tell me about cost or time."
+      },
+      {
+        "prompt": "Why do people sometimes prefer an activity to a present?",
+        "role": "examiner",
+        "model": "They may enjoy spending time with friends more than owning things.",
+        "words": [
+          "memory",
+          "company",
+          "experience"
+        ],
+        "starters": [
+          "They may enjoy …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with memories or company?",
+        "rephrase": "Tell me about memories or company."
+      }
+    ],
+    "metadata": {
+      "id": "key-5",
+      "level": "key",
+      "set": 5,
+      "cefr": "A2",
+      "partSeconds": [
+        210,
+        330
+      ],
+      "targetVocabulary": [
+        "birthday",
+        "tradition",
+        "celebrate",
+        "choose",
+        "listen",
+        "hobby",
+        "keep",
+        "remember",
+        "story",
+        "market",
+        "local",
+        "unusual",
+        "save",
+        "buy",
+        "books",
+        "sorry",
+        "card",
+        "friend",
+        "present",
+        "photos",
+        "trips",
+        "noisy",
+        "guitar",
+        "practise",
+        "enjoy",
+        "read",
+        "adventure",
+        "football",
+        "share",
+        "size",
+        "price",
+        "bike",
+        "afford",
+        "sign",
+        "agree",
+        "handmade",
+        "cost",
+        "special",
+        "memory",
+        "company",
+        "experience"
+      ]
+    }
+  },
+  {
+    "title": "A school open day",
+    "items": [
+      "A concert",
+      "A picnic",
+      "A play",
+      "An art show",
+      "A sports day"
+    ],
+    "interview": [
+      {
+        "prompt": "What events do you enjoy taking part in at school?",
+        "role": "examiner",
+        "model": "I enjoy concerts because everyone can sing together.",
+        "words": [
+          "event",
+          "concert",
+          "perform"
+        ],
+        "starters": [
+          "I enjoy concerts …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with concerts or sports?",
+        "rephrase": "Tell me about concerts or sports."
+      },
+      {
+        "prompt": "What jobs do you like doing in a group?",
+        "role": "examiner",
+        "model": "I like planning because I enjoy making lists and sharing jobs.",
+        "words": [
+          "plan",
+          "group",
+          "list"
+        ],
+        "starters": [
+          "I like planning …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with planning or making things?",
+        "rephrase": "Tell me about planning or making things."
+      },
+      {
+        "prompt": "Tell me about a time when somebody helped you practise.",
+        "role": "examiner",
+        "model": "My friend helped me learn my lines for a play.",
+        "words": [
+          "lines",
+          "practise",
+          "help"
+        ],
+        "starters": [
+          "My friend helped …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a performance or a sport?",
+        "rephrase": "Tell me about a performance or a sport."
+      },
+      {
+        "prompt": "How do you feel when you’re in front of an audience?",
+        "role": "examiner",
+        "model": "At first I’m nervous, but I relax when people smile.",
+        "words": [
+          "audience",
+          "nervous",
+          "relax"
+        ],
+        "starters": [
+          "At first I’m …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with nerves or excitement?",
+        "rephrase": "Tell me about nerves or excitement."
+      },
+      {
+        "prompt": "What would make your school more interesting for visitors?",
+        "role": "examiner",
+        "model": "We could put pupils’ pictures in the hall and explain them.",
+        "words": [
+          "display",
+          "visitor",
+          "explain"
+        ],
+        "starters": [
+          "We could put …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with displays or activities?",
+        "rephrase": "Tell me about displays or activities."
+      },
+      {
+        "prompt": "How would you tell families about a special event?",
+        "role": "examiner",
+        "model": "I’d make a bright poster with the time and date.",
+        "words": [
+          "poster",
+          "date",
+          "invitation"
+        ],
+        "starters": [
+          "I’d make a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a poster or an invitation?",
+        "rephrase": "Tell me about a poster or an invitation."
+      }
+    ],
+    "discussion": [
+      {
+        "prompt": "Look at these open day events. Which could visitors join in with?",
+        "role": "examiner",
+        "model": "A sports day could include races for families and pupils.",
+        "words": [
+          "race",
+          "family",
+          "join"
+        ],
+        "starters": [
+          "A sports day …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with sport or music?",
+        "rephrase": "Tell me about sport or music."
+      },
+      {
+        "prompt": "I love the idea of a concert. How could we include people who don’t sing?",
+        "role": "partner",
+        "model": "They could play instruments or show people to their seats.",
+        "words": [
+          "instruments",
+          "seat",
+          "help"
+        ],
+        "starters": [
+          "They could play …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with instruments or helping visitors?",
+        "rephrase": "Tell me about instruments or helping visitors."
+      },
+      {
+        "prompt": "Ask me about the space we can use.",
+        "role": "partner",
+        "model": "Where can we hold our event if it rains?",
+        "words": [
+          "space",
+          "hold",
+          "weather"
+        ],
+        "starters": [
+          "Where can we …",
+          "Could you tell me …"
+        ],
+        "choice": "Would you like to start with the hall or the playground?",
+        "rephrase": "Try a question about the hall or the playground."
+      },
+      {
+        "prompt": "We have a small hall. Would you choose a play or an art show?",
+        "role": "partner",
+        "model": "An art show might fit better because people can visit in small groups.",
+        "words": [
+          "hall",
+          "groups",
+          "stage"
+        ],
+        "starters": [
+          "An art show …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with a stage or a display?",
+        "rephrase": "Tell me about a stage or a display."
+      },
+      {
+        "prompt": "A picnic sounds simple. What would we need to organise?",
+        "role": "partner",
+        "model": "We’d need food and somewhere dry to sit.",
+        "words": [
+          "picnic",
+          "organise",
+          "dry"
+        ],
+        "starters": [
+          "We’d need food …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with food or seating?",
+        "rephrase": "Tell me about food or seating."
+      },
+      {
+        "prompt": "We can choose just one event. Which do you suggest for our guests?",
+        "role": "partner",
+        "model": "Shall we hold an art show so guests can see our work?",
+        "words": [
+          "choose",
+          "guests",
+          "work"
+        ],
+        "starters": [
+          "Shall we hold …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with art or music?",
+        "rephrase": "Tell me about art or music."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "Why do families like to visit schools?",
+        "role": "examiner",
+        "model": "They like to see what their children are learning.",
+        "words": [
+          "family",
+          "learning",
+          "visit"
+        ],
+        "starters": [
+          "They like to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with meeting teachers or seeing work?",
+        "rephrase": "Tell me about meeting teachers or seeing work."
+      },
+      {
+        "prompt": "What could you learn from organising an event yourself?",
+        "role": "examiner",
+        "model": "I could learn how to manage my time and speak to visitors.",
+        "words": [
+          "manage",
+          "organise",
+          "visitors"
+        ],
+        "starters": [
+          "I could learn …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with managing time or talking to guests?",
+        "rephrase": "Tell me about managing time or talking to guests."
+      }
+    ],
+    "metadata": {
+      "id": "key-6",
+      "level": "key",
+      "set": 6,
+      "cefr": "A2",
+      "partSeconds": [
+        210,
+        330
+      ],
+      "targetVocabulary": [
+        "event",
+        "concert",
+        "perform",
+        "plan",
+        "group",
+        "list",
+        "lines",
+        "practise",
+        "help",
+        "audience",
+        "nervous",
+        "relax",
+        "display",
+        "visitor",
+        "explain",
+        "poster",
+        "date",
+        "invitation",
+        "race",
+        "family",
+        "join",
+        "instruments",
+        "seat",
+        "space",
+        "hold",
+        "weather",
+        "hall",
+        "groups",
+        "stage",
+        "picnic",
+        "organise",
+        "dry",
+        "choose",
+        "guests",
+        "work",
+        "learning",
+        "visit",
+        "manage",
+        "visitors"
+      ]
+    }
+  },
+  {
+    "title": "A story for everyone",
+    "items": [
+      "A film",
+      "Drama",
+      "Music",
+      "Reading",
+      "Art"
+    ],
+    "interview": [
+      {
+        "prompt": "What sort of stories do you like best and why?",
+        "role": "examiner",
+        "model": "I like mysteries because I enjoy finding clues.",
+        "words": [
+          "mystery",
+          "clue",
+          "funny"
+        ],
+        "starters": [
+          "I like mysteries …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with mysteries or funny stories?",
+        "rephrase": "Tell me about mysteries or funny stories."
+      },
+      {
+        "prompt": "Who did you enjoy listening to when you were younger?",
+        "role": "examiner",
+        "model": "I loved listening to my grandfather because he invented funny endings.",
+        "words": [
+          "listen",
+          "invent",
+          "ending"
+        ],
+        "starters": [
+          "I loved listening …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a relative or a teacher?",
+        "rephrase": "Tell me about a relative or a teacher."
+      },
+      {
+        "prompt": "When do you usually have time to read?",
+        "role": "examiner",
+        "model": "I read before bed because the house is quiet then.",
+        "words": [
+          "quiet",
+          "evening",
+          "read"
+        ],
+        "starters": [
+          "I read before …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with school days or weekends?",
+        "rephrase": "Tell me about school days or weekends."
+      },
+      {
+        "prompt": "Tell me about a character you remember well.",
+        "role": "examiner",
+        "model": "I remember a brave girl who sailed across the sea alone.",
+        "words": [
+          "brave",
+          "character",
+          "remember"
+        ],
+        "starters": [
+          "I remember a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with appearance or actions?",
+        "rephrase": "Tell me about appearance or actions."
+      },
+      {
+        "prompt": "How does music change the way a film makes you feel?",
+        "role": "examiner",
+        "model": "Fast music makes me excited when a character is running away.",
+        "words": [
+          "excited",
+          "sound",
+          "film"
+        ],
+        "starters": [
+          "Fast music makes …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with exciting music or quiet music?",
+        "rephrase": "Tell me about exciting music or quiet music."
+      },
+      {
+        "prompt": "What kind of story would you like to write?",
+        "role": "examiner",
+        "model": "I’d write about a journey to a city under the sea.",
+        "words": [
+          "journey",
+          "imagine",
+          "city"
+        ],
+        "starters": [
+          "I’d write about …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a real place or an imaginary world?",
+        "rephrase": "Tell me about a real place or an imaginary world."
+      }
+    ],
+    "discussion": [
+      {
+        "prompt": "Our class wants to tell a story to younger pupils. Which idea looks fun?",
+        "role": "examiner",
+        "model": "Making a film sounds fun because we could dress up.",
+        "words": [
+          "film",
+          "costume",
+          "story"
+        ],
+        "starters": [
+          "Making a film …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a film or drama?",
+        "rephrase": "Tell me about a film or drama."
+      },
+      {
+        "prompt": "I love drama but learning lines takes ages. What could help?",
+        "role": "partner",
+        "model": "We could use short scenes and practise them in pairs.",
+        "words": [
+          "lines",
+          "scene",
+          "pair"
+        ],
+        "starters": [
+          "We could use …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with short scenes or practice time?",
+        "rephrase": "Tell me about short scenes or practice time."
+      },
+      {
+        "prompt": "Ask me what the younger pupils already know.",
+        "role": "partner",
+        "model": "Which stories have the younger pupils heard before?",
+        "words": [
+          "stories",
+          "heard",
+          "already"
+        ],
+        "starters": [
+          "Which stories have …",
+          "Could you tell me …"
+        ],
+        "choice": "Would you like to start with familiar stories or new characters?",
+        "rephrase": "Try a question about familiar stories or new characters."
+      },
+      {
+        "prompt": "They know a story about a storm. Would you use music or art to show it?",
+        "role": "partner",
+        "model": "I’d use drums for thunder because everyone could hear the storm.",
+        "words": [
+          "thunder",
+          "drums",
+          "paint"
+        ],
+        "starters": [
+          "I’d use drums …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with sounds or pictures?",
+        "rephrase": "Tell me about sounds or pictures."
+      },
+      {
+        "prompt": "Reading aloud is easy to arrange. How could we keep everyone interested?",
+        "role": "partner",
+        "model": "We could give each character a different voice.",
+        "words": [
+          "aloud",
+          "voice",
+          "character"
+        ],
+        "starters": [
+          "We could give …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with voices or actions?",
+        "rephrase": "Tell me about voices or actions."
+      },
+      {
+        "prompt": "Let’s choose a way to tell the story. Ask what I think of your choice.",
+        "role": "partner",
+        "model": "Shall we read it aloud and add some music?",
+        "words": [
+          "agree",
+          "aloud",
+          "music"
+        ],
+        "starters": [
+          "Shall we read …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with music or reading?",
+        "rephrase": "Tell me about music or reading."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "How can stories help us learn new words?",
+        "role": "examiner",
+        "model": "We can guess what a word means from the pictures.",
+        "words": [
+          "guess",
+          "meaning",
+          "pictures"
+        ],
+        "starters": [
+          "We can guess …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with pictures or other words?",
+        "rephrase": "Tell me about pictures or other words."
+      },
+      {
+        "prompt": "What makes a story worth hearing twice?",
+        "role": "examiner",
+        "model": "I love stories where I notice different clues each time.",
+        "words": [
+          "notice",
+          "clues",
+          "again"
+        ],
+        "starters": [
+          "I love stories …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with clues or favourite scenes?",
+        "rephrase": "Tell me about clues or favourite scenes."
+      }
+    ],
+    "metadata": {
+      "id": "key-7",
+      "level": "key",
+      "set": 7,
+      "cefr": "A2",
+      "partSeconds": [
+        210,
+        330
+      ],
+      "targetVocabulary": [
+        "mystery",
+        "clue",
+        "funny",
+        "listen",
+        "invent",
+        "ending",
+        "quiet",
+        "evening",
+        "read",
+        "brave",
+        "character",
+        "remember",
+        "excited",
+        "sound",
+        "film",
+        "journey",
+        "imagine",
+        "city",
+        "costume",
+        "story",
+        "lines",
+        "scene",
+        "pair",
+        "stories",
+        "heard",
+        "already",
+        "thunder",
+        "drums",
+        "paint",
+        "aloud",
+        "voice",
+        "agree",
+        "music",
+        "guess",
+        "meaning",
+        "pictures",
+        "notice",
+        "clues",
+        "again"
+      ]
+    }
+  },
+  {
+    "title": "An active afternoon",
+    "items": [
+      "Swimming",
+      "Cycling",
+      "Tennis",
+      "A picnic",
+      "Science"
+    ],
+    "interview": [
+      {
+        "prompt": "What do you like to do when lessons finish early?",
+        "role": "examiner",
+        "model": "I like going for a bike ride before dinner.",
+        "words": [
+          "ride",
+          "early",
+          "afternoon"
+        ],
+        "starters": [
+          "I like going …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a sport or a quiet activity?",
+        "rephrase": "Tell me about a sport or a quiet activity."
+      },
+      {
+        "prompt": "How do you usually keep yourself active?",
+        "role": "examiner",
+        "model": "I walk to school and play tennis at weekends.",
+        "words": [
+          "walk",
+          "active",
+          "tennis"
+        ],
+        "starters": [
+          "I walk to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with daily walks or games?",
+        "rephrase": "Tell me about daily walks or games."
+      },
+      {
+        "prompt": "What equipment do you need for a hobby you enjoy?",
+        "role": "examiner",
+        "model": "I need a helmet and a bike to go cycling safely.",
+        "words": [
+          "equipment",
+          "helmet",
+          "safely"
+        ],
+        "starters": [
+          "I need a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with sport or creative work?",
+        "rephrase": "Tell me about sport or creative work."
+      },
+      {
+        "prompt": "Tell me about the last time you tried a new activity.",
+        "role": "examiner",
+        "model": "I tried climbing with my class and got halfway up the wall.",
+        "words": [
+          "climb",
+          "try",
+          "wall"
+        ],
+        "starters": [
+          "I tried climbing …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a lesson or a day out?",
+        "rephrase": "Tell me about a lesson or a day out."
+      },
+      {
+        "prompt": "How do you encourage a friend who finds a game difficult?",
+        "role": "examiner",
+        "model": "I show them one easy move and give them time to try.",
+        "words": [
+          "encourage",
+          "move",
+          "tip"
+        ],
+        "starters": [
+          "I show them …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a useful tip or extra practice?",
+        "rephrase": "Tell me about a useful tip or extra practice."
+      },
+      {
+        "prompt": "Why is it good to rest after being active?",
+        "role": "examiner",
+        "model": "A short break helps me feel ready to play again.",
+        "words": [
+          "energy",
+          "rest",
+          "break"
+        ],
+        "starters": [
+          "A short break …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with energy or tired muscles?",
+        "rephrase": "Tell me about energy or tired muscles."
+      }
+    ],
+    "discussion": [
+      {
+        "prompt": "We have a free afternoon with friends. Which activity would you suggest first?",
+        "role": "examiner",
+        "model": "I’d suggest cycling because we could explore a new path.",
+        "words": [
+          "afternoon",
+          "explore",
+          "path"
+        ],
+        "starters": [
+          "I’d suggest cycling …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with cycling or swimming?",
+        "rephrase": "Tell me about cycling or swimming."
+      },
+      {
+        "prompt": "I can swim, but I get tired quickly. What could we do about that?",
+        "role": "partner",
+        "model": "We could swim for a short time and have a break.",
+        "words": [
+          "pool",
+          "tired",
+          "rest"
+        ],
+        "starters": [
+          "We could swim …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with short swims or rest breaks?",
+        "rephrase": "Tell me about short swims or rest breaks."
+      },
+      {
+        "prompt": "Ask me about the things we can borrow.",
+        "role": "partner",
+        "model": "Can we borrow any bikes or tennis rackets?",
+        "words": [
+          "borrow",
+          "bikes",
+          "rackets"
+        ],
+        "starters": [
+          "Can we borrow …",
+          "Could you tell me …"
+        ],
+        "choice": "Would you like to start with bikes or rackets?",
+        "rephrase": "Try a question about bikes or rackets."
+      },
+      {
+        "prompt": "We can borrow rackets. Would you rather play tennis or go cycling?",
+        "role": "partner",
+        "model": "I’d rather play tennis because we have everything we need.",
+        "words": [
+          "equipment",
+          "play",
+          "prefer"
+        ],
+        "starters": [
+          "I’d rather play …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with tennis or cycling?",
+        "rephrase": "Tell me about tennis or cycling."
+      },
+      {
+        "prompt": "It might rain. How could a science activity be fun indoors?",
+        "role": "partner",
+        "model": "We could build paper planes and test how far they fly.",
+        "words": [
+          "planes",
+          "test",
+          "experiment"
+        ],
+        "starters": [
+          "We could build …",
+          "In my view …"
+        ],
+        "choice": "Would you like to start with making things or testing ideas?",
+        "rephrase": "Tell me about making things or testing ideas."
+      },
+      {
+        "prompt": "Let’s choose an activity before our picnic. What would you suggest to me?",
+        "role": "partner",
+        "model": "Shall we play tennis and then have a picnic nearby?",
+        "words": [
+          "nearby",
+          "agree",
+          "picnic"
+        ],
+        "starters": [
+          "Shall we play …",
+          "What do you …"
+        ],
+        "choice": "Would you like to start with a game or a swim?",
+        "rephrase": "Tell me about a game or a swim."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "What makes a new sport easier to learn?",
+        "role": "examiner",
+        "model": "A patient teacher can show you one step at a time.",
+        "words": [
+          "patient",
+          "practise",
+          "step"
+        ],
+        "starters": [
+          "A patient teacher …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a teacher or regular practice?",
+        "rephrase": "Tell me about a teacher or regular practice."
+      },
+      {
+        "prompt": "How would you spend an afternoon without any screens?",
+        "role": "examiner",
+        "model": "I’d meet a friend and go for a walk in the woods.",
+        "words": [
+          "screen",
+          "walk",
+          "woods"
+        ],
+        "starters": [
+          "I’d meet a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with meeting friends or going outdoors?",
+        "rephrase": "Tell me about meeting friends or going outdoors."
+      }
+    ],
+    "metadata": {
+      "id": "key-8",
+      "level": "key",
+      "set": 8,
+      "cefr": "A2",
+      "partSeconds": [
+        210,
+        330
+      ],
+      "targetVocabulary": [
+        "ride",
+        "early",
+        "afternoon",
+        "walk",
+        "active",
+        "tennis",
+        "equipment",
+        "helmet",
+        "safely",
+        "climb",
+        "try",
+        "wall",
+        "encourage",
+        "move",
+        "tip",
+        "energy",
+        "rest",
+        "break",
+        "explore",
+        "path",
+        "pool",
+        "tired",
+        "borrow",
+        "bikes",
+        "rackets",
+        "play",
+        "prefer",
+        "planes",
+        "test",
+        "experiment",
+        "nearby",
+        "agree",
+        "picnic",
+        "patient",
+        "practise",
+        "step",
+        "screen",
+        "woods"
+      ]
+    }
   }
 ]

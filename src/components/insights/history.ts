@@ -14,6 +14,7 @@ export function duration(seconds: number) {
 }
 
 export function sessionLabel(session: Session) {
+  if (session.variant === 'drill') return 'Quick drill'
   if (session.variant === 'retell') return 'Audio retell · ' + (session.mode === 'exam' ? 'Mock exam' : 'Practice')
   if (session.variant === 'today') return 'Rainy park'
   if (session.part) return 'Quick practice · Part ' + session.part

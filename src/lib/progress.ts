@@ -1,8 +1,10 @@
+import { findDrill, drills } from './drills'
+import { setCounts } from './exam'
 import { z } from 'zod'
 import type { Level, Preferences, Profile, Session } from './types'
 
-export const levels = ['flyers', 'key', 'preliminary'] as const
-export const levelNames = { flyers: 'A2 Flyers', key: 'A2 Key', preliminary: 'B1 Preliminary' }
+export const levels = ['flyers', 'key', 'preliminary', 'first'] as const
+export const levelNames = { flyers: 'A2 Flyers', key: 'A2 Key', preliminary: 'B1 Preliminary', first: 'B2 First' }
 export const avatars = ['fox', 'bear', 'panda', 'rabbit', 'cat', 'owl'] as const
 export const storageKey = 'speakup.v1'
 
@@ -17,8 +19,8 @@ const observationSchema = z.object({
 })
 const sessionSchema = z.object({
   observations: z.array(observationSchema).optional(),
-  variant: z.enum(["retell","today"]).optional(),
-  id, level: z.enum(levels), set: z.number().int().min(1).max(3),
+  variant: z.enum(["retell","today","drill"]).optional(), drillId:id.optional(),
+  id, level: z.enum(levels), set: z.number().int().min(1),
   mode: z.enum(['practice','exam']), part: part.optional(),
   date: z.iso.datetime(), seconds: z.number().nonnegative(),
   evaluation: z.object({
@@ -29,8 +31,11 @@ const sessionSchema = z.object({
     // Strip raw utterances even if an external backup includes them.
     upgrades: z.unknown().transform((): [] => []),
   }),
-}).refine(s => s.level !== 'key' || ((s.part ?? 1) < 3 && s.evaluation.parts.every(p => p.part < 3)))
+}).refine(s => s.set <= setCounts[s.level])
+  .refine(s => s.variant !== 'drill' || findDrill(s.drillId)?.level === s.level)
+  .refine(s => s.level !== 'key' || ((s.part ?? 1) < 3 && s.evaluation.parts.every(p => p.part < 3)))
 const profileSchema = z.object({
+  seenDrills: z.array(id.refine(value => Boolean(findDrill(value)))).max(drills.length).optional(),
   park: z.object({
     observation: observationSchema.extend({evidence: z.enum(['human', 'self', 'local'])}),
     seconds: z.number().nonnegative(),

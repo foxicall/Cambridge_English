@@ -193,3 +193,24 @@ export function IceCream() {
     <circle cx="-7" cy="-19" r="4" fill="#fff1da" />
   </>
 }
+
+export function Boat() {
+  return <>
+    <path d="M-1-65v75" stroke="#884126" strokeWidth="4" />
+    <path d="M-5-64v60h-41Z" fill="#f44448"/>
+    <path d="M3-51v47h36Z" fill="#fff6e2"/>
+    <path d="M-44 3h91L34 17h-62Z" fill="#1c6399" />
+    <path d="M-41 17h75" stroke="#fff8f6" strokeWidth="5"/>
+  </>
+}
+
+export function Palm() {
+  return <>
+    <path d="M-16 0Q3-50-8-98H3Q24-52 4 0Z" fill="#b96931"/>
+    <path d="M-5-14l10 1M0-31l11-2M3-53l7-2m-8-20 6-1" stroke="#f0a858" strokeWidth="6"/>
+    <path d="M0-93q-8-62 58-45-43 14-58 45 42-41 76 9-67-18-76-9 42-4 50 46Z" fill="#168565"/>
+    <path d="M0-93q-13-44-54-36 47 8 54 36-57-36-69 11 46-20 69-11-44 3-44 39Z" fill="#59ae51"/>
+    <circle cx="-7" cy="-87" r="10" fill="#9e4a2b"/>
+    <circle cx="10" cy="-87" r="8" fill="#763320"/>
+  </>
+}

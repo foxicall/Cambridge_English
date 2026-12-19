@@ -1,6 +1,7 @@
+import { clubTiles } from './ClubTiles'
+import { Ball, Guitar, objects } from './Objects'
 import type { Asset } from './assets'
-import { Apple, At, Basket, Book, Child, IceCream, Paper, Tree } from './Drawing'
-import { Boat, Palm } from './Differences'
+import { Apple, At, Basket, Boat, Book, Child, IceCream, Palm, Paper, Tree } from './Drawing'
 
 export function Cake() {
   return <>
@@ -61,14 +62,6 @@ function Theatre() {
   </>
 }
 
-function Ball() {
-  return <>
-    <circle r="49" fill="#fcfffd" stroke="#25416d" strokeWidth="3"/>
-    <path d="M0-45v39m40-9L0-6m36 37L0-6m-33 40L0-6m-40-6L0-6" stroke="#859abd" strokeWidth="3"/>
-    <path d="M0-23 19-10 12 13h-24L-19-10ZM-20-45q20-9 40 0L0-35ZM-47 9q-4-16 4-31l11 13ZM47 9q4-16-4-31L32-9ZM-38 27q7 12 21 19l-5-22ZM38 27Q31 39 17 46l5-22Z" fill="#253553"/>
-  </>
-}
-
 function Tennis() {
   return <>
     <g transform="translate(0 -9) rotate(30)">
@@ -108,16 +101,6 @@ function Music() {
     <ellipse cx="-58" cy="-19" rx="10" ry="7" fill="#ef5557"/>
     <ellipse cx="51" cy="36" rx="10" ry="7" fill="#ef5557"/>
   </>
-}
-
-function Guitar() {
-  return <g transform="rotate(40)">
-    <path d="M0-15c-34 0-19 19-31 35-21 33 10 45 31 45s52-12 31-45C19 4 34-15 0-15Z" fill="#f29027" stroke="#a14338" strokeWidth="4"/>
-    <circle cy="18" r="16" fill="#683539" stroke="#ffe698" strokeWidth="4"/>
-    <path d="M0-3v-51M-13 44h26" stroke="#783c37" strokeWidth="11"/>
-    <rect x="-11" y="-66" width="22" height="26" rx="5" fill="#ce4c32"/>
-    <path d="M-4-54v96M4-54v96" stroke="#fff5cc" strokeWidth="2"/>
-  </g>
 }
 
 function Swimming() {
@@ -230,6 +213,7 @@ function Sports() {
 
 type Subject = Asset<'discussion'> | Asset<'card'>
 const drawings: Record<Subject, () => React.ReactNode> = {
+  ...objects, ...clubTiles, Football: Ball,
   'Science club': Science, 'Drama club': Theatre, 'Tennis club': Tennis,
   'Art club': Canvas, 'Music club': Music, 'Swimming club': Swimming,
   'Science': Science, 'Drama': Theatre, 'Tennis': Tennis, 'Art': Canvas, 'Music': Music,

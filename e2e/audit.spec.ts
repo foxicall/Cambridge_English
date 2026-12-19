@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { getExam } from '../src/lib/exam'
+import { photographs } from '../src/components/illustrations/assets'
+import { getExam, mockTurns, setNumbers } from '../src/lib/exam'
 import { storageKey } from '../src/lib/progress'
 
 function errors(page:Page) {
@@ -20,7 +21,7 @@ async function images(page:Page) {
 test('production routes, English UI, assets, contrast and keyboard settings', async ({page,request})=>{
   test.setTimeout(120000)
   const issues = errors(page)
-  for(const path of ['/','/practice','/exam/flyers','/exam/ket','/exam/pet','/progress','/vocabulary']) {
+  for(const path of ['/','/practice','/exam/flyers','/exam/ket','/exam/pet','/exam/fce','/exam/first','/practice?bank=drills','/progress','/vocabulary']) {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
     await expect(page.getByRole('heading',{level:1}).first()).toBeVisible()
@@ -77,17 +78,20 @@ test('rainy park, retry, resume and independent transfer with no API or stored t
   expect(issues).toEqual([])
 })
 
-for (const level of ['flyers','key','preliminary'] as const) {
-  for (const set of [1,2,3]) test('complete mock and visual checks '+level+' '+set,async({page})=>{
+for (const level of ['flyers','key','preliminary','first'] as const) {
+  for (const set of setNumbers(level)) test('complete mock and visual checks '+level+' '+set,async({page})=>{
     const issues=errors(page)
-    const slug = {flyers:'flyers',key:'ket',preliminary:'pet'}[level]
+    const slug = {flyers:'flyers',key:'ket',preliminary:'pet',first:'fce'}[level]
     await page.goto('/exam/'+slug+'?mode=exam&set='+set)
     await page.getByRole('button',{name:'Type',exact:true}).click()
     await page.getByRole('button',{name:'Start exam'}).click()
-    for(const [index,turn] of getExam(level,set).turns.entries()){
+    for(const [index,turn] of mockTurns(getExam(level,set)).entries()){
       await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow',String(index+1))
       if(turn.visual) {
-        if (turn.visual.kind === 'photo') await images(page)
+        if (turn.visual.kind === 'photo' && photographs.includes(turn.visual.scene)) {
+          await expect(page.locator('.sp-visual img').first()).toBeVisible()
+          await images(page)
+        }
         else await expect(page.locator('.sp-visual svg').first()).toBeVisible()
       }
       const input = page.getByRole('textbox',{name:'Type your answer'})
@@ -128,5 +132,33 @@ test('three local nicknames, separate targets, switching and deletion',async({pa
   await page.getByRole('button',{name:/^Rocket/}).click()
   await page.reload()
   await expect(menu).toHaveAccessibleName(/Rocket/)
+  expect(issues).toEqual([])
+})
+
+test('a topic drill leads to another question and remembers history after reload',async({page})=>{
+  const issues = errors(page)
+  await page.goto('/practice')
+  await page.getByRole('button',{name:'Quick drills'}).press('Enter')
+  await page.getByRole('combobox',{name:'Level'}).selectOption('preliminary')
+  await page.getByRole('combobox',{name:'Topic'}).selectOption('Science & Tech')
+  const question = page.locator('.drill-panel h2')
+  await expect(page.getByText(/3 new questions left/)).toBeVisible()
+  const initial = await question.innerText()
+  await page.getByRole('link',{name:'Try this question'}).click()
+  await page.getByRole('button',{name:'Type',exact:true}).click()
+  await page.getByRole('button',{name:'Start practice'}).click()
+  const url = page.url()
+  const input = page.getByRole('textbox',{name:'Type your answer'})
+  await input.fill('I prefer making robots because I can learn about electronics.')
+  await input.press('Enter')
+  await page.getByRole('button',{name:'See my report'}).click()
+  const next = page.getByRole('link',{name:'Next question'})
+  await next.click()
+  await expect(page).not.toHaveURL(url)
+  await expect(page.getByText('One question · Science & Tech')).toBeVisible()
+  await page.goto('/practice?level=preliminary&bank=drills')
+  await page.getByRole('combobox',{name:'Topic'}).selectOption('Science & Tech')
+  await expect(question).not.toHaveText(initial)
+  await expect(page.getByText(/2 new questions left/)).toBeVisible()
   expect(issues).toEqual([])
 })

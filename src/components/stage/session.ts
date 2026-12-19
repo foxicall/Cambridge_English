@@ -1,14 +1,16 @@
 import { retellPrompt } from '@/lib/retell'
-import { durations, getExam, nextIndex, nextTurn, partNames, quickTurns, scaffold } from '@/lib/exam'
+import { durations, getExam, mockTurns, nextIndex, nextTurn, partNames, quickTurns, scaffold } from '@/lib/exam'
 import type { Answer, Level, Mode, Observation, Preferences, Session, Turn } from '@/lib/types'
 import { callExaminer, evaluate, localOutcome } from '@/lib/scoring'
-import { audioSample, speak, stopSpeaking, VoiceEngine, type VoiceStatus } from '@/lib/voice'
+import { audioSample, speak, stopSpeaking, VoiceEngine, type VoiceProvider, type VoiceStatus } from '@/lib/voice'
 
 export interface ExamProps {
   level: Level
   set: number
   mode: Mode
   part?: number
+  drill?: Turn
+  onDrillStart?: () => void
   onComplete: (session: Session, recordings: Record<string, Blob>) => void
 }
 export type Input = 'vad' | 'ptt' | 'text' | 'partner'
@@ -21,6 +23,8 @@ type View = {
   checked: boolean
   paused: boolean
   voice: VoiceStatus
+  provider: VoiceProvider
+  recognised?: number
   index: number
   input: Input
   turn: Turn
@@ -57,11 +61,10 @@ function asBase64(wav: Blob) {
  * recording or network response cannot submit an answer to the next turn.
  */
 export class SpeakingSession {
-  readonly exam
   readonly turns: Turn[]
   readonly names
   private view: View
-  private complete: ExamProps['onComplete']
+  private handlers: Pick<ExamProps, 'onComplete' | 'onDrillStart'>
   private subscribers = new Set<() => void>()
   private engine?: VoiceEngine
   private generation = 0
@@ -81,14 +84,16 @@ export class SpeakingSession {
   private repair = false
   private revealUntil = 0
   private online = false
+  private browserSpeech = false
+  private recognisedAt = 0
   private speed = 1
   private response = ''
   private forcedCaptions = false
   private holding = false
   private onLevel?: (value: number) => void
 
-  setCompletion(handler: ExamProps['onComplete']) {
-    this.complete = handler
+  setHandlers(handlers: Pick<ExamProps, 'onComplete' | 'onDrillStart'>) {
+    this.handlers = handlers
   }
 
   watchLevel(listener: (value: number) => void) {
@@ -96,12 +101,15 @@ export class SpeakingSession {
   }
 
   constructor(readonly props: ExamProps, preferences: Preferences) {
-    this.complete = props.onComplete
-    this.exam = getExam(props.level, props.set)
-    this.turns = props.part ? quickTurns(this.exam, props.part) : this.exam.turns
+    this.handlers = props
+    if (props.drill) this.turns = [props.drill]
+    else {
+      const exam = getExam(props.level, props.set)
+      this.turns = props.part ? quickTurns(exam, props.part) : props.mode === 'exam' ? mockTurns(exam) : exam.turns
+    }
     this.names = partNames[props.level]
     this.view = {
-      ...initialTurn, retell: false, phase: 'ready', checked: false, paused: false, voice: 'idle',
+      ...initialTurn, retell: false, phase: 'ready', checked: false, paused: false, voice: 'idle', provider: 'local',
       index: 0, input: 'vad', turn: this.turns[0], elapsed: 0, notice: '',
       captions: preferences.captions || props.mode === 'practice', history: [], celebrate: false,
     }
@@ -117,12 +125,19 @@ export class SpeakingSession {
     this.subscribers.forEach(listener => listener())
   }
 
+  get returnPath() {
+    const { drill, level, part } = this.props
+    if (drill) return '/practice?level=' + level + '&bank=drills'
+    return part ? '/practice' : '/'
+  }
+
   get started() {
     return this.view.phase !== 'ready' && this.view.phase !== 'checking'
   }
   get timeLeft() {
     const { turn, elapsed } = this.view
-    return Math.max(0, durations[this.props.level][turn.part - 1] - elapsed)
+    const limit = turn.phaseSeconds ?? durations[this.props.level][turn.part - 1]
+    return Math.max(0, limit - elapsed)
   }
   get role() {
     return this.view.turn.role === 'partner' ? 'Simulated partner' : 'Ms Clara'
@@ -148,11 +163,16 @@ export class SpeakingSession {
       onLevel: level => {
         if (this.engine === engine) this.onLevel?.(level)
       },
+      onProvider: provider => {
+        if (this.engine === engine && !this.view.paused) this.set({ provider })
+      },
       onStatus: voice => {
         if (this.engine !== engine || this.view.paused) return
         if (voice === 'listening') this.nextHint = this.elapsedMs + 6600
-        if (voice === 'recording') this.holding = this.view.input === 'ptt'
-        this.set({ voice })
+        if (voice === 'recording') {
+          this.holding = this.view.input === 'ptt'
+          this.set({ voice, recognised: undefined })
+        } else this.set({ voice })
       },
       onCaption: (text, who) => {
         if (this.engine === engine && !this.view.paused) {
@@ -164,7 +184,7 @@ export class SpeakingSession {
         this.holding = false
         this.takeSeconds = seconds
         this.set({ take: blob, childCaption: '', voice: 'idle' })
-        if (text.trim()) void this.submit(text)
+        if (text.trim()) void this.submit(text, true)
         else this.set({ phase: 'review', captions: true })
       },
       onFallback: message => {
@@ -220,9 +240,10 @@ export class SpeakingSession {
     this.set({ phase: 'ready', notice: '' })
   }
 
-  async start(online: boolean, speed: number, captions: boolean) {
+  async start(online: boolean, speed: number, captions: boolean, browserSpeech = false) {
     if (this.view.phase !== 'ready') return
     this.online = online && this.view.input !== 'partner'
+    this.browserSpeech = !this.online && browserSpeech
     this.speed = speed
     this.set({ captions: captions || this.props.mode === 'practice' || this.view.input === 'text' })
     await this.connect()
@@ -234,7 +255,7 @@ export class SpeakingSession {
     this.set({ phase: 'connecting', paused: false, voice: 'idle', notice: '' })
     if (input !== 'text' && input !== 'partner') {
       try {
-        await this.createEngine().connect(input, this.speed, this.online)
+        await this.createEngine().connect(input, this.speed, this.online, this.browserSpeech)
       } catch (error) {
         if (generation !== this.generation) return
         this.cancel()
@@ -249,6 +270,7 @@ export class SpeakingSession {
     }
     if (generation !== this.generation) return
     this.lastTick = performance.now()
+    if (!this.view.history.length && this.props.drill) this.handlers.onDrillStart?.()
     this.beginTurn(this.view.history.length === 0)
   }
 
@@ -266,11 +288,10 @@ export class SpeakingSession {
   private async say(text: string, slow = false, arm = true) {
     const generation = ++this.generation
     const partner = this.view.turn.role === 'partner'
-    const extended = this.view.turn.visual?.kind === 'photo'
     this.holding = false
     this.set({ voice: 'speaking', spokenCaption: '', childCaption: '' })
     try {
-      if (this.engine) await this.engine.speak(text, slow, arm, partner, extended)
+      if (this.engine) await this.engine.speak(text, slow, arm, partner, this.view.turn.words)
       else await speak(text, slow ? 0.85 : this.speed, this.online, partner)
     } catch {
       if (generation !== this.generation) return
@@ -350,10 +371,13 @@ export class SpeakingSession {
     const delta = now - this.lastTick
     this.lastTick = now
     if (paused) return
+    if (this.view.recognised !== undefined && !this.view.captions && now - this.recognisedAt > 2500) {
+      this.set({ recognised: undefined })
+    }
     if (celebrate && now >= this.revealUntil) this.set({ celebrate: false })
     if (phase !== 'turn' || voice === 'thinking') return
-    // The one-minute long turn begins when the child has the floor.
-    if (turn.visual?.kind === 'photo' && voice === 'speaking') return
+    // Give the learner the full extended turn, starting after the question.
+    if ((turn.visual?.kind === 'photo' || turn.visual?.kind === 'comparison') && voice === 'speaking') return
     this.elapsedMs += delta
     const seconds = Math.floor((this.elapsedMs - this.partStart) / 1000)
     if (seconds !== elapsed) this.set({ elapsed: seconds })
@@ -409,7 +433,7 @@ export class SpeakingSession {
     }
   }
 
-  async submit(text = this.view.draft) {
+  async submit(text = this.view.draft, recognised = false) {
     const { turn, phase, take } = this.view
     if ((phase !== 'turn' && phase !== 'review') || this.view.paused || !text.trim()) return
     this.generation++
@@ -420,11 +444,13 @@ export class SpeakingSession {
       return
     }
     this.pending = {
-      turnId: turn.id, part: turn.part, prompt: this.prompt, text: text.trim().slice(0, 3000),
+      turnId: turn.id, part: turn.part, prompt: this.prompt, text: recognised ? text : text.trim().slice(0, 3000),
       seconds: take ? Math.min(3600, this.takeSeconds) : 0, input: take ? 'voice' : 'text',
       helped: this.helped, expected: turn.expected, words: turn.words,
     }
+    if (recognised) this.recognisedAt = performance.now()
     this.set({
+      recognised: recognised ? this.view.history.length : undefined,
       history: [...this.view.history, { name: 'You', text: this.pending.text }],
       draft: '', spokenCaption: '', childCaption: '', hints: false,
     })
@@ -480,7 +506,7 @@ export class SpeakingSession {
       return
     }
     const celebrate = next.part !== turn.part
-    const freshTimer = celebrate || next.visual?.kind === 'photo'
+    const freshTimer = celebrate || next.phase !== turn.phase || next.visual?.kind === 'photo'
     if (freshTimer) this.partStart = this.elapsedMs
     if (celebrate) this.revealUntil = performance.now() + 2100
     this.helped = false
@@ -502,15 +528,23 @@ export class SpeakingSession {
       }
     }
     if (generation !== this.generation) return
-    const { level, mode, set, part } = this.props
+    const { level, mode, set, part, drill } = this.props
     const { signal } = this.request
     const report = await evaluate(level, this.answers, this.online, signal, audio)
       .catch(error => { if (!signal.aborted) throw error })
     if (generation !== this.generation || !report) return
+    // In a local mock, marking can finish in the same render as recognition.
+    // Let the last spoken answer appear before switching to the report.
+    const remaining = 1500 - (performance.now() - this.recognisedAt)
+    if (this.view.recognised !== undefined && remaining > 0) {
+      await new Promise(resolve => window.setTimeout(resolve, remaining))
+      if (generation !== this.generation) return
+    }
     const { evaluation } = report
-    this.complete({
+    this.handlers.onComplete({
       id: crypto.randomUUID(), date: new Date().toISOString(), level, mode, set, part, evaluation,
-      observations: this.observations, variant: this.view.retell ? 'retell' : undefined,
+      observations: this.observations, variant: drill ? 'drill' : this.view.retell ? 'retell' : undefined,
+      drillId: drill?.id,
       seconds: Math.round(this.answers.reduce((sum, answer) => sum + answer.seconds, 0)),
     }, this.recordings)
   }
@@ -535,7 +569,7 @@ export class SpeakingSession {
         const generation = this.generation
         this.set({ phase: 'connecting' })
         try {
-          await this.createEngine().connect(input, speed, this.online)
+          await this.createEngine().connect(input, speed, this.online, this.browserSpeech)
         } catch {
           if (generation === this.generation) this.useTyping('Please type your answer to carry on.')
         }

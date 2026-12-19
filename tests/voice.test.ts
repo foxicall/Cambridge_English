@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { phrases } from '../scripts/voice/prompts'
+import { BrowserRecognition, supportsBrowserSpeech } from '../src/lib/voice/recognition'
+import { recordingFormat, transcribe } from '../src/lib/voice/transcribe'
 import clips from '../src/lib/voice/library.json'
 import { audioSample, rootMeanSquare, splitTake, Take } from '../src/lib/voice/audio'
 
@@ -51,4 +53,98 @@ test('review audio stays inside the evaluation limit and long answers can be tra
   const sample = await audioSample(Array<Blob>(25).fill(blob))
   assert.ok(sample.size <= 3_000_000)
   await assert.rejects(audioSample([]))
+})
+
+type Speech = InstanceType<NonNullable<ConstructorParameters<typeof BrowserRecognition>[1]>>
+
+function simulateBrowser() {
+  const captions: string[] = []
+  const messages: string[] = []
+  let starts = 0
+  const opened: Speech[] = []
+
+  class Browser implements Speech {
+    lang = ''
+    interimResults = false
+    continuous = false
+    onend: Speech['onend'] = null
+    onerror: Speech['onerror'] = null
+    onspeechstart: Speech['onspeechstart'] = null
+    onresult: Speech['onresult'] = null
+    start() { opened.push(this) }
+    stop() { this.onend?.() }
+    abort() { this.onend?.() }
+  }
+
+  const listener = new BrowserRecognition({
+    started: () => starts++,
+    caption: text => captions.push(text),
+    fallback: message => messages.push(message),
+  }, Browser)
+  listener.start()
+  const [source] = opened
+  const result = (...lines: [string, boolean][]) => source.onresult?.({
+    results: lines.map(([transcript, isFinal]) => Object.assign([{ transcript }], { isFinal })),
+  })
+  return { listener, source, result, messages, captions, started: () => starts > 0 }
+}
+
+test('browser speech replaces interim guesses and returns only the final British English transcript', async () => {
+  const { listener, source, result, messages, captions, started } = simulateBrowser()
+  assert.equal(source.lang, 'en-GB')
+  assert.equal(source.interimResults, true)
+  assert.equal(source.continuous, true)
+  result(['Under the', false])
+  result(['Under… sorry,', true], ['in the', false])
+  result(['Under… sorry,', true], [' on the bench.', true])
+  assert.deepEqual(captions, ['Under the', 'Under… sorry, in the', 'Under… sorry, on the bench.'])
+  assert.ok(started())
+  assert.equal(await listener.finish(), 'Under… sorry, on the bench.')
+  result(['Late response', true])
+  assert.equal(captions.length, 3)
+  assert.equal(messages.length, 0)
+})
+
+test('an incomplete, interrupted or cancelled recognition never becomes a scored answer', async () => {
+  assert.equal(supportsBrowserSpeech(), false)
+  const partial = simulateBrowser()
+  partial.result(['My dog', true], ['is', false])
+  assert.equal(await partial.listener.finish(), '')
+  assert.match(partial.messages[0], /try again/i)
+
+  const offline = simulateBrowser()
+  offline.result(['Am I', false])
+  offline.source.onerror?.({ error: 'network' })
+  assert.equal(await offline.listener.finish(), '')
+  assert.match(offline.messages[0], /service/i)
+
+  const cancelled = simulateBrowser()
+  cancelled.result(['Not finished', false])
+  cancelled.listener.cancel()
+  cancelled.result(['Not finished yet', true])
+  assert.equal(await cancelled.listener.finish(), '')
+  assert.deepEqual(cancelled.captions, ['Not finished'])
+  assert.equal(cancelled.messages.length, 0)
+})
+
+test('MediaRecorder selects Opus where supported or MP4 on iPad, and sends the topic words to STT', async t => {
+  assert.equal(recordingFormat(() => true), 'audio/webm;codecs=opus')
+  assert.equal(recordingFormat(type => type === 'audio/mp4'), 'audio/mp4')
+  assert.equal(recordingFormat(() => false), undefined)
+  const posted: string[] = []
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    assert.equal(url, '/api/stt')
+    assert.ok(init.body instanceof FormData)
+    const file = init.body.get('audio')
+    assert.ok(file instanceof File)
+    posted.push(file.name)
+    assert.equal(init.body.get('vocabulary'), 'dog, bench')
+    return Response.json({ text: 'It’s ON the bench!' })
+  })
+  for (const type of ['audio/webm', 'audio/mp4', 'audio/wav']) {
+    const body = new Blob([new Uint8Array(1000)], { type })
+    const result = await transcribe(body, ['dog', 'bench'], new AbortController().signal)
+    assert.equal(result, 'It’s ON the bench!')
+  }
+  assert.deepEqual(posted, ['answer.webm', 'answer.mp4', 'answer.wav'])
 })

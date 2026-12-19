@@ -1,6 +1,8 @@
 import { abortable, abortError, rootMeanSquare } from "./audio"
 import { json, timedFetch, withTimeout } from "./network"
 
+export const silenceMs = 2200
+
 type Hooks = {
   start: () => void
   stop: () => void
@@ -42,6 +44,7 @@ export class Realtime {
   private serial = 0
   private inputId?: string
   private text = ""
+  private final?: string
   private complete?: (text: string) => void
   private armed = false
 
@@ -150,9 +153,12 @@ export class Realtime {
         this.hooks.child(this.text)
         break
       case "conversation.item.input_audio_transcription.completed":
-        this.complete?.(event.transcript?.trim() ?? "")
+        this.final = event.transcript?.trim() ? event.transcript : ""
+        this.hooks.child(this.final)
+        this.complete?.(this.final)
         break
       case "conversation.item.input_audio_transcription.failed":
+        this.final = ""
         this.complete?.("")
         break
     }
@@ -163,7 +169,7 @@ export class Realtime {
     return rootMeanSquare(this.samples)
   }
 
-  arm(extended: boolean) {
+  arm() {
     this.reset()
     this.armed = true
     this.send({ type: "input_audio_buffer.clear" })
@@ -174,7 +180,7 @@ export class Realtime {
           type: "realtime",
           audio: { input: { turn_detection: {
             type: "server_vad", create_response: false, interrupt_response: true,
-            silence_duration_ms: extended ? 8000 : 6000,
+            silence_duration_ms: silenceMs,
           } } },
         },
       })
@@ -191,6 +197,7 @@ export class Realtime {
     this.upload.enabled = false
     let timer: number | undefined
     const pending = new Promise<string>(resolve => {
+      if (this.final !== undefined) return resolve(this.final)
       this.complete = resolve
       // RTP and the data channel are independent. Allow the last packets
       // through before a manual PTT commit; server VAD commits itself.
@@ -254,6 +261,7 @@ export class Realtime {
     this.armed = false
     this.inputId = undefined
     this.text = ""
+    this.final = undefined
     this.complete?.("")
     this.complete = undefined
   }

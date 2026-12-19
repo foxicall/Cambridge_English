@@ -25,7 +25,8 @@ export type Evaluation = {
 }
 export type Session = {
   observations?: Observation[]
-  variant?: "retell" | "today"
+  variant?: "retell" | "today" | "drill"
+  drillId?: string
   id: string
   level: Level
   set: number
@@ -36,6 +37,7 @@ export type Session = {
   evaluation: Evaluation
 }
 export type Profile = {
+  seenDrills?: string[]
   park?: {observation:Observation;seconds:number}
   id: string
   name: string

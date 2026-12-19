@@ -240,6 +240,10 @@
           "model": "Finally, Mia puts her hat back on and thanks Sam.",
           "role": "examiner"
         }
+      ],
+      "characters": [
+        "Mia",
+        "Sam"
       ]
     },
     "interview": [
@@ -322,8 +326,122 @@
         ],
         "model": "I’d love to visit the sea and swim every day.",
         "role": "examiner"
+      },
+      {
+        "prompt": "What would you show a friend visiting your favourite park?",
+        "role": "examiner",
+        "model": "I’d show them a quiet path where we can watch the ducks.",
+        "words": [
+          "pond",
+          "watch",
+          "path"
+        ],
+        "starters": [
+          "I’d show them …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with wildlife or a favourite path?",
+        "rephrase": "Tell me about wildlife or a favourite path."
+      },
+      {
+        "prompt": "Tell me about a day when the weather changed your plans.",
+        "role": "examiner",
+        "model": "We wanted to play football, but the rain made the pitch too wet.",
+        "words": [
+          "instead",
+          "pitch",
+          "forecast"
+        ],
+        "starters": [
+          "We wanted to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a rainy day or a sunny afternoon?",
+        "rephrase": "Tell me about a rainy day or a sunny afternoon."
+      },
+      {
+        "prompt": "How could your class make a park better for everyone?",
+        "role": "examiner",
+        "model": "We could put up signs to help visitors find the playground.",
+        "words": [
+          "visitors",
+          "benches",
+          "playground"
+        ],
+        "starters": [
+          "We could put …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with signs or places to sit?",
+        "rephrase": "Tell me about signs or places to sit."
       }
-    ]
+    ],
+    "metadata": {
+      "id": "flyers-1",
+      "level": "flyers",
+      "set": 1,
+      "cefr": "A2",
+      "partSeconds": [
+        110,
+        150,
+        100,
+        120
+      ],
+      "targetVocabulary": [
+        "lesson",
+        "learn",
+        "fun",
+        "draw",
+        "practise",
+        "play",
+        "together",
+        "walk",
+        "games",
+        "pack",
+        "share",
+        "fresh",
+        "beach",
+        "swim",
+        "travel",
+        "pond",
+        "watch",
+        "path",
+        "instead",
+        "pitch",
+        "forecast",
+        "visitors",
+        "benches",
+        "playground",
+        "flying",
+        "birds",
+        "sky",
+        "tree",
+        "above",
+        "high",
+        "fruit",
+        "apples",
+        "pears",
+        "bench",
+        "under",
+        "on",
+        "reading",
+        "eating",
+        "ice cream",
+        "basket",
+        "open",
+        "closed",
+        "wind",
+        "blow",
+        "worried",
+        "stick",
+        "ground",
+        "reach",
+        "branch",
+        "wear",
+        "thank",
+        "friend"
+      ]
+    }
   },
   {
     "title": "By the sea",
@@ -568,6 +686,10 @@
           "model": "Finally, they enjoy the fruit salad together.",
           "role": "examiner"
         }
+      ],
+      "characters": [
+        "Tom",
+        "Eva"
       ]
     },
     "interview": [
@@ -650,8 +772,123 @@
         ],
         "model": "In the holidays I visited my cousins and played outside.",
         "role": "examiner"
+      },
+      {
+        "prompt": "How do you get ready for a long day outdoors?",
+        "role": "examiner",
+        "model": "I pack a water bottle and a hat to keep cool.",
+        "words": [
+          "prepare",
+          "backpack",
+          "sunscreen"
+        ],
+        "starters": [
+          "I pack a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with sunshine or things to pack?",
+        "rephrase": "Tell me about sunshine or things to pack."
+      },
+      {
+        "prompt": "What game would you teach a new friend at the beach?",
+        "role": "examiner",
+        "model": "I’d teach them how to draw a treasure map in the sand.",
+        "words": [
+          "sand",
+          "treasure",
+          "teams"
+        ],
+        "starters": [
+          "I’d teach them …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a team game or a drawing game?",
+        "rephrase": "Tell me about a team game or a drawing game."
+      },
+      {
+        "prompt": "Why is it important to keep the beach clean?",
+        "role": "examiner",
+        "model": "Animals might eat bits of plastic if we leave rubbish behind.",
+        "words": [
+          "rubbish",
+          "protect",
+          "plastic"
+        ],
+        "starters": [
+          "Animals might eat …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with animals or people swimming?",
+        "rephrase": "Tell me about animals or people swimming."
       }
-    ]
+    ],
+    "metadata": {
+      "id": "flyers-2",
+      "level": "flyers",
+      "set": 2,
+      "cefr": "A2",
+      "partSeconds": [
+        110,
+        150,
+        100,
+        120
+      ],
+      "targetVocabulary": [
+        "playground",
+        "chat",
+        "run",
+        "swim",
+        "racket",
+        "exciting",
+        "tidy",
+        "wash",
+        "plates",
+        "cold",
+        "melon",
+        "sweet",
+        "visited",
+        "played",
+        "stayed",
+        "prepare",
+        "backpack",
+        "sunscreen",
+        "sand",
+        "treasure",
+        "teams",
+        "rubbish",
+        "protect",
+        "plastic",
+        "umbrella",
+        "spots",
+        "stripes",
+        "sailing",
+        "boats",
+        "sea",
+        "palm tree",
+        "lighthouse",
+        "island",
+        "crab",
+        "sandcastle",
+        "next to",
+        "hat",
+        "sunglasses",
+        "wearing",
+        "playing",
+        "reading",
+        "book",
+        "drop",
+        "fall",
+        "floor",
+        "fruit",
+        "table",
+        "idea",
+        "cut",
+        "salad",
+        "together",
+        "enjoy",
+        "birthday"
+      ]
+    }
   },
   {
     "title": "A visit to the farm",
@@ -902,6 +1139,10 @@
           "model": "Finally, the girl hugs her puppy and Lily and Ben smile.",
           "role": "examiner"
         }
+      ],
+      "characters": [
+        "Lily",
+        "Ben"
       ]
     },
     "interview": [
@@ -984,7 +1225,2338 @@
         ],
         "model": "I want to visit a farm and feed the animals.",
         "role": "examiner"
+      },
+      {
+        "prompt": "Which farm job would you like to try first and why?",
+        "role": "examiner",
+        "model": "I’d collect eggs because I’d love to see the hens up close.",
+        "words": [
+          "collect",
+          "hens",
+          "feed"
+        ],
+        "starters": [
+          "I’d collect eggs …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with feeding animals or collecting eggs?",
+        "rephrase": "Tell me about feeding animals or collecting eggs."
+      },
+      {
+        "prompt": "Tell me about a time you looked after a living thing.",
+        "role": "examiner",
+        "model": "I watered a small plant every day until it grew new leaves.",
+        "words": [
+          "care",
+          "water",
+          "leaves"
+        ],
+        "starters": [
+          "I watered a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with an animal or a plant?",
+        "rephrase": "Tell me about an animal or a plant."
+      },
+      {
+        "prompt": "What could you do if a friend felt nervous near a horse?",
+        "role": "examiner",
+        "model": "I’d stand beside my friend and show them how to stay calm.",
+        "words": [
+          "nervous",
+          "beside",
+          "calm"
+        ],
+        "starters": [
+          "I’d stand beside …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with staying calm or asking a grown-up?",
+        "rephrase": "Tell me about staying calm or asking a grown-up."
       }
-    ]
+    ],
+    "metadata": {
+      "id": "flyers-3",
+      "level": "flyers",
+      "set": 3,
+      "cefr": "A2",
+      "partSeconds": [
+        110,
+        150,
+        100,
+        120
+      ],
+      "targetVocabulary": [
+        "discover",
+        "animals",
+        "space",
+        "practise",
+        "listen",
+        "read",
+        "jokes",
+        "films",
+        "funny",
+        "sweet",
+        "juicy",
+        "crunchy",
+        "visit",
+        "feed",
+        "explore",
+        "collect",
+        "hens",
+        "care",
+        "water",
+        "leaves",
+        "nervous",
+        "beside",
+        "calm",
+        "windy",
+        "still",
+        "flag",
+        "clouds",
+        "sky",
+        "count",
+        "barn",
+        "windmill",
+        "farm",
+        "sitting",
+        "sleeping",
+        "cat",
+        "apple",
+        "pear",
+        "holding",
+        "basket",
+        "bench",
+        "under",
+        "poster",
+        "picture",
+        "lost",
+        "tree",
+        "attach",
+        "girl",
+        "notice",
+        "hug",
+        "smile",
+        "happy"
+      ]
+    }
+  },
+  {
+    "title": "A busy kitchen",
+    "scene": "kitchen",
+    "differences": [
+      {
+        "examiner": "The kitchen clock shows three o’clock.",
+        "child": "The kitchen clock shows six o’clock.",
+        "rephrase": "What time does your kitchen clock show?",
+        "choice": "Does it show three or six?",
+        "starters": [
+          "In my picture …",
+          "The kitchen …"
+        ],
+        "words": [
+          "clock",
+          "hands",
+          "time"
+        ],
+        "contrastTerms": [
+          "six"
+        ],
+        "acceptExamples": [
+          "Six o’clock.",
+          "It’s six in my kitchen."
+        ],
+        "misunderstanding": "The kitchen clock shows three o’clock."
+      },
+      {
+        "examiner": "There are two spoons hanging up.",
+        "child": "There are three spoons hanging up.",
+        "rephrase": "Count the spoons above the worktop.",
+        "choice": "Are there two or three?",
+        "starters": [
+          "In my picture …",
+          "There are …"
+        ],
+        "words": [
+          "spoons",
+          "hanging",
+          "count"
+        ],
+        "contrastTerms": [
+          "three"
+        ],
+        "acceptExamples": [
+          "Three spoons.",
+          "I can see 3 of them."
+        ],
+        "misunderstanding": "There are two spoons hanging up."
+      },
+      {
+        "examiner": "It’s sunny outside the window.",
+        "child": "It’s raining outside the window.",
+        "rephrase": "What is the weather like outside?",
+        "choice": "Is it wet or sunny?",
+        "starters": [
+          "In my picture …",
+          "It’s raining …"
+        ],
+        "words": [
+          "window",
+          "rain",
+          "weather"
+        ],
+        "contrastTerms": [
+          "rain",
+          "raining",
+          "rainy",
+          "wet"
+        ],
+        "acceptExamples": [
+          "It’s wet.",
+          "I can see rain."
+        ],
+        "misunderstanding": "It’s sunny outside the window."
+      },
+      {
+        "examiner": "The cat is next to the chair.",
+        "child": "The cat is on the chair.",
+        "rephrase": "Where is the cat sitting?",
+        "choice": "Is the cat on the chair or beside it?",
+        "starters": [
+          "In my picture …",
+          "The cat …"
+        ],
+        "words": [
+          "chair",
+          "beside",
+          "sitting"
+        ],
+        "contrastTerms": [
+          "on",
+          "atop"
+        ],
+        "acceptExamples": [
+          "On the chair.",
+          "Mine’s sitting on top of it."
+        ],
+        "misunderstanding": "The cat is next to the chair."
+      },
+      {
+        "examiner": "The girl is drinking milk.",
+        "child": "The girl is reading a book.",
+        "rephrase": "Tell me what the girl is doing.",
+        "choice": "Is she reading or drinking?",
+        "starters": [
+          "In my picture …",
+          "The girl …"
+        ],
+        "words": [
+          "book",
+          "milk",
+          "reading"
+        ],
+        "contrastTerms": [
+          "reading",
+          "book",
+          "reads"
+        ],
+        "acceptExamples": [
+          "Reading a book.",
+          "She has a book."
+        ],
+        "misunderstanding": "The girl is drinking milk."
+      },
+      {
+        "examiner": "The bowl is blue with spots.",
+        "child": "The bowl is red with stripes.",
+        "rephrase": "Describe the pattern on the bowl.",
+        "choice": "Does it have spots or stripes?",
+        "starters": [
+          "In my picture …",
+          "The bowl …"
+        ],
+        "words": [
+          "bowl",
+          "pattern",
+          "stripes"
+        ],
+        "contrastTerms": [
+          "red",
+          "stripes",
+          "striped",
+          "lines"
+        ],
+        "acceptExamples": [
+          "Red stripes.",
+          "Mine has a striped pattern."
+        ],
+        "misunderstanding": "The bowl is blue with spots."
+      }
+    ],
+    "cards": {
+      "known": {
+        "title": "Cooking club",
+        "teacher": "Ms Hill",
+        "day": "Tuesday",
+        "time": "4 pm",
+        "place": "The school kitchen",
+        "thing": "An apron"
+      },
+      "hidden": {
+        "title": "Baking club",
+        "teacher": "Mr Cook",
+        "day": "Saturday",
+        "time": "10 am",
+        "place": "The village hall",
+        "thing": "A bowl"
+      }
+    },
+    "story": {
+      "scene": "biscuits",
+      "title": "The surprise box",
+      "characters": [
+        "Mia",
+        "Ben"
+      ],
+      "first": "First, Mia bakes some star biscuits. Her friend Ben is coming to help.",
+      "questions": [
+        {
+          "prompt": "Then Ben arrives. What does he bring into the kitchen?",
+          "role": "examiner",
+          "model": "Ben brings an empty box into the kitchen.",
+          "words": [
+            "empty",
+            "box",
+            "kitchen"
+          ],
+          "starters": [
+            "Ben brings an …",
+            "Then, …"
+          ],
+          "choice": "Would you like to start with a box or a bag?",
+          "rephrase": "Look closely. What does he bring into the kitchen?"
+        },
+        {
+          "prompt": "What do they add to the box in picture three?",
+          "role": "examiner",
+          "model": "They draw a heart on the box to make it special.",
+          "words": [
+            "heart",
+            "decorate",
+            "special"
+          ],
+          "starters": [
+            "They draw a …",
+            "At that moment, …"
+          ],
+          "choice": "Would you like to start with a star or a heart?",
+          "rephrase": "Look closely. What do they add to the box in picture three?"
+        },
+        {
+          "prompt": "After that, what do Mia and Ben put in the box?",
+          "role": "examiner",
+          "model": "They put the biscuits inside the box very carefully.",
+          "words": [
+            "fill",
+            "carefully",
+            "biscuits"
+          ],
+          "starters": [
+            "They put the …",
+            "After that, …"
+          ],
+          "choice": "Would you like to start with the biscuits or the baking tray?",
+          "rephrase": "Look closely. After that, what do Mia and Ben put in the box?"
+        },
+        {
+          "prompt": "Finally, how does the girl feel when she gets the present?",
+          "role": "examiner",
+          "model": "She smiles when Mia and Ben give her the box.",
+          "words": [
+            "gift",
+            "smile",
+            "surprise"
+          ],
+          "starters": [
+            "She smiles when …",
+            "Finally, …"
+          ],
+          "choice": "Would you like to start with a happy smile or a worried face?",
+          "rephrase": "Look closely. Finally, how does the girl feel when she gets the present?"
+        }
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "Tell me about a meal you like to help prepare.",
+        "role": "examiner",
+        "model": "I help to make vegetable soup by washing the carrots.",
+        "words": [
+          "prepare",
+          "soup",
+          "wash"
+        ],
+        "starters": [
+          "I help to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with lunch or dinner?",
+        "rephrase": "Tell me about lunch or dinner."
+      },
+      {
+        "prompt": "How do you decide what to eat after school?",
+        "role": "examiner",
+        "model": "I choose a small snack if we’re having dinner soon.",
+        "words": [
+          "choose",
+          "snack",
+          "hungry"
+        ],
+        "starters": [
+          "I choose a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a snack or a meal?",
+        "rephrase": "Tell me about a snack or a meal."
+      },
+      {
+        "prompt": "What could you make as a present for a friend?",
+        "role": "examiner",
+        "model": "I could bake biscuits and decorate them with my friend’s favourite colours.",
+        "words": [
+          "present",
+          "decorate",
+          "bake"
+        ],
+        "starters": [
+          "I could bake …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a card or something to eat?",
+        "rephrase": "Tell me about a card or something to eat."
+      },
+      {
+        "prompt": "Tell me about a time you tried a new food.",
+        "role": "examiner",
+        "model": "I tried mango on holiday and loved the sweet taste.",
+        "words": [
+          "taste",
+          "sweet",
+          "dish"
+        ],
+        "starters": [
+          "I tried mango …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with fruit or a new dish?",
+        "rephrase": "Tell me about fruit or a new dish."
+      },
+      {
+        "prompt": "What would you like to learn in a cooking lesson?",
+        "role": "examiner",
+        "model": "I’d like to learn how to make bread rise in the oven.",
+        "words": [
+          "oven",
+          "dough",
+          "bread"
+        ],
+        "starters": [
+          "I’d like to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with bread or a dessert?",
+        "rephrase": "Tell me about bread or a dessert."
+      },
+      {
+        "prompt": "How could you share jobs when making a family meal?",
+        "role": "examiner",
+        "model": "I could lay the table while my brother washes the vegetables.",
+        "words": [
+          "share",
+          "table",
+          "vegetables"
+        ],
+        "starters": [
+          "I could lay …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with the table or preparing food?",
+        "rephrase": "Tell me about the table or preparing food."
+      },
+      {
+        "prompt": "What do you enjoy about eating with other people?",
+        "role": "examiner",
+        "model": "We tell funny stories about our day while we eat.",
+        "words": [
+          "laugh",
+          "stories",
+          "share"
+        ],
+        "starters": [
+          "We tell funny …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with stories or sharing food?",
+        "rephrase": "Tell me about stories or sharing food."
+      },
+      {
+        "prompt": "Imagine you have a small café. What makes it special?",
+        "role": "examiner",
+        "model": "My café serves warm cakes shaped like animals every Friday.",
+        "words": [
+          "serve",
+          "café",
+          "shape"
+        ],
+        "starters": [
+          "My café serves …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with the food or the decorations?",
+        "rephrase": "Tell me about the food or the decorations."
+      }
+    ],
+    "metadata": {
+      "id": "flyers-4",
+      "level": "flyers",
+      "set": 4,
+      "cefr": "A2",
+      "partSeconds": [
+        110,
+        150,
+        100,
+        120
+      ],
+      "targetVocabulary": [
+        "prepare",
+        "soup",
+        "wash",
+        "choose",
+        "snack",
+        "hungry",
+        "present",
+        "decorate",
+        "bake",
+        "taste",
+        "sweet",
+        "dish",
+        "oven",
+        "dough",
+        "bread",
+        "share",
+        "table",
+        "vegetables",
+        "laugh",
+        "stories",
+        "serve",
+        "café",
+        "shape",
+        "clock",
+        "hands",
+        "time",
+        "spoons",
+        "hanging",
+        "count",
+        "window",
+        "rain",
+        "weather",
+        "chair",
+        "beside",
+        "sitting",
+        "book",
+        "milk",
+        "reading",
+        "bowl",
+        "pattern",
+        "stripes",
+        "empty",
+        "box",
+        "kitchen",
+        "heart",
+        "special",
+        "fill",
+        "carefully",
+        "biscuits",
+        "gift",
+        "smile",
+        "surprise"
+      ]
+    }
+  },
+  {
+    "title": "A night under the stars",
+    "scene": "camp",
+    "differences": [
+      {
+        "examiner": "One hot-air balloon is floating in the sky.",
+        "child": "Two hot-air balloons are floating in the sky.",
+        "rephrase": "How many balloons can you see?",
+        "choice": "Can you see one balloon or two?",
+        "starters": [
+          "In my picture …",
+          "Two hot-air …"
+        ],
+        "words": [
+          "balloon",
+          "float",
+          "sky"
+        ],
+        "contrastTerms": [
+          "two",
+          "pair"
+        ],
+        "acceptExamples": [
+          "Two balloons.",
+          "I see a pair of balloons."
+        ],
+        "misunderstanding": "One hot-air balloon is floating in the sky."
+      },
+      {
+        "examiner": "There is snow on the mountains.",
+        "child": "There is no snow on the mountains.",
+        "rephrase": "Describe the tops of the mountains.",
+        "choice": "Are the tops snowy or bare?",
+        "starters": [
+          "In my picture …",
+          "There is …"
+        ],
+        "words": [
+          "mountains",
+          "snow",
+          "bare"
+        ],
+        "contrastTerms": [
+          "no snow",
+          "bare",
+          "without snow",
+          "not snowy",
+          "isn’t any snow",
+          "aren’t snowy"
+        ],
+        "acceptExamples": [
+          "No snow.",
+          "The tops are bare."
+        ],
+        "misunderstanding": "There is snow on the mountains."
+      },
+      {
+        "examiner": "The sun is shining.",
+        "child": "The moon is shining.",
+        "rephrase": "Look at the sky. What is shining?",
+        "choice": "Can you see the sun or the moon?",
+        "starters": [
+          "In my picture …",
+          "The moon …"
+        ],
+        "words": [
+          "moon",
+          "sun",
+          "shine"
+        ],
+        "contrastTerms": [
+          "moon",
+          "night"
+        ],
+        "acceptExamples": [
+          "The moon.",
+          "It’s night in mine."
+        ],
+        "misunderstanding": "The sun is shining."
+      },
+      {
+        "examiner": "The tent is closed.",
+        "child": "The tent is open.",
+        "rephrase": "Look at the entrance to the tent.",
+        "choice": "Is the tent open or shut?",
+        "starters": [
+          "In my picture …",
+          "The tent …"
+        ],
+        "words": [
+          "entrance",
+          "tent",
+          "open"
+        ],
+        "contrastTerms": [
+          "open",
+          "opened",
+          "unzipped"
+        ],
+        "acceptExamples": [
+          "It’s open.",
+          "The door is unzipped."
+        ],
+        "misunderstanding": "The tent is closed."
+      },
+      {
+        "examiner": "The boy is holding a torch.",
+        "child": "The boy is holding a map.",
+        "rephrase": "What is in the boy’s hands?",
+        "choice": "Is it a map or a torch?",
+        "starters": [
+          "In my picture …",
+          "The boy …"
+        ],
+        "words": [
+          "torch",
+          "map",
+          "holding"
+        ],
+        "contrastTerms": [
+          "map",
+          "chart"
+        ],
+        "acceptExamples": [
+          "A map.",
+          "He’s looking at a map."
+        ],
+        "misunderstanding": "The boy is holding a torch."
+      },
+      {
+        "examiner": "The dog is sleeping.",
+        "child": "The dog is awake.",
+        "rephrase": "Look carefully at the dog’s eyes.",
+        "choice": "Is the dog awake or asleep?",
+        "starters": [
+          "In my picture …",
+          "The dog …"
+        ],
+        "words": [
+          "awake",
+          "sleeping",
+          "eyes"
+        ],
+        "contrastTerms": [
+          "awake",
+          "eyes open",
+          "eyes are open",
+          "not sleeping",
+          "not asleep"
+        ],
+        "acceptExamples": [
+          "Wide awake.",
+          "Its eyes are open."
+        ],
+        "misunderstanding": "The dog is sleeping."
+      }
+    ],
+    "cards": {
+      "known": {
+        "title": "Camping club",
+        "teacher": "Mr Wood",
+        "day": "Friday",
+        "time": "5 pm",
+        "place": "The sports field",
+        "thing": "A torch"
+      },
+      "hidden": {
+        "title": "Walking club",
+        "teacher": "Mrs Stone",
+        "day": "Sunday",
+        "time": "9 am",
+        "place": "The park gate",
+        "thing": "A map"
+      }
+    },
+    "story": {
+      "scene": "rain",
+      "title": "A change in the weather",
+      "characters": [
+        "Eva",
+        "Tom"
+      ],
+      "first": "First, Eva and Tom are camping near their tent in the sunshine.",
+      "questions": [
+        {
+          "prompt": "What happens to the weather in picture two?",
+          "role": "examiner",
+          "model": "Then it starts to rain and the children get wet.",
+          "words": [
+            "rain",
+            "wet",
+            "weather"
+          ],
+          "starters": [
+            "Then it starts …",
+            "Then, …"
+          ],
+          "choice": "Would you like to start with rain or sunshine?",
+          "rephrase": "Look closely. What happens to the weather in picture two?"
+        },
+        {
+          "prompt": "Where does Eva point in picture three?",
+          "role": "examiner",
+          "model": "Eva points to their tent because they need somewhere dry.",
+          "words": [
+            "point",
+            "tent",
+            "dry"
+          ],
+          "starters": [
+            "Eva points to …",
+            "At that moment, …"
+          ],
+          "choice": "Would you like to start with the tent or the sky?",
+          "rephrase": "Look closely. Where does Eva point in picture three?"
+        },
+        {
+          "prompt": "After that, how do the children stay dry?",
+          "role": "examiner",
+          "model": "They shelter inside the tent until the rain stops.",
+          "words": [
+            "shelter",
+            "inside",
+            "until"
+          ],
+          "starters": [
+            "They shelter inside …",
+            "After that, …"
+          ],
+          "choice": "Would you like to start with going inside or staying outside?",
+          "rephrase": "Look closely. After that, how do the children stay dry?"
+        },
+        {
+          "prompt": "Finally, what do they notice in the sky?",
+          "role": "examiner",
+          "model": "At the end they see a beautiful rainbow above the campsite.",
+          "words": [
+            "rainbow",
+            "sky",
+            "campsite"
+          ],
+          "starters": [
+            "At the end …",
+            "Finally, …"
+          ],
+          "choice": "Would you like to start with a cloud or a rainbow?",
+          "rephrase": "Look closely. Finally, what do they notice in the sky?"
+        }
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What would you take on a camping trip and why?",
+        "role": "examiner",
+        "model": "I’d take a warm blanket because it can get cold at night.",
+        "words": [
+          "blanket",
+          "torch",
+          "pack"
+        ],
+        "starters": [
+          "I’d take a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with warm clothes or useful tools?",
+        "rephrase": "Tell me about warm clothes or useful tools."
+      },
+      {
+        "prompt": "Tell me about the best place you’ve visited outdoors.",
+        "role": "examiner",
+        "model": "I visited a lake where we could hire a little boat.",
+        "words": [
+          "visit",
+          "lake",
+          "forest"
+        ],
+        "starters": [
+          "I visited a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a lake or a forest?",
+        "rephrase": "Tell me about a lake or a forest."
+      },
+      {
+        "prompt": "How do you find your way in a new place?",
+        "role": "examiner",
+        "model": "I look for signs and check the paths on a map.",
+        "words": [
+          "path",
+          "signs",
+          "directions"
+        ],
+        "starters": [
+          "I look for …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a map or asking for help?",
+        "rephrase": "Tell me about a map or asking for help."
+      },
+      {
+        "prompt": "What would you do with friends if it rained all afternoon?",
+        "role": "examiner",
+        "model": "We’d tell stories in our tent and play cards.",
+        "words": [
+          "rain",
+          "shelter",
+          "cards"
+        ],
+        "starters": [
+          "We’d tell stories …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with games or stories?",
+        "rephrase": "Tell me about games or stories."
+      },
+      {
+        "prompt": "Which sounds do you enjoy hearing outside and why?",
+        "role": "examiner",
+        "model": "I love hearing birds sing because it makes me feel calm.",
+        "words": [
+          "sound",
+          "sing",
+          "calm"
+        ],
+        "starters": [
+          "I love hearing …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with birds or water?",
+        "rephrase": "Tell me about birds or water."
+      },
+      {
+        "prompt": "How could your class help to look after the countryside?",
+        "role": "examiner",
+        "model": "We could collect litter and keep to the paths.",
+        "words": [
+          "collect",
+          "litter",
+          "countryside"
+        ],
+        "starters": [
+          "We could collect …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with litter or protecting plants?",
+        "rephrase": "Tell me about litter or protecting plants."
+      },
+      {
+        "prompt": "Tell me about something you learnt on a day out.",
+        "role": "examiner",
+        "model": "I learnt how to follow a trail by looking for painted arrows.",
+        "words": [
+          "trail",
+          "follow",
+          "arrows"
+        ],
+        "starters": [
+          "I learnt how …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a new skill or a fact about nature?",
+        "rephrase": "Tell me about a new skill or a fact about nature."
+      },
+      {
+        "prompt": "What makes an adventure more fun with a friend?",
+        "role": "examiner",
+        "model": "We can help each other when something is difficult.",
+        "words": [
+          "adventure",
+          "help",
+          "together"
+        ],
+        "starters": [
+          "We can help …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with sharing plans or solving problems?",
+        "rephrase": "Tell me about sharing plans or solving problems."
+      }
+    ],
+    "metadata": {
+      "id": "flyers-5",
+      "level": "flyers",
+      "set": 5,
+      "cefr": "A2",
+      "partSeconds": [
+        110,
+        150,
+        100,
+        120
+      ],
+      "targetVocabulary": [
+        "blanket",
+        "torch",
+        "pack",
+        "visit",
+        "lake",
+        "forest",
+        "path",
+        "signs",
+        "directions",
+        "rain",
+        "shelter",
+        "cards",
+        "sound",
+        "sing",
+        "calm",
+        "collect",
+        "litter",
+        "countryside",
+        "trail",
+        "follow",
+        "arrows",
+        "adventure",
+        "help",
+        "together",
+        "balloon",
+        "float",
+        "sky",
+        "mountains",
+        "snow",
+        "bare",
+        "moon",
+        "sun",
+        "shine",
+        "entrance",
+        "tent",
+        "open",
+        "map",
+        "holding",
+        "awake",
+        "sleeping",
+        "eyes",
+        "wet",
+        "weather",
+        "point",
+        "dry",
+        "inside",
+        "until",
+        "rainbow",
+        "campsite"
+      ]
+    }
+  },
+  {
+    "title": "Underwater discoveries",
+    "scene": "aquarium",
+    "differences": [
+      {
+        "examiner": "A shark is swimming past.",
+        "child": "A dolphin is swimming past.",
+        "rephrase": "Which animal is swimming by?",
+        "choice": "Is it a dolphin or a shark?",
+        "starters": [
+          "In my picture …",
+          "A dolphin …"
+        ],
+        "words": [
+          "shark",
+          "dolphin",
+          "swim"
+        ],
+        "contrastTerms": [
+          "dolphin"
+        ],
+        "acceptExamples": [
+          "A dolphin.",
+          "There’s a dolphin swimming."
+        ],
+        "misunderstanding": "A shark is swimming past."
+      },
+      {
+        "examiner": "There are three fish together.",
+        "child": "There are four fish together.",
+        "rephrase": "Count the fish in the group.",
+        "choice": "Are there three or four?",
+        "starters": [
+          "In my picture …",
+          "There are …"
+        ],
+        "words": [
+          "group",
+          "fish",
+          "count"
+        ],
+        "contrastTerms": [
+          "four"
+        ],
+        "acceptExamples": [
+          "Four fish.",
+          "I can count 4."
+        ],
+        "misunderstanding": "There are three fish together."
+      },
+      {
+        "examiner": "The seahorse is yellow with stripes.",
+        "child": "The seahorse is red with spots.",
+        "rephrase": "Describe your seahorse’s pattern.",
+        "choice": "Is it striped or spotted?",
+        "starters": [
+          "In my picture …",
+          "The seahorse …"
+        ],
+        "words": [
+          "seahorse",
+          "stripes",
+          "spots"
+        ],
+        "contrastTerms": [
+          "red",
+          "spots",
+          "spotted",
+          "dots",
+          "spotty"
+        ],
+        "acceptExamples": [
+          "Red with spots.",
+          "Mine has dots."
+        ],
+        "misunderstanding": "The seahorse is yellow with stripes."
+      },
+      {
+        "examiner": "The crab is on the rock.",
+        "child": "The crab is beside the rock.",
+        "rephrase": "Where is the crab in your tank?",
+        "choice": "Is it beside the rock or on it?",
+        "starters": [
+          "In my picture …",
+          "The crab …"
+        ],
+        "words": [
+          "beside",
+          "rock",
+          "crab"
+        ],
+        "contrastTerms": [
+          "beside",
+          "next to",
+          "by",
+          "alongside"
+        ],
+        "acceptExamples": [
+          "Next to it.",
+          "It’s by the rock."
+        ],
+        "misunderstanding": "The crab is on the rock."
+      },
+      {
+        "examiner": "The boy is taking a photo.",
+        "child": "The boy is waving.",
+        "rephrase": "What is the boy doing with his hand?",
+        "choice": "Is he waving or taking a photo?",
+        "starters": [
+          "In my picture …",
+          "The boy …"
+        ],
+        "words": [
+          "photo",
+          "wave",
+          "hand"
+        ],
+        "contrastTerms": [
+          "waves",
+          "waving",
+          "wave"
+        ],
+        "acceptExamples": [
+          "Waving.",
+          "He waves at the fish."
+        ],
+        "misunderstanding": "The boy is taking a photo."
+      },
+      {
+        "examiner": "The treasure chest is open.",
+        "child": "The treasure chest is closed.",
+        "rephrase": "Look at the lid of the chest.",
+        "choice": "Is it open or shut?",
+        "starters": [
+          "In my picture …",
+          "The treasure …"
+        ],
+        "words": [
+          "treasure",
+          "lid",
+          "closed"
+        ],
+        "contrastTerms": [
+          "closed",
+          "shut",
+          "lid is down"
+        ],
+        "acceptExamples": [
+          "It’s shut.",
+          "The lid is down."
+        ],
+        "misunderstanding": "The treasure chest is open."
+      }
+    ],
+    "cards": {
+      "known": {
+        "title": "Sailing club",
+        "teacher": "Mrs Blue",
+        "day": "Saturday",
+        "time": "9 am",
+        "place": "The lake",
+        "thing": "A jacket"
+      },
+      "hidden": {
+        "title": "Fishing club",
+        "teacher": "Mr Fisher",
+        "day": "Sunday",
+        "time": "8 am",
+        "place": "The river",
+        "thing": "A hat"
+      }
+    },
+    "story": {
+      "scene": "boat",
+      "title": "The little sailing boat",
+      "characters": [
+        "Sam",
+        "Lily"
+      ],
+      "first": "First, Sam has a sheet of paper by a pond. Lily wants to play with him.",
+      "questions": [
+        {
+          "prompt": "Then what does Sam make with the paper?",
+          "role": "examiner",
+          "model": "He folds the paper into a tiny boat.",
+          "words": [
+            "fold",
+            "paper",
+            "boat"
+          ],
+          "starters": [
+            "He folds the …",
+            "Then, …"
+          ],
+          "choice": "Would you like to start with a boat or a plane?",
+          "rephrase": "Look closely. Then what does Sam make with the paper?"
+        },
+        {
+          "prompt": "What does Lily bring for the boat?",
+          "role": "examiner",
+          "model": "Lily brings a little red flag for their boat.",
+          "words": [
+            "flag",
+            "bring",
+            "red"
+          ],
+          "starters": [
+            "Lily brings a …",
+            "At that moment, …"
+          ],
+          "choice": "Would you like to start with a sail or a flag?",
+          "rephrase": "Look closely. What does Lily bring for the boat?"
+        },
+        {
+          "prompt": "Where do they put the boat after that?",
+          "role": "examiner",
+          "model": "They put the boat with its red flag on the pond.",
+          "words": [
+            "pond",
+            "float",
+            "flag"
+          ],
+          "starters": [
+            "They put the …",
+            "After that, …"
+          ],
+          "choice": "Would you like to start with water or grass?",
+          "rephrase": "Look closely. Where do they put the boat after that?"
+        },
+        {
+          "prompt": "Finally, what happens when the boat sails away?",
+          "role": "examiner",
+          "model": "A duck follows the boat across the pond.",
+          "words": [
+            "duck",
+            "follow",
+            "across"
+          ],
+          "starters": [
+            "A duck follows …",
+            "Finally, …"
+          ],
+          "choice": "Would you like to start with a bird or a fish?",
+          "rephrase": "Look closely. Finally, what happens when the boat sails away?"
+        }
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "Which sea animal would you like to learn about and why?",
+        "role": "examiner",
+        "model": "I’d like to find out how dolphins talk to each other.",
+        "words": [
+          "dolphin",
+          "find out",
+          "communicate"
+        ],
+        "starters": [
+          "I’d like to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with dolphins or sharks?",
+        "rephrase": "Tell me about dolphins or sharks."
+      },
+      {
+        "prompt": "What might you see on a walk beside a river?",
+        "role": "examiner",
+        "model": "I might see ducks swimming near the river bank.",
+        "words": [
+          "river",
+          "bank",
+          "swimming"
+        ],
+        "starters": [
+          "I might see …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with animals or plants?",
+        "rephrase": "Tell me about animals or plants."
+      },
+      {
+        "prompt": "How could you make a school trip more interesting?",
+        "role": "examiner",
+        "model": "I’d ask everyone to draw an animal we saw.",
+        "words": [
+          "draw",
+          "visit",
+          "animal"
+        ],
+        "starters": [
+          "I’d ask everyone …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with drawing or taking notes?",
+        "rephrase": "Tell me about drawing or taking notes."
+      },
+      {
+        "prompt": "What do you like making with your hands?",
+        "role": "examiner",
+        "model": "I like folding paper because I can make different shapes.",
+        "words": [
+          "fold",
+          "shape",
+          "build"
+        ],
+        "starters": [
+          "I like folding …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with paper or building blocks?",
+        "rephrase": "Tell me about paper or building blocks."
+      },
+      {
+        "prompt": "Tell me about a time you learnt to do something difficult.",
+        "role": "examiner",
+        "model": "I learnt to swim after practising with a float every week.",
+        "words": [
+          "practise",
+          "float",
+          "learn"
+        ],
+        "starters": [
+          "I learnt to …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a sport or a school subject?",
+        "rephrase": "Tell me about a sport or a school subject."
+      },
+      {
+        "prompt": "How would you explain your favourite animal to someone who couldn’t see it?",
+        "role": "examiner",
+        "model": "A turtle has a hard shell and moves slowly on land.",
+        "words": [
+          "shell",
+          "shape",
+          "slowly"
+        ],
+        "starters": [
+          "A turtle has …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with its shape or how it moves?",
+        "rephrase": "Tell me about its shape or how it moves."
+      },
+      {
+        "prompt": "What should visitors remember when watching wild animals?",
+        "role": "examiner",
+        "model": "They should stay quiet so they don’t frighten the animals.",
+        "words": [
+          "quiet",
+          "distance",
+          "frighten"
+        ],
+        "starters": [
+          "They should stay …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with noise or distance?",
+        "rephrase": "Tell me about noise or distance."
+      },
+      {
+        "prompt": "How could you save water at home?",
+        "role": "examiner",
+        "model": "I turn off the tap when I brush my teeth.",
+        "words": [
+          "save",
+          "tap",
+          "water"
+        ],
+        "starters": [
+          "I turn off …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with washing or brushing teeth?",
+        "rephrase": "Tell me about washing or brushing teeth."
+      }
+    ],
+    "metadata": {
+      "id": "flyers-6",
+      "level": "flyers",
+      "set": 6,
+      "cefr": "A2",
+      "partSeconds": [
+        110,
+        150,
+        100,
+        120
+      ],
+      "targetVocabulary": [
+        "dolphin",
+        "find out",
+        "communicate",
+        "river",
+        "bank",
+        "swimming",
+        "draw",
+        "visit",
+        "animal",
+        "fold",
+        "shape",
+        "build",
+        "practise",
+        "float",
+        "learn",
+        "shell",
+        "slowly",
+        "quiet",
+        "distance",
+        "frighten",
+        "save",
+        "tap",
+        "water",
+        "shark",
+        "swim",
+        "group",
+        "fish",
+        "count",
+        "seahorse",
+        "stripes",
+        "spots",
+        "beside",
+        "rock",
+        "crab",
+        "photo",
+        "wave",
+        "hand",
+        "treasure",
+        "lid",
+        "closed",
+        "paper",
+        "boat",
+        "flag",
+        "bring",
+        "red",
+        "pond",
+        "duck",
+        "follow",
+        "across"
+      ]
+    }
+  },
+  {
+    "title": "A classroom mystery",
+    "scene": "classroom",
+    "differences": [
+      {
+        "examiner": "The window is round.",
+        "child": "The window is square.",
+        "rephrase": "Tell me about the shape of the window.",
+        "choice": "Is it square or round?",
+        "starters": [
+          "In my picture …",
+          "The window …"
+        ],
+        "words": [
+          "window",
+          "square",
+          "shape"
+        ],
+        "contrastTerms": [
+          "square",
+          "four sides",
+          "corners"
+        ],
+        "acceptExamples": [
+          "It’s square.",
+          "It has four sides."
+        ],
+        "misunderstanding": "The window is round."
+      },
+      {
+        "examiner": "There’s a triangle on the blackboard.",
+        "child": "There’s a star on the blackboard.",
+        "rephrase": "What is drawn on the board?",
+        "choice": "Can you see a star or a triangle?",
+        "starters": [
+          "In my picture …",
+          "There’s a …"
+        ],
+        "words": [
+          "blackboard",
+          "star",
+          "triangle"
+        ],
+        "contrastTerms": [
+          "star"
+        ],
+        "acceptExamples": [
+          "A star.",
+          "Someone drew a star."
+        ],
+        "misunderstanding": "There’s a triangle on the blackboard."
+      },
+      {
+        "examiner": "There are two trophies.",
+        "child": "There is one trophy.",
+        "rephrase": "How many trophies can you count?",
+        "choice": "Is there one trophy or are there two?",
+        "starters": [
+          "In my picture …",
+          "There is …"
+        ],
+        "words": [
+          "prize",
+          "trophy",
+          "count"
+        ],
+        "contrastTerms": [
+          "one",
+          "single"
+        ],
+        "acceptExamples": [
+          "Just one.",
+          "A single trophy."
+        ],
+        "misunderstanding": "There are two trophies."
+      },
+      {
+        "examiner": "The football is under the desk.",
+        "child": "The football is on the desk.",
+        "rephrase": "Where is your football?",
+        "choice": "Is the ball on the desk or under it?",
+        "starters": [
+          "In my picture …",
+          "The football …"
+        ],
+        "words": [
+          "football",
+          "desk",
+          "under"
+        ],
+        "contrastTerms": [
+          "on",
+          "atop"
+        ],
+        "acceptExamples": [
+          "On it.",
+          "Mine’s on top of the desk."
+        ],
+        "misunderstanding": "The football is under the desk."
+      },
+      {
+        "examiner": "The girl is painting.",
+        "child": "The girl is reading.",
+        "rephrase": "What is the girl doing at school?",
+        "choice": "Is she painting or reading?",
+        "starters": [
+          "In my picture …",
+          "The girl …"
+        ],
+        "words": [
+          "reading",
+          "painting",
+          "book"
+        ],
+        "contrastTerms": [
+          "reading",
+          "reads",
+          "book"
+        ],
+        "acceptExamples": [
+          "She’s reading.",
+          "She has a book."
+        ],
+        "misunderstanding": "The girl is painting."
+      },
+      {
+        "examiner": "The bag is purple with stripes.",
+        "child": "The bag is green with spots.",
+        "rephrase": "What pattern can you see on the bag?",
+        "choice": "Does it have spots or stripes?",
+        "starters": [
+          "In my picture …",
+          "The bag …"
+        ],
+        "words": [
+          "bag",
+          "pattern",
+          "spots"
+        ],
+        "contrastTerms": [
+          "green",
+          "spots",
+          "spotty",
+          "dots",
+          "spotted"
+        ],
+        "acceptExamples": [
+          "Green spots.",
+          "It’s green with dots."
+        ],
+        "misunderstanding": "The bag is purple with stripes."
+      }
+    ],
+    "cards": {
+      "known": {
+        "title": "Reading club",
+        "teacher": "Mr Page",
+        "day": "Thursday",
+        "time": "4 pm",
+        "place": "The library",
+        "thing": "A book"
+      },
+      "hidden": {
+        "title": "Writing club",
+        "teacher": "Ms Bright",
+        "day": "Wednesday",
+        "time": "3 pm",
+        "place": "Room 7",
+        "thing": "A pencil"
+      }
+    },
+    "story": {
+      "scene": "book",
+      "title": "The forgotten story",
+      "characters": [
+        "Tom",
+        "Mia"
+      ],
+      "first": "First, Tom brings his favourite book to school. Mia is in his class.",
+      "questions": [
+        {
+          "prompt": "Then what does Tom forget when he walks away?",
+          "role": "examiner",
+          "model": "He leaves his book on the desk by mistake.",
+          "words": [
+            "forget",
+            "desk",
+            "leave"
+          ],
+          "starters": [
+            "He leaves his …",
+            "Then, …"
+          ],
+          "choice": "Would you like to start with a bag or a book?",
+          "rephrase": "Look closely. Then what does Tom forget when he walks away?"
+        },
+        {
+          "prompt": "What does Mia notice in the next picture?",
+          "role": "examiner",
+          "model": "Mia notices the book that Tom has left behind.",
+          "words": [
+            "notice",
+            "find",
+            "behind"
+          ],
+          "starters": [
+            "Mia notices the …",
+            "At that moment, …"
+          ],
+          "choice": "Would you like to start with a book or a pencil?",
+          "rephrase": "Look closely. What does Mia notice in the next picture?"
+        },
+        {
+          "prompt": "After that, how does Mia help Tom?",
+          "role": "examiner",
+          "model": "Mia gives Tom his book back.",
+          "words": [
+            "return",
+            "help",
+            "give"
+          ],
+          "starters": [
+            "Mia gives Tom …",
+            "After that, …"
+          ],
+          "choice": "Would you like to start with giving it back or keeping it?",
+          "rephrase": "Look closely. After that, how does Mia help Tom?"
+        },
+        {
+          "prompt": "Finally, what do the two friends do together?",
+          "role": "examiner",
+          "model": "They sit together and read Tom’s favourite story.",
+          "words": [
+            "together",
+            "read",
+            "story"
+          ],
+          "starters": [
+            "They sit together …",
+            "Finally, …"
+          ],
+          "choice": "Would you like to start with writing or reading?",
+          "rephrase": "Look closely. Finally, what do the two friends do together?"
+        }
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What helps you get ready for school in the morning?",
+        "role": "examiner",
+        "model": "I pack my bag the night before so I have more time.",
+        "words": [
+          "prepare",
+          "morning",
+          "pack"
+        ],
+        "starters": [
+          "I pack my …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a routine or packing a bag?",
+        "rephrase": "Tell me about a routine or packing a bag."
+      },
+      {
+        "prompt": "Describe a book you would recommend to a friend.",
+        "role": "examiner",
+        "model": "I’d recommend a mystery about a clever cat that solves puzzles.",
+        "words": [
+          "mystery",
+          "character",
+          "recommend"
+        ],
+        "starters": [
+          "I’d recommend a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a mystery or a funny story?",
+        "rephrase": "Tell me about a mystery or a funny story."
+      },
+      {
+        "prompt": "How do you help someone who has lost something?",
+        "role": "examiner",
+        "model": "I ask where they last saw it and help them look there.",
+        "words": [
+          "lost",
+          "search",
+          "remember"
+        ],
+        "starters": [
+          "I ask where …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with asking questions or searching?",
+        "rephrase": "Tell me about asking questions or searching."
+      },
+      {
+        "prompt": "Which classroom job would you enjoy doing most and why?",
+        "role": "examiner",
+        "model": "I’d enjoy looking after the books because I love reading.",
+        "words": [
+          "organise",
+          "books",
+          "equipment"
+        ],
+        "starters": [
+          "I’d enjoy looking …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with class books or equipment?",
+        "rephrase": "Tell me about class books or equipment."
+      },
+      {
+        "prompt": "Tell me about a time when you felt proud at school.",
+        "role": "examiner",
+        "model": "I felt proud when I read a whole story aloud.",
+        "words": [
+          "proud",
+          "aloud",
+          "finish"
+        ],
+        "starters": [
+          "I felt proud …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a performance or a piece of work?",
+        "rephrase": "Tell me about a performance or a piece of work."
+      },
+      {
+        "prompt": "How would you welcome a new pupil to your class?",
+        "role": "examiner",
+        "model": "I’d show them where we keep our things and invite them to play.",
+        "words": [
+          "welcome",
+          "invite",
+          "pupil"
+        ],
+        "starters": [
+          "I’d show them …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a tour or a game?",
+        "rephrase": "Tell me about a tour or a game."
+      },
+      {
+        "prompt": "What would you change about your classroom if you could?",
+        "role": "examiner",
+        "model": "I’d add a quiet reading corner with soft cushions.",
+        "words": [
+          "quiet",
+          "corner",
+          "cushions"
+        ],
+        "starters": [
+          "I’d add a …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with seating or decorations?",
+        "rephrase": "Tell me about seating or decorations."
+      },
+      {
+        "prompt": "Why is it useful to learn with other people?",
+        "role": "examiner",
+        "model": "We can explain things to each other when we get stuck.",
+        "words": [
+          "share",
+          "explain",
+          "ideas"
+        ],
+        "starters": [
+          "We can explain …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with sharing ideas or helping friends?",
+        "rephrase": "Tell me about sharing ideas or helping friends."
+      }
+    ],
+    "metadata": {
+      "id": "flyers-7",
+      "level": "flyers",
+      "set": 7,
+      "cefr": "A2",
+      "partSeconds": [
+        110,
+        150,
+        100,
+        120
+      ],
+      "targetVocabulary": [
+        "prepare",
+        "morning",
+        "pack",
+        "mystery",
+        "character",
+        "recommend",
+        "lost",
+        "search",
+        "remember",
+        "organise",
+        "books",
+        "equipment",
+        "proud",
+        "aloud",
+        "finish",
+        "welcome",
+        "invite",
+        "pupil",
+        "quiet",
+        "corner",
+        "cushions",
+        "share",
+        "explain",
+        "ideas",
+        "window",
+        "square",
+        "shape",
+        "blackboard",
+        "star",
+        "triangle",
+        "prize",
+        "trophy",
+        "count",
+        "football",
+        "desk",
+        "under",
+        "reading",
+        "painting",
+        "book",
+        "bag",
+        "pattern",
+        "spots",
+        "forget",
+        "leave",
+        "notice",
+        "find",
+        "behind",
+        "return",
+        "help",
+        "give",
+        "together",
+        "read",
+        "story"
+      ]
+    }
+  },
+  {
+    "title": "The butterfly garden",
+    "scene": "garden",
+    "differences": [
+      {
+        "examiner": "Three butterflies are flying around.",
+        "child": "Two butterflies are flying around.",
+        "rephrase": "Count the butterflies in the garden.",
+        "choice": "Are there two or three?",
+        "starters": [
+          "In my picture …",
+          "Two butterflies …"
+        ],
+        "words": [
+          "butterfly",
+          "flying",
+          "garden"
+        ],
+        "contrastTerms": [
+          "two",
+          "pair"
+        ],
+        "acceptExamples": [
+          "Two butterflies.",
+          "There’s a pair of them."
+        ],
+        "misunderstanding": "Three butterflies are flying around."
+      },
+      {
+        "examiner": "There is a rainbow in the sky.",
+        "child": "There is a cloud in the sky.",
+        "rephrase": "What can you see above the garden?",
+        "choice": "Is there a rainbow or a cloud?",
+        "starters": [
+          "In my picture …",
+          "There is …"
+        ],
+        "words": [
+          "rainbow",
+          "cloud",
+          "sky"
+        ],
+        "contrastTerms": [
+          "cloud",
+          "cloudy",
+          "clouds"
+        ],
+        "acceptExamples": [
+          "A cloud.",
+          "It looks cloudy."
+        ],
+        "misunderstanding": "There is a rainbow in the sky."
+      },
+      {
+        "examiner": "The bird is inside the birdhouse.",
+        "child": "The bird is on top of the birdhouse.",
+        "rephrase": "Where is the bird sitting?",
+        "choice": "Is it inside or on top?",
+        "starters": [
+          "In my picture …",
+          "The bird …"
+        ],
+        "words": [
+          "roof",
+          "inside",
+          "birdhouse"
+        ],
+        "contrastTerms": [
+          "on",
+          "atop",
+          "roof"
+        ],
+        "acceptExamples": [
+          "On top.",
+          "It’s sitting on the roof."
+        ],
+        "misunderstanding": "The bird is inside the birdhouse."
+      },
+      {
+        "examiner": "The flowers are red with white stripes.",
+        "child": "The flowers are plain yellow.",
+        "rephrase": "Describe the flowers you see.",
+        "choice": "Are they yellow or red?",
+        "starters": [
+          "In my picture …",
+          "The flowers …"
+        ],
+        "words": [
+          "flowers",
+          "colour",
+          "petals"
+        ],
+        "contrastTerms": [
+          "yellow",
+          "golden",
+          "gold",
+          "plain",
+          "no stripes",
+          "without stripes"
+        ],
+        "acceptExamples": [
+          "Yellow flowers.",
+          "They look golden."
+        ],
+        "misunderstanding": "The flowers are red."
+      },
+      {
+        "examiner": "The boy is watering a plant.",
+        "child": "The boy is holding a spade.",
+        "rephrase": "What is the boy doing in the garden?",
+        "choice": "Is he watering or holding a spade?",
+        "starters": [
+          "In my picture …",
+          "The boy …"
+        ],
+        "words": [
+          "plant",
+          "spade",
+          "watering"
+        ],
+        "contrastTerms": [
+          "spade",
+          "shovel",
+          "digging"
+        ],
+        "acceptExamples": [
+          "Holding a spade.",
+          "He has a shovel."
+        ],
+        "misunderstanding": "The boy is watering a plant."
+      },
+      {
+        "examiner": "The rabbit has long ears.",
+        "child": "The rabbit has short ears.",
+        "rephrase": "How long are your rabbit’s ears?",
+        "choice": "Are the ears short or long?",
+        "starters": [
+          "In my picture …",
+          "The rabbit …"
+        ],
+        "words": [
+          "ears",
+          "rabbit",
+          "short"
+        ],
+        "contrastTerms": [
+          "short",
+          "shorter",
+          "little",
+          "small"
+        ],
+        "acceptExamples": [
+          "Short ears.",
+          "They are much shorter."
+        ],
+        "misunderstanding": "The rabbit has long ears."
+      }
+    ],
+    "cards": {
+      "known": {
+        "title": "Gardening club",
+        "teacher": "Ms Moss",
+        "day": "Monday",
+        "time": "3 pm",
+        "place": "The greenhouse",
+        "thing": "Gloves"
+      },
+      "hidden": {
+        "title": "Nature club",
+        "teacher": "Mr Rivers",
+        "day": "Tuesday",
+        "time": "5 pm",
+        "place": "The park",
+        "thing": "A camera"
+      }
+    },
+    "story": {
+      "scene": "plant",
+      "title": "The mystery seed",
+      "characters": [
+        "Lily",
+        "Ben"
+      ],
+      "first": "First, Lily and Ben put a seed in a pot. They wonder what will grow.",
+      "questions": [
+        {
+          "prompt": "Then what does Ben do to help the seed grow?",
+          "role": "examiner",
+          "model": "Ben waters the seed in the pot.",
+          "words": [
+            "water",
+            "pot",
+            "seed"
+          ],
+          "starters": [
+            "Ben waters the …",
+            "Then, …"
+          ],
+          "choice": "Would you like to start with water or sunlight?",
+          "rephrase": "Look closely. Then what does Ben do to help the seed grow?"
+        },
+        {
+          "prompt": "What can you see growing in picture three?",
+          "role": "examiner",
+          "model": "Tiny green leaves appear above the soil.",
+          "words": [
+            "leaves",
+            "soil",
+            "tiny"
+          ],
+          "starters": [
+            "Tiny green leaves …",
+            "At that moment, …"
+          ],
+          "choice": "Would you like to start with leaves or flowers?",
+          "rephrase": "Look closely. What can you see growing in picture three?"
+        },
+        {
+          "prompt": "How does the plant change after that?",
+          "role": "examiner",
+          "model": "It grows much taller and the stem gets stronger.",
+          "words": [
+            "taller",
+            "stem",
+            "grow"
+          ],
+          "starters": [
+            "It grows much …",
+            "After that, …"
+          ],
+          "choice": "Would you like to start with height or width?",
+          "rephrase": "Look closely. How does the plant change after that?"
+        },
+        {
+          "prompt": "Finally, why are Lily and Ben smiling?",
+          "role": "examiner",
+          "model": "They’re happy because their tiny seed has become a big sunflower.",
+          "words": [
+            "sunflower",
+            "smile",
+            "proud"
+          ],
+          "starters": [
+            "They’re happy because …",
+            "Finally, …"
+          ],
+          "choice": "Would you like to start with a flower or some fruit?",
+          "rephrase": "Look closely. Finally, why are Lily and Ben smiling?"
+        }
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What would you plant if you had a little garden?",
+        "role": "examiner",
+        "model": "I’d plant tomatoes so we could use them in salads.",
+        "words": [
+          "plant",
+          "tomatoes",
+          "salad"
+        ],
+        "starters": [
+          "I’d plant tomatoes …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with vegetables or flowers?",
+        "rephrase": "Tell me about vegetables or flowers."
+      },
+      {
+        "prompt": "Tell me about an insect you find interesting.",
+        "role": "examiner",
+        "model": "I like butterflies because their wings have beautiful patterns.",
+        "words": [
+          "wings",
+          "patterns",
+          "insect"
+        ],
+        "starters": [
+          "I like butterflies …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with butterflies or bees?",
+        "rephrase": "Tell me about butterflies or bees."
+      },
+      {
+        "prompt": "How can we make a garden safe for small animals?",
+        "role": "examiner",
+        "model": "We can leave a quiet corner where they can hide.",
+        "words": [
+          "shelter",
+          "corner",
+          "hide"
+        ],
+        "starters": [
+          "We can leave …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with shelter or water?",
+        "rephrase": "Tell me about shelter or water."
+      },
+      {
+        "prompt": "What do you enjoy doing outside with your family?",
+        "role": "examiner",
+        "model": "We like picking berries together when they are ready.",
+        "words": [
+          "pick",
+          "berries",
+          "together"
+        ],
+        "starters": [
+          "We like picking …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with gardening or walking?",
+        "rephrase": "Tell me about gardening or walking."
+      },
+      {
+        "prompt": "Describe a place where you like to relax after school.",
+        "role": "examiner",
+        "model": "I sit under a tree because it’s cool and quiet.",
+        "words": [
+          "relax",
+          "shade",
+          "quiet"
+        ],
+        "starters": [
+          "I sit under …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a quiet room or a shady spot?",
+        "rephrase": "Tell me about a quiet room or a shady spot."
+      },
+      {
+        "prompt": "How does your favourite outdoor place change through the year?",
+        "role": "examiner",
+        "model": "In spring flowers appear, but in autumn the leaves turn red.",
+        "words": [
+          "spring",
+          "autumn",
+          "leaves"
+        ],
+        "starters": [
+          "In spring flowers …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with spring or autumn?",
+        "rephrase": "Tell me about spring or autumn."
+      },
+      {
+        "prompt": "What could you make from fruit you’ve grown yourself?",
+        "role": "examiner",
+        "model": "I could mix different fruits to make a colourful salad.",
+        "words": [
+          "mix",
+          "fruit",
+          "colourful"
+        ],
+        "starters": [
+          "I could mix …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with a drink or a dessert?",
+        "rephrase": "Tell me about a drink or a dessert."
+      },
+      {
+        "prompt": "What would you tell a friend who wanted to grow a sunflower?",
+        "role": "examiner",
+        "model": "I’d tell them to water it and find a sunny spot.",
+        "words": [
+          "advice",
+          "sunlight",
+          "grow"
+        ],
+        "starters": [
+          "I’d tell them …",
+          "For example …"
+        ],
+        "choice": "Would you like to start with sunlight or watering?",
+        "rephrase": "Tell me about sunlight or watering."
+      }
+    ],
+    "metadata": {
+      "id": "flyers-8",
+      "level": "flyers",
+      "set": 8,
+      "cefr": "A2",
+      "partSeconds": [
+        110,
+        150,
+        100,
+        120
+      ],
+      "targetVocabulary": [
+        "plant",
+        "tomatoes",
+        "salad",
+        "wings",
+        "patterns",
+        "insect",
+        "shelter",
+        "corner",
+        "hide",
+        "pick",
+        "berries",
+        "together",
+        "relax",
+        "shade",
+        "quiet",
+        "spring",
+        "autumn",
+        "leaves",
+        "mix",
+        "fruit",
+        "colourful",
+        "advice",
+        "sunlight",
+        "grow",
+        "butterfly",
+        "flying",
+        "garden",
+        "rainbow",
+        "cloud",
+        "sky",
+        "roof",
+        "inside",
+        "birdhouse",
+        "flowers",
+        "colour",
+        "petals",
+        "spade",
+        "watering",
+        "ears",
+        "rabbit",
+        "short",
+        "water",
+        "pot",
+        "seed",
+        "soil",
+        "tiny",
+        "taller",
+        "stem",
+        "sunflower",
+        "smile",
+        "proud"
+      ]
+    }
   }
 ]

@@ -7,13 +7,13 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "tsx --test tests/exam.test.ts && next build",
+    "build": "tsx --test tests/exam.test.ts tests/drills.test.ts && next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "build:static": "tsx --test tests/exam.test.ts && vite build"
+    "build:static": "tsx --test tests/exam.test.ts tests/drills.test.ts && vite build"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

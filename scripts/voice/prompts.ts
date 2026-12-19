@@ -1,5 +1,6 @@
 import { retellPrompt } from '../../src/lib/retell'
-import { getExam, nextTurn, quickTurns } from '../../src/lib/exam'
+import { drills } from '../../src/lib/drills'
+import { getExam, mockTurns, nextTurn, quickTurns, setNumbers } from '../../src/lib/exam'
 
 // Only fixed, author-written prompts belong in the published speech library.
 // Child input and the results of individual assessments must never enter it.
@@ -24,11 +25,11 @@ export function phrases() {
     'because', 'instead', 'perhaps',
   ])
   const descriptions = new Set<string>()
-  for (const level of ['flyers', 'key', 'preliminary'] as const) {
-    for (const set of [1, 2, 3]) {
+  for (const level of ['flyers', 'key', 'preliminary', 'first'] as const) {
+    for (const set of setNumbers(level)) {
       const exam = getExam(level, set)
       const parts = new Set(exam.turns.map(t => t.part))
-      const variants = [exam.turns, ...Array.from(parts, part => quickTurns(exam, part))]
+      const variants = [exam.turns, mockTurns(exam), ...Array.from(parts, part => quickTurns(exam, part))]
       for (const turns of variants) {
         for (const [i, turn] of turns.entries()) {
           descriptions.add(retellPrompt(turn))
@@ -47,6 +48,9 @@ export function phrases() {
         }
       }
     }
+  }
+  for (const drill of drills) {
+    for (const text of [drill.prompt, drill.rephrase, drill.model, ...drill.words]) lines.add(text)
   }
   return [...new Set([...lines, ...descriptions, 'on the bench', 'above the tree'])]
 }

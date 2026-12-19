@@ -71,14 +71,19 @@ lines = json.loads(subprocess.check_output([
     'node', '--import', 'tsx', '-e',
     "console.log(JSON.stringify(require('./scripts/voice/prompts.ts').phrases()))",
 ]))
-index = {}
+# Preserve unmodified packs so an extra test set does not invalidate the
+# browser cache for unrelated lessons. Repack any files with removed clips.
+wanted = set(lines)
+changed = {entry[0] for line, entry in previous.items() if line not in wanted}
+index = {line: entry for line, entry in previous.items() if entry[0] not in changed}
+missing = [line for line in lines if line not in index]
 packed = bytearray()
 entries = []
-for i, line in enumerate(lines):
+for i, line in enumerate(missing):
     start = len(packed)
     packed.extend(clip(line))
     entries.append((line, start, len(packed)))
-    if i == 1 or len(packed) >= 320_000 or i == len(lines) - 1:
+    if line == lines[1] or len(packed) >= 320_000 or i == len(missing) - 1:
         name = hashlib.sha256(packed).hexdigest()[:12]
         (out / (name + '.bin')).write_bytes(packed)
         for key, start, end in entries:
@@ -86,8 +91,8 @@ for i, line in enumerate(lines):
         entries.clear()
         packed.clear()
 
-rows = [f'  {json.dumps(key, ensure_ascii=False)}: {json.dumps(value)}'
-        for key, value in index.items()]
+rows = [f'  {json.dumps(key, ensure_ascii=False)}: {json.dumps(index[key])}'
+        for key in lines]
 manifest.write_text('{\n' + ',\n'.join(rows) + '\n}\n')
 obsolete = {v[0] for v in previous.values()} - {v[0] for v in index.values()}
 if obsolete:

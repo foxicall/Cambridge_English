@@ -71,6 +71,16 @@ test('session exposes only the short-lived credential, with VAD or manual turns'
     const body = JSON.parse(call.arguments[1]!.body as string)
     assert.equal(body.session.audio.output.speed, 0.85)
     assert.equal(body.session.audio.input.turn_detection?.type, mode === 'vad' ? 'server_vad' : undefined)
+    const { transcription, turn_detection: detection } = body.session.audio.input
+    assert.equal(transcription.language, 'en')
+    assert.equal(transcription.model, 'gpt-4o-mini-transcribe')
+    assert.match(transcription.prompt, /Cambridge English/)
+    if (mode === 'ptt') assert.equal(detection, null)
+    else {
+      assert.equal(detection.silence_duration_ms, 2200)
+      assert.ok(detection.interrupt_response)
+      assert.equal(detection.create_response, false)
+    }
     assert.equal(body.expires_after.seconds, 60)
   }
 })
@@ -163,4 +173,97 @@ test('audio review uses the audio endpoint and leaves rating blank on ambiguous 
   const report = await result.json()
   assert.equal(report.criteria[1].score, null)
   assert.match(report.criteria[1].note, /listener/)
+})
+
+test('STT labels iPad MP4, M4A and Opus correctly and sends bounded English topic hints', async t => {
+  key(t, 'example')
+  const provider = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ text: 'She riding the bicycle.' }))
+  for (const [type, suffix] of [
+    ['audio/mp4;codecs=mp4a.40.2', 'mp4'], ['audio/x-m4a', 'm4a'],
+    ['audio/m4a', 'm4a'], ['audio/webm;codecs=opus', 'webm'],
+  ]) {
+    const data = new FormData()
+    data.set('audio', new Blob([new Uint8Array(256)], { type }), 'sensitive-name.' + suffix)
+    data.set('vocabulary', 'bicycle, cycling, https://example.com')
+    const response = await stt(request(data))
+    assert.equal(response.status, 200)
+    assert.equal((await response.json()).text, 'She riding the bicycle.')
+    const body = provider.mock.calls.at(-1)!.arguments[1]!.body as FormData
+    assert.equal((body.get('file') as File).name, 'answer.' + suffix)
+    assert.equal(body.get('language'), 'en')
+    assert.match(String(body.get('prompt')), /Cambridge English.*bicycle, cycling/)
+    assert.doesNotMatch(String(body.get('prompt')), /example.com/)
+    data.set('vocabulary', 'x'.repeat(401))
+    assert.equal((await stt(request(data))).status, 400)
+  }
+  assert.equal(provider.mock.callCount(), 4)
+})
+
+test('examiner receives exact recognised speech, including hesitations and self-correction', async t => {
+  key(t, 'example')
+  const recognised = 'Under … sorry, on the bench.'
+  const speech = { ...answer, input: 'voice', turnId: 'flyers-1-1-1', part: 1, text: recognised }
+  const content = JSON.stringify({ feedback: 'Yes, on the bench!', requestedFact: false, retry: false })
+  const provider = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ choices: [{ message: { content } }] }))
+  const response = await examiner(request({ answer: speech, mode: 'practice' }))
+  assert.equal(response.status, 200)
+  const body = JSON.parse(provider.mock.calls[0].arguments[1]!.body as string)
+  assert.equal(JSON.parse(body.messages[1].content).response, recognised)
+  assert.equal(body.store, false)
+  const unrelated = { ...speech, text: 'My phone number is 123456789.' }
+  const withheld = await examiner(request({ answer: unrelated, mode: 'practice' }))
+  assert.equal(provider.mock.callCount(), 1)
+  assert.doesNotMatch((await withheld.json()).feedback, /123456789/)
+})
+
+test('B2 First drill answers use the advanced rubric and reject unrelated generated replacements', async t => {
+  key(t, 'example')
+  const speech = {
+    ...answer, turnId: 'first-drill-1', part: 1, input: 'voice',
+    text: 'I think schools should reward progress because it motivates pupils.',
+  }
+  const result = {
+    criteria: [
+      { name: 'Grammar & Vocabulary', score: 3, note: 'You gave a reason.' },
+      { name: 'Discourse Management', score: 3, note: 'You linked your ideas.' },
+      { name: 'Interactive Communication', score: null, note: 'Try a conversation next time.' },
+    ],
+    parts: [{ part: 1, score: 3 }], tips: ['Describe a possible drawback.'],
+    strengths: ['You explained your choice.'], vocabulary: ['progress'],
+    suggestions: ['motivation', 'assessment', 'achievement'],
+    upgrades: [{ index: 0, better: 'I would prefer to play tennis this summer.' }],
+  }
+  const provider = t.mock.method(globalThis, 'fetch', async () => Response.json({
+    choices: [{ message: { content: JSON.stringify(result) } }],
+  }))
+  const response = await evaluate(request({ level: 'first', answers: [speech] }))
+  assert.equal(response.status, 200)
+  const report = await response.json()
+  assert.equal(report.criteria[3].name, 'Discourse Management')
+  assert.equal(report.criteria[1].score, null)
+  assert.deepEqual(report.upgrades, [])
+  const body = JSON.parse(provider.mock.calls.at(-1)!.arguments[1]!.body as string)
+  assert.match(body.messages[0].content, /B2 First for Schools/)
+  assert.equal(JSON.parse(body.messages[1].content).tasks[0].response, speech.text)
+})
+
+test('B2 photo feedback has the reviewed descriptions of both pictures', async t => {
+  key(t, 'example')
+  const provider = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ choices: [{ message: { content: JSON.stringify({
+      retry: false, requestedFact: false, feedback: 'You compared how the two groups work together.',
+    }) } }] }))
+  const speech = {
+    ...answer, turnId: 'first-1-2-1', part: 2, text: 'Both groups are making something together.',
+  }
+  const response = await examiner(request({ answer: speech, mode: 'practice' }))
+  assert.equal(response.status, 200)
+  const messages = JSON.parse(provider.mock.calls[0].arguments[1]!.body as string).messages
+  const task = JSON.parse(messages[1].content)
+  assert.equal(task.level, 'first')
+  assert.equal(task.phase, 'comparison')
+  assert.equal(task.scene.length, 2)
+  assert.ok(task.scene.every((text: string) => text.length > 10))
 })

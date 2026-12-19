@@ -6,8 +6,8 @@ function source(path: string) {
   return fileURLToPath(new URL('./src/' + path, import.meta.url))
 }
 
-// This target is a local-only client for GitHub Pages. Import only the
-// shared pages and components, never Next's server layout or route handlers.
+// The static GitHub Pages client shares the React UI. Next server routes
+// and secrets stay out of this build.
 export default defineConfig({
   base: '/Cambridge_English/',
   plugins: [react()],
@@ -15,7 +15,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Keep shared browser libraries cacheable when lessons change.
-        manualChunks: { framework: ['react', 'react-dom/client'], validation: ['zod'] },
+        manualChunks: {
+          framework: ['react', 'react-dom/client'],
+          validation: ['zod'],
+          exams: ['flyers', 'key', 'preliminary', 'first', 'drills'].map(name => source('data/exams/'+name+'.json')),
+          speech: [source('lib/voice/library.json')],
+        },
       },
     },
   },

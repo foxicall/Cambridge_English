@@ -1,19 +1,27 @@
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {StoryPicture} from '../src/components/illustrations/Stories'
 import sources from '../src/components/insights/sources.json'
 import {localOutcome} from '../src/lib/scoring/local'
 import {readFileSync} from 'node:fs'
-import {assets} from '../src/components/illustrations/assets'
+import {assets, photographs} from '../src/components/illustrations/assets'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {
-  durations, findTurn, flyersProfile, getExam, nextIndex, nextTurn, partNames, quickTurns, scaffold,
+  durations, mockTurns, setCounts, setNumbers, findTurn, flyersProfile, getExam, nextIndex, nextTurn, partNames, quickTurns, scaffold,
   type Level, type Turn,
 } from '../src/lib/exam'
 
-const levels: Level[] = ['flyers', 'key', 'preliminary']
-const allExams = levels.flatMap(level => [1, 2, 3].map(set => getExam(level, set)))
+const levels: Level[] = ['flyers', 'key', 'preliminary', 'first']
+const allExams = levels.flatMap(level => setNumbers(level).map(set => getExam(level, set)))
 
 function verifyQuestion(turn: Turn) {
-  assert.ok(turn.prompt.trim(), turn.id)
+  assert.ok(turn.prompt.trim().split(/\s+/).length >= 4, turn.id)
+  assert.ok(!/^(what colour is this|how old are you|what is your name|count to|say the alphabet)/i.test(turn.prompt))
+  if (!turn.visual) {
+    assert.doesNotMatch(turn.prompt, /^(do|can|is|are|did|have) you [^.?]+[?]$/i)
+    assert.ok(turn.model.trim().split(/\s+/).length >= 6, turn.id)
+  }
   assert.ok(turn.model.trim(), turn.id)
   assert.ok(turn.starters.length >= 2 && turn.starters.length <= 3)
   assert.ok(turn.words.length >= 3)
@@ -25,10 +33,18 @@ function verifyQuestion(turn: Turn) {
   assert.ok(cues[2].includes(turn.starters[0]))
 }
 
-test('all nine exams contain unique ids, distinct sets and a playable short drill for each part', () => {
+test('all twenty-six exams contain unique ids, distinct sets and a playable short drill for each part', () => {
   const ids = new Set<string>()
-  assert.equal(new Set(allExams.map(t => t.title)).size, 9)
+  assert.deepEqual(setCounts, {flyers: 8, key: 8, preliminary: 6, first: 4})
+  assert.equal(new Set(allExams.map(t => t.title)).size, 26)
   for (const exam of allExams) {
+    const {metadata} = exam
+    assert.equal(metadata.id, exam.level + '-' + exam.set)
+    assert.equal(metadata.level, exam.level)
+    assert.equal(metadata.set, exam.set)
+    assert.deepEqual(metadata.partSeconds, durations[exam.level])
+    assert.ok(metadata.targetVocabulary.length >= 15)
+    assert.equal(metadata.cefr, exam.level === 'first' ? 'B2' : exam.level === 'preliminary' ? 'B1' : 'A2')
     const parts = partNames[exam.level].map((_, i) => i + 1)
     assert.deepEqual([...new Set(exam.turns.map(t => t.part))], parts)
     for (const turn of exam.turns) {
@@ -75,9 +91,10 @@ test('Flyers mocks have six real contrasts, two five-fact cards, five story pane
         assert.ok(!JSON.stringify([v,t.starters,t.prompt]).includes(t.expected))
       } else assert.equal(v.fields[i].value, t.expected)
     }
-    const full = part(3)
+    const full = mockTurns(exam).filter(turn => turn.part === 3)
+    const practice = part(3)
     const quick = quickTurns(exam, 3)
-    for (const story of [full, quick]) {
+    for (const story of [full, practice, quick]) {
       const total = story === full ? flyersProfile.storyPanels : flyersProfile.quickStoryPanels
       assert.equal(story.length, total - 1)
       for (const [i, t] of story.entries()) {
@@ -89,7 +106,9 @@ test('Flyers mocks have six real contrasts, two five-fact cards, five story pane
         assert.ok(story[0].prompt.includes(v.panels[0]))
       }
     }
-    assert.equal(part(4).length, flyersProfile.personalQuestions)
+    assert.ok(new Set(part(4).map(t => t.prompt)).size >= 8)
+    assert.equal(mockTurns(exam).filter(turn => turn.part === 4).length, flyersProfile.personalQuestions)
+    mockTurns(exam).forEach(verifyQuestion)
   }
 })
 
@@ -117,15 +136,15 @@ test('paired tasks transition between speakers and provide five different option
 })
 
 test('timed transitions advance only after an answer, skip expired parts and terminate at the end', () => {
-  const minutes = {flyers: 8, key: 9, preliminary: 11}
+  const minutes = {flyers: 8, key: 9, preliminary: 11, first: 10.5}
   for (const {level, turns} of allExams) {
     assert.equal(durations[level].reduce((sum, duration) => sum + duration, 0), minutes[level] * 60)
     for (const [i, t] of turns.entries()) {
-      const seconds = durations[level][t.part - 1]
+      const seconds = t.phaseSeconds ?? durations[level][t.part - 1]
       assert.equal(nextIndex(turns, i, seconds - 1, 'exam', level), i + 1)
       assert.equal(nextIndex(turns, i, seconds + 1, 'practice', level), i + 1)
       const index = nextIndex(turns, i, seconds, 'exam', level)
-      const target = turns.findIndex(other => other.part > t.part)
+      const target = turns.findIndex((other, j) => j > i && (other.part !== t.part || other.phase !== t.phase))
       assert.equal(index, target === -1 ? turns.length : target)
       assert.equal(nextTurn(turns, i, 'Yes', index), turns[index])
     }
@@ -145,12 +164,13 @@ test('every referenced visual has a matching illustration or bundled WebP photog
   for (const exam of allExams) {
     for (const {visual} of exam.turns) {
       if (!visual) continue
-      const ids = visual.kind === 'discussion' ? visual.items
+      const ids = visual.kind === 'discussion' ? visual.icons ?? visual.items
+        : visual.kind === 'comparison' ? visual.scenes.map(s => s.scene)
         : visual.kind === 'card' ? [visual.title] : [visual.scene]
       for (const id of ids) {
         assert.ok(assets[visual.kind].includes(id), 'Missing artwork for ' + id)
       }
-      if (visual.kind === 'photo') {
+      if (visual.kind === 'photo' && photographs.includes(visual.scene)) {
         const bytes = readFileSync('public/' + visual.scene + '.webp')
         assert.equal(bytes.toString('ascii', 0, 4), 'RIFF')
         assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
@@ -160,7 +180,7 @@ test('every referenced visual has a matching illustration or bundled WebP photog
   }
 })
 
-test('all eighteen contrasts accept short phrases and repairs but reject the stated misunderstanding', () => {
+test('all forty-eight contrasts accept short phrases and repairs but reject the stated misunderstanding', () => {
   for (const t of allExams.flatMap(exam => exam.turns).filter(t => t.visual?.kind === 'difference')) {
     assert.ok(t.acceptExamples && t.misunderstanding && t.contrastTerms?.length)
     const outcome = (text: string) => localOutcome({
@@ -193,4 +213,54 @@ test('each demonstration points to two distinct local activities for the same sk
       assert.ok(questions.some(t => /what time/i.test(t.model)))
     }
   }
+})
+
+test('Key includes follow-ups and Preliminary includes a sustained, linked description', () => {
+  for (const {level, turns} of allExams) {
+    if (level === 'key') {
+      assert.ok(turns.filter(t => t.part === 2 && !t.visual && t.role === 'examiner').length >= 2)
+    }
+    if (level === 'preliminary') {
+      const picture = turns.find(t => t.part === 2)
+      assert.ok(picture && picture.model.split(/\s+/).length >= 65)
+      assert.ok(turns.filter(t => t.part === 4).length >= 5)
+    }
+  }
+})
+
+test('each B2 comparison and collaboration has two distinct timed phases and complete visuals', () => {
+  for (const {turns} of allExams.filter(e => e.level === 'first')) {
+    const pictures = turns.filter(t => t.part === 2)
+    assert.deepEqual(pictures.map(t => [t.phase, t.phaseSeconds]), [['comparison', 60], ['response', 30]])
+    const visual = pictures[0].visual
+    assert.ok(visual?.kind === 'comparison')
+    assert.equal(new Set(visual.scenes.map(s => s.scene)).size, 2)
+    assert.ok(visual.scenes.every(scene => scene.description.length > 20))
+    assert.ok(pictures[0].model.split(/\s+/).length >= 85)
+    const tasks = turns.filter(t => t.part === 3)
+    assert.deepEqual(Array.from(new Map(tasks.map(t => [t.phase, t.phaseSeconds]))), [['discussion', 120], ['decision', 60]])
+    const board = tasks[0].visual
+    assert.ok(board?.kind === 'discussion' && board.question && board.icons?.length === 5)
+    assert.equal(tasks.at(-1)?.phase, 'decision')
+    assert.ok(turns.filter(t => t.part === 4 && t.model.split(/\s+/).length >= 14).length >= 4)
+  }
+})
+
+test('each Flyers story has five original SVG frames including the extra mock panel', () => {
+  const frames = new Set<string>()
+  for (const exam of allExams.filter(e => e.level === 'flyers')) {
+    const story = mockTurns(exam).find(t => t.part === 3)?.visual
+    assert.ok(story?.kind === 'story' && story.title.length > 0)
+    assert.equal(new Set(story.characters).size, 2)
+    assert.ok(story.characters.every(name => story.panels.join(' ').includes(name)))
+    for (let beat = 1; beat <= flyersProfile.storyPanels; beat++) {
+      const svg = renderToStaticMarkup(createElement(StoryPicture, {scene: story.scene, beat}))
+      assert.match(svg, /^<svg viewBox="0 0 320 256"/)
+      assert.match(svg, /<path/)
+      assert.doesNotMatch(svg, /NaN|undefined|<image\b/)
+      assert.ok(!frames.has(svg), story.scene + ' frame ' + beat)
+      frames.add(svg)
+    }
+  }
+  assert.equal(frames.size, 40)
 })

@@ -181,7 +181,7 @@
 @keyframes sp-wave { to { transform: scaleY(.45) } }
 @keyframes sp-breathe { to { transform: scale(1.055) } }
 .sp-transcript {
-  max-height: 9rem;
+  max-height: clamp(9rem, var(--current-line, 9rem), 28rem);
   padding: 4px 12px;
   margin: 0 auto 12px;
   overflow: auto;
@@ -224,10 +224,20 @@
 .sp-help strong { display: block; font-weight: 900; margin-top: 4px }
 .sp .sp-talk { touch-action: none; user-select: none; -webkit-touch-callout: none; min-width: 174px; }
 .sp-row audio { width: min(100%, 320px); height: 48px }
-.sp-celebrate { position: fixed; bottom: 22px; left: 50%; background: var(--ink); color: var(--paper); border-radius: 50px; padding: 10px 22px; width: max-content; max-width: calc(100% - 24px); font-weight: 900; pointer-events: none; animation: sp-pop 260ms ease-out both }
-.sp-celebrate { translate: -50% 0 }
-.sp-celebrate svg { color: var(--gold) }
-@keyframes sp-pop { from { transform: translateY(12px); opacity: .2 } }
+.sp .sp-part { position: relative; text-wrap: balance; }
+.sp-celebrate {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  top: -10px;
+  right: -6px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--gold);
+  pointer-events: none;
+  animation: sp-pop 260ms ease-out both;
+}
+@keyframes sp-pop { from { transform: scale(.5) rotate(-20deg); opacity: .2 } }
 @media (max-width: 550px) {
   .sp .sp-panel { border-radius: 20px }
   .sp-mic-art > span { width: 72px; height: 72px }
@@ -265,4 +275,53 @@ html[data-reduced=true] .sp-orb::before, html[data-reduced=true] .sp-waves { dis
   .sp-board h1 { margin: 0 0 .35em }
   .sp-progress { margin-bottom: 6px }
   .sp-visual { margin-bottom: 12px }
+}
+.sp-source {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 12px 0;
+}
+.sp-source span {
+  display: inline-block;
+  border-radius: 16px;
+  padding: 3px 12px;
+  color: var(--muted);
+  background: var(--bg);
+  font-weight: 800;
+}
+.sp-source .sp-meter { margin: 0; width: min(140px, 90%); outline: 1px solid var(--muted); }
+.sp-source .sp-meter div { height: 10px; }
+.sp-utterance {
+  width: fit-content;
+  max-width: 100%;
+  max-height: 8rem;
+  margin: 12px auto;
+  padding: 10px 20px;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 20px 20px 6px;
+  overflow-y: auto;
+  text-align: left;
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+.sp-utterance strong { font-weight: 900; color: var(--blue); margin-right: 10px }
+.sp-utterance span { white-space: pre-wrap }
+.sp .sp-options {
+  justify-content: center;
+  gap: 0 18px;
+  margin-bottom: 10px;
+}
+.sp-options .sp-extra { margin: 0; gap: 8px; }
+.sp-topic { color: var(--muted); font-weight: 800; font-size: 1.1rem; }
+@media (max-width: 550px) {
+  .sp .sp-type-instead { width: 52px; padding: 8px; }
+  .sp-type-instead span { display: none; }
+  .sp .sp-talk { padding-inline: 12px; }
+  .sp-opt-in { line-height: 1.45; }
+  .sp-source { gap: 4px; }
+  .sp-speaker { gap: 10px; }
 }

@@ -1,9 +1,9 @@
-.home {text-align:center;max-width:1040px;padding:clamp(36px,6.4vh,74px) 32px 32px;margin:auto;display:flex;flex-direction:column;align-items:center}
+.home {text-align:center;max-width:1192px;padding:clamp(36px,6.4vh,74px) 32px 32px;margin:auto;display:flex;flex-direction:column;align-items:center}
 .home h1 {font-size:clamp(2.3rem,4.1vw,3.3rem);letter-spacing:-.045em;position:relative;font-weight:950}
 .rays {position:absolute;top:-5px;right:-.8em;width:.75em}
 .home>p:first-of-type {color:var(--muted);font-size:1.24rem;margin-top:6px}
-.levels {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;width:100%;margin:clamp(28px,4.3vh,46px) 0}
-.level {position:relative;background:var(--paper);overflow:hidden;border-radius:26px;box-shadow:0 0 0 1.5px var(--line),0 5px 0 #e6e9ef,0 9px 18px #17243b06}
+.levels {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;width:100%;margin:clamp(28px,4.3vh,46px) 0}
+.level {display:flex;flex-direction:column;position:relative;background:var(--paper);overflow:hidden;border-radius:26px;box-shadow:0 0 0 1.5px var(--line),0 5px 0 #e6e9ef,0 9px 18px #17243b06}
 .scene {display:block;width:100%;aspect-ratio:1.68;background:url('/adventures.webp') center top/auto 302% no-repeat}
 .scene.key {background-position:center 50%}
 .scene.preliminary {background-position:center bottom}
@@ -11,8 +11,8 @@
 .level[aria-pressed=true] strong {color:var(--blue)}
 .level:hover {transform:translateY(-3px)}
 .level:focus-visible {outline-offset:8px}
-.level-text {display:block;padding:20px 6px 23px}
-.level strong {display:block;font:900 1.65rem/1.2 var(--display);letter-spacing:-.03em}
+.level-text {display:flex;flex-direction:column;align-items:center;justify-content:space-between;flex:1;width:100%;padding:20px 6px 23px}
+.level strong {display:block;font:900 1.55rem/1.2 var(--display);letter-spacing:-.03em}
 .detail {margin-top:9px;color:var(--muted);font-weight:700;display:flex;gap:7px;justify-content:center;align-items:center;flex-wrap:wrap}
 .detail span {width:1px;background:var(--line);height:17px;margin:0 5px}
 .tick {position:absolute;right:14px;top:14px;border-radius:50%;width:29px;height:29px;background:white;box-shadow:0 1px 4px #17243b25;display:grid;place-items:center;border:2px solid #677899}
@@ -33,7 +33,7 @@
   .level-text {padding:16px 4px 19px}
   .go.primary {margin-top:20px}
 }
-@media(max-width:930px) and (min-width:761px) {
+@media(max-width:1050px) and (min-width:761px) {
   .levels {gap:16px}
   .level strong {font-size:1.4rem}
   .detail {gap:4px}
@@ -44,8 +44,8 @@
   .home h1 {font-size:clamp(1.6rem,8.1vw,2.25rem)}
   .home>p:first-of-type {font-size:1rem}
   .levels {grid-template-columns:1fr;gap:15px;margin:24px 0}
-  .level {display:flex;align-items:center;text-align:left;border-radius:18px}
-  .level-text {padding:14px 32px 14px 13px;flex:1}
+  .level {display:flex;flex-direction:row;align-items:center;text-align:left;border-radius:18px}
+  .level-text {display:block;padding:14px 32px 14px 13px;flex:1}
   .level strong {font-size:1.21rem}
   .scene {width:31%;min-height:88px;align-self:stretch;aspect-ratio:auto}
   .tick {width:23px;height:23px;right:9px;top:calc(50% - 12px)}
@@ -64,7 +64,8 @@
 }
 @media(max-width:370px) {
   .rays {display:none}
-  .modes button {flex:1}
+  .modes button {gap:4px}
+  .modes svg {width:18px}
 }
 @media(max-width:440px) {
   [data-large=true] .modes button {font-size:1rem;min-width:0;padding:4px 8px}
@@ -87,4 +88,25 @@
   .home .detail {justify-content:center}
   .home .modes {flex-direction:column;width:100%;border-radius:25px}
   .home .go {padding:14px 10px}
+}
+
+.level .scene.first {background:url('/first.webp') center / cover no-repeat}
+.challenge {position:absolute;top:13px;left:13px;padding:3px 12px;border-radius:25px;color:var(--ink);background:var(--paper);font-weight:850}
+@media(min-width:761px) and (max-width:990px) {
+  .home {max-width:720px;padding-top:30px}
+  .levels {margin:26px 0}
+  .levels {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .level-text {padding:12px 4px}
+  .scene {aspect-ratio:2;background-size:101% 302%}
+}
+@media(max-width:760px) {
+  .challenge {position:static;display:inline;color:var(--muted);padding:0 0 0 6px;font-size:1rem}
+  .level:has(.challenge) strong {display:inline}
+  .scene {min-height:80px}
+  .home {padding-top:22px}
+  .level .scene.first {background-position:50% 50%}
+}
+@media(max-width:389px) {
+  .challenge {display:block;padding-left:0}
+  .level-text {padding-block:10px}
 }

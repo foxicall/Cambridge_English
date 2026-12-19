@@ -164,3 +164,130 @@ test('hands-free capture listens after playback and stops when the page is hidde
   await expect(page.getByRole('dialog')).toBeVisible()
   expect(await page.evaluate(() => Reflect.get(document, 'micState'))).toBe('ended')
 })
+
+async function browserSpeech(page: Page) {
+  await microphone(page)
+  await page.addInitScript(() => {
+    class Recognition {
+      onresult?: (e: object) => void
+      onerror?: (e: object) => void
+      onend?: () => void
+      start() {
+        window.addEventListener('speakup:test-result', this.result)
+        document.body.dataset.speech = 'listening'
+      }
+      stop() { this.onend?.() }
+      abort() {
+        window.removeEventListener('speakup:test-result', this.result)
+        delete document.body.dataset.speech
+      }
+      result = (event: Event) => {
+        const { transcript, isFinal } = (event as CustomEvent).detail
+        if (!transcript) this.onerror?.({ error: 'network' })
+        else this.onresult?.({ results: [Object.assign([{ transcript, confidence: 0.97 }], { isFinal })] })
+      }
+    }
+    Object.defineProperty(window, 'SpeechRecognition', { value: Recognition })
+  })
+}
+
+async function recognise(page: Page, transcript: string, isFinal: boolean) {
+  await page.evaluate(detail => {
+    window.dispatchEvent(new CustomEvent('speakup:test-result', { detail }))
+  }, { transcript, isFinal })
+}
+
+test('browser opt-in, live meter, interim and final speech, then private recovery after recognition fails', async ({ page }) => {
+  await browserSpeech(page)
+  const calls: string[] = []
+  page.on('request', r => { if (r.url().includes('/api/')) calls.push(r.url()) })
+  await open(page, 'flyers?part=1&set=1')
+  const consent = page.getByRole('checkbox', { name: /allow browser speech recognition/i })
+  await expect(consent).not.toBeChecked()
+  await consent.check()
+  await button(page, 'Hold to talk').click()
+  await button(page, 'Check microphone').click()
+  const meter = page.getByRole('meter', { name: 'Microphone volume' })
+  await expect.poll(async () => Number(await meter.getAttribute('aria-valuenow'))).toBeGreaterThan(0)
+  await button(page, 'Start practice').click()
+  await expect(page.getByText('Browser speech recognition', { exact: true })).toBeVisible()
+  await expect(page.locator('body')).not.toHaveAttribute('data-speech', 'listening')
+  await button(page, 'Hold to talk').focus()
+  await page.keyboard.down('Space')
+  await expect(page.locator('body')).toHaveAttribute('data-speech', 'listening')
+  await expect(meter).toBeVisible()
+  await recognise(page, 'Under…', false)
+  await expect(page.getByText('Under…', { exact: true })).toBeVisible()
+  const first = 'Under… sorry, on the bench.'
+  await recognise(page, first, true)
+  await page.waitForTimeout(400)
+  await page.keyboard.up('Space')
+  await expect(page.getByText('You said', { exact: true })).toBeVisible()
+  await expect(page.getByText(first, { exact: true })).toBeVisible()
+  await expect(page.getByText('Under…', { exact: true })).toHaveCount(0)
+  await button(page, 'Next').click()
+  await button(page, 'Hold to talk').focus()
+  await page.keyboard.down('Space')
+  await recognise(page, 'Unconfirmed phrase', false)
+  await recognise(page, '', false)
+  await expect(page.getByText('Record and review', { exact: true })).toBeVisible()
+  await page.waitForTimeout(400)
+  await page.keyboard.up('Space')
+  await expect(page.getByText(/couldn’t reach its speech service/)).toBeVisible()
+  await button(page, 'Not sure').click()
+  await expect(button(page, 'Print report')).toBeVisible()
+  await expect(page.getByText(first, { exact: false })).toBeVisible()
+  await expect(page.getByText('Unconfirmed phrase', { exact: false })).toHaveCount(0)
+  const saved = await page.evaluate(key => localStorage.getItem(key), storageKey)
+  expect(saved).not.toContain(first)
+  expect(JSON.parse(saved!).profiles[0].sessions[0].observations.at(-1).outcome).toBe('Unobserved')
+  expect(calls).toEqual([])
+})
+
+test('B2 First mock changes timer for each picture and collaborative task phase', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await open(page, 'fce?mode=exam')
+  const sets = page.getByRole('combobox', { name: 'Choose a test set' })
+  await expect(sets.getByRole('option')).toHaveCount(4)
+  await sets.selectOption('4')
+  await expect(sets).toHaveValue('4')
+  await button(page, 'Type').click()
+  await button(page, 'Start exam').click()
+  const phases = new Set<string>()
+  const { turns } = getExam('first', 4)
+  for (const [i, turn] of turns.entries()) {
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(i + 1))
+    if (turn.phase && !phases.has(turn.phase)) {
+      phases.add(turn.phase)
+      const timer = page.getByRole('timer')
+      const label = { comparison: 'Compare', response: 'Respond', discussion: 'Discuss', decision: 'Decide' }
+      await expect(timer).toContainText(label[turn.phase])
+      const time = (await timer.innerText()).match(/(\d+):(\d+)/)
+      const remaining = Number(time?.[1]) * 60 + Number(time?.[2])
+      expect(remaining).toBeLessThanOrEqual(turn.phaseSeconds!)
+      expect(remaining).toBeGreaterThan(turn.phaseSeconds! - 6)
+      await noOverflow(page)
+    }
+    await typeAnswer(page, turn.model)
+  }
+  expect([...phases]).toEqual(['comparison', 'response', 'discussion', 'decision'])
+  await expect(button(page, 'Print report')).toBeVisible()
+})
+
+test('B2 First drill completes exactly one practice question and stores its reference', async ({ page }) => {
+  const id = 'first-drill-1'
+  await open(page, 'first?drill=' + id)
+  await expect(page.getByRole('combobox', { name: 'Choose a test set' })).toHaveCount(0)
+  await button(page, 'Type').click()
+  await button(page, 'Start practice').click()
+  await expect(page.getByRole('heading', { name: 'Question drill' })).toBeVisible()
+  await typeAnswer(page, 'Schools should reward progress because it can motivate pupils to keep trying.')
+  await button(page, 'See my report').click()
+  await expect(button(page, 'Print report')).toBeVisible()
+  const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), storageKey)
+  expect(saved.profiles[0].seenDrills).toContain(id)
+  const session = saved.profiles[0].sessions[0]
+  expect(session).toMatchObject({ level: 'first', mode: 'practice', variant: 'drill', drillId: id })
+  expect(session.observations).toHaveLength(1)
+  expect(session.observations[0].turnId).toBe(id)
+})

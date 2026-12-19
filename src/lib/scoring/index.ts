@@ -21,7 +21,7 @@ async function request(path: string, data: object, signal: AbortSignal, timeout:
 export async function callExaminer(answer: Answer, mode: Mode, online: boolean, signal: AbortSignal):
   Promise<{ feedback: string; retry: boolean; offline?: boolean }> {
   const turn = findTurn(answer.turnId)
-  if (!safeForReview(answer.text) || turn?.visual?.kind === 'story' || /^flyers-1-1-[12]$/.test(answer.turnId)) {
+  if (!safeForReview(answer.text)) {
     return localReply(answer, mode)
   }
   if (mode === 'exam' && turn && turn.role === 'examiner' && !asksForFact(turn)) {
