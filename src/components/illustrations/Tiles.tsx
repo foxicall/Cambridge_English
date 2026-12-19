@@ -214,6 +214,14 @@ function Sports() {
 type Subject = Asset<'discussion'> | Asset<'card'>
 const drawings: Record<Subject, () => React.ReactNode> = {
   ...objects, ...clubTiles, Football: Ball,
+  'Football club': Ball, 'Cycling club': Bike, 'Photography club': Camera,
+  'Chess club': () => <>
+    <rect x="-48" y="-48" width="96" height="96" fill="#fff2d7" stroke="#784020" strokeWidth="6"/>
+    {Array.from({length:32},(_,i)=><rect key={i} x={i%4*24+Math.floor(i/4)%2*12-48}
+      y={Math.floor(i/4)*12-48} width={12} height={12} fill="#b66837"/>)}
+    <path d="M20 48 Q36 15 33-6 A14 14 0 1 1 49-6 Q47 15 63 48Z" fill="#20376a" stroke="white" strokeWidth="3"/>
+    <rect x="15" y="44" width="54" height="9" rx="3" fill="#163050"/>
+  </>,
   'Science club': Science, 'Drama club': Theatre, 'Tennis club': Tennis,
   'Art club': Canvas, 'Music club': Music, 'Swimming club': Swimming,
   'Science': Science, 'Drama': Theatre, 'Tennis': Tennis, 'Art': Canvas, 'Music': Music,

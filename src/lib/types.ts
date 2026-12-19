@@ -24,6 +24,7 @@ export type Evaluation = {
   suggestions: string[]
 }
 export type Session = {
+  scenarioIds?: string[]
   observations?: Observation[]
   variant?: "retell" | "today" | "drill"
   drillId?: string
@@ -37,6 +38,7 @@ export type Session = {
   evaluation: Evaluation
 }
 export type Profile = {
+  seenScenarios?: string[]
   seenDrills?: string[]
   park?: {observation:Observation;seconds:number}
   id: string
@@ -56,6 +58,7 @@ export type Preferences = {
 
 export type Outcome = 'Independent' | 'With a hint' | 'Try again' | 'Unobserved'
 export type Observation = {
+  habit?: 'listen' | 'ask' | 'explain' | 'connect'
   repair?: boolean
   turnId: string
   part: number

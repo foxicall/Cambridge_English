@@ -1,3 +1,4 @@
+import { allScenarios } from '../../src/lib/qbank/all'
 import { levels, rules } from '../../src/lib/rules'
 import { retellPrompt } from '../../src/lib/retell'
 import { drills } from '../../src/lib/drills'
@@ -59,6 +60,17 @@ export function phrases() {
           }
           for (const word of turn.words) lines.add(word)
         }
+      }
+    }
+  }
+  for (const scenario of allScenarios) {
+    for (const turns of new Set([scenario.turns, scenario.mockTurns])) {
+      for (const [index, turn] of turns.entries()) {
+        for (const text of [turn.prompt, turn.rephrase, turn.model, ...turn.words]) lines.add(text)
+        if (turn.partnerSpeech) lines.add(turn.partnerSpeech)
+        const longer = nextTurn(turns, index, 'I like to go to the park after lunch.')
+        if (longer) lines.add(longer.prompt)
+        if (turn.visual) descriptions.add(retellPrompt(turn))
       }
     }
   }

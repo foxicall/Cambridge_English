@@ -94,7 +94,7 @@ function ExamPlan({ session }: Props) {
 function Preflight({ session }: Props) {
   const { preferences, online, setOnline, configured } = useStore()
   const router = useRouter()
-  const { level, part, mode, set, drill } = session.props
+  const { level, part, mode, set, drill, scenarios } = session.props
   const [browserSpeech, allowBrowser] = useState(false)
   const [supported] = useState(supportsBrowserSpeech)
   const { input, phase, checked, notice, retell, voice: status } = session.snapshot()
@@ -132,12 +132,15 @@ function Preflight({ session }: Props) {
         </p>
         <InputPicker input={input} choose={choice => session.select(choice)} />
         <div className="sp-options">
-          {drill || part ? (
+          {scenarios?.length === 1 ? (
+            <span>{scenarios[0].title} · Part {scenarios[0].part}</span>
+          ) : drill || part ? (
             <span>{drill ? 'One question' + (topic ? ' · ' + topic : '') : session.names[session.snapshot().turn.part - 1]}</span>
           ) : (
             <label className="sp-set">
               <span className="sr-only">Choose a test set</span>
-              <select value={set} onChange={e => router.replace(`/exam/${rules[level].slug}?mode=${mode}&set=${e.target.value}`)}>
+              <select value={scenarios ? 0 : set} onChange={e => router.replace(`/exam/${rules[level].slug}?mode=${mode}&set=${e.target.value}`)}>
+                {scenarios && <option value="0">Mixed paper</option>}
                 {setNumbers(level).map(n => <option key={n} value={n}>Test set {n}</option>)}
               </select>
             </label>
@@ -516,7 +519,7 @@ function Stage({ session }: Props) {
           {!session.props.drill && <div className="sp-progress" role="progressbar" aria-label="Question" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={session.turns.length}>
             <div style={{ width: (index + 1) / session.turns.length * 100 + '%' }} />
           </div>}
-          {turn.visual && <div className="sp-visual"><ExamVisual turn={turn} mock={mode === 'exam'} /></div>}
+          {(turn.visual || turn.cover) && <div className="sp-visual"><ExamVisual turn={turn} mock={mode === 'exam'} /></div>}
           <div className={turn.visual ? 'sp-panel sp-task' : 'sp-panel sp-task sp-no-picture'}>
             {!paused && <Controls session={session} />}
           </div>

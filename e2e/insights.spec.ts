@@ -1,3 +1,4 @@
+import { bankRows, scenarioHref, paperHref } from '../src/lib/qbank/catalog'
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
@@ -118,7 +119,7 @@ test('all level cards, selectors and practice links follow the six speaking prof
     await expect(button).toContainText(rule.partNames.length + ' parts')
     await expect(button).toContainText(rule.pair)
     await button.click()
-    await expect(page.getByRole('link', { name: 'Start speaking' })).toHaveAttribute('href', '/exam/' + rule.slug + '?mode=exam&set=1')
+    await expect(page.getByRole('link', { name: 'Start speaking' })).toHaveAttribute('href', paperHref(level, 'exam'))
     await expect(page.getByRole('link', { name: 'Quick practice' })).toHaveAttribute('href', '/practice?level=' + rule.slug)
   }
 
@@ -133,7 +134,7 @@ test('all level cards, selectors and practice links follow the six speaking prof
     await expect(page.getByRole('listitem')).toHaveText(rule.criteria)
     await expect(page.locator('.part-list a')).toHaveCount(rule.partNames.length)
     await expect(page.locator('.part-list a').last()).toHaveAttribute('href',
-      '/exam/' + rule.slug + '?part=' + rule.partNames.length + '&set=1&mode=practice')
+      scenarioHref(bankRows.find(row=>row.level===level && row.part===rule.partNames.length)!))
     await page.getByRole('button', { name: 'Quick drills' }).click()
     await expect(page.getByRole('link', { name: 'Try this question' })).toHaveAttribute('href', new RegExp('^/exam/' + rule.slug + '[?]drill='))
     await page.getByRole('button', { name: 'Exam parts' }).click()

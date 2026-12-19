@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { findTurn } from '@/lib/exam'
+import { findTurn, registerScenarios } from '@/lib/exam'
+import { allScenarios } from '@/lib/qbank/all'
 import { rules } from '@/lib/rules'
 import type { Answer, Level, Turn } from '@/lib/types'
 import { asksForFact, enoughEvidence, safeForReview, suggestions, words } from '@/lib/scoring/local'
@@ -9,6 +10,8 @@ import {
 import { evaluationSchema } from '@/lib/scoring/schema'
 import { boundaries } from './persona'
 import { openAI } from './http'
+
+registerScenarios(allScenarios)
 
 export const answerSchema = z.strictObject({
   turnId: z.string().min(1).max(100),

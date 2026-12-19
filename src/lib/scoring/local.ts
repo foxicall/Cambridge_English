@@ -57,6 +57,10 @@ function asked(turn: Turn, text: string) {
   return Boolean(intent?.test(text))
 }
 
+function isParkQuestion(turn:Turn, index:number) {
+  return turn.id === 'flyers-1-1-' + index || turn.id === 'flyers-bank-flyers-p1-01-' + index
+}
+
 function matches(turn: Turn, text: string) {
   if (asksForFact(turn)) return asked(turn, text)
   if (!turn.expected) return true
@@ -66,7 +70,7 @@ function matches(turn: Turn, text: string) {
   const target = tokens.filter(word => !known.has(word) && !['a', 'an', 'the', 'my', 'your', 'is', 'are'].includes(word))
   const final = text.split(/\b(?:sorry|i mean|actually|no,|rather)\b/i).at(-1) ?? text
   if (turn.contrastTerms) {
-    if (turn.id === 'flyers-1-1-1' && /\b(on|atop) (the )?(ground|grass|path|tree|floor|table|chair)\b/i.test(final)) return false
+    if (isParkQuestion(turn,1) && /\b(on|atop) (the )?(ground|grass|path|tree|floor|table|chair)\b/i.test(final)) return false
     const heard = words(final)
     return turn.contrastTerms.some(term => {
       const detail = words(term)
@@ -109,7 +113,7 @@ export function localReply(answer: Answer, mode: Mode) {
   }
   if (exam) return { feedback: '', retry: false }
   if (!matches(turn, text)) {
-    const dogColour = turn.id === 'flyers-1-1-1' && /\bbrown\b/i.test(text)
+    const dogColour = isParkQuestion(turn,1) && /\bbrown\b/i.test(text)
     return { feedback: dogColour ? 'You found the dog. Where is it?' : turn.rephrase, retry: true }
   }
   const recast = text.length < 200 && repair(text)
@@ -119,14 +123,14 @@ export function localReply(answer: Answer, mode: Mode) {
   }
   // The next scripted partner line directly follows the learner’s reply.
   if (turn.role === 'partner') return { feedback: '', retry: false }
-  if (turn.id === 'flyers-1-1-1') {
+  if (isParkQuestion(turn,1)) {
     const short = !clause.test(text)
     return {
       feedback: short ? 'Yes, on the bench! Can you tell me the whole idea?' : 'Yes, the dog is on the bench!',
       retry: short,
     }
   }
-  if (turn.id === 'flyers-1-1-2') return { feedback: 'You spotted the kite above the tree!', retry: false }
+  if (isParkQuestion(turn,2)) return { feedback: 'You spotted the kite above the tree!', retry: false }
   if (turn.visual?.kind === 'story') return { feedback: '', retry: false }
   if (turn.visual?.kind === 'difference') {
     return { feedback: 'You spotted the difference! ' + turn.expected, retry: false }

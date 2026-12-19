@@ -1,0 +1,25 @@
+[
+  {"scene":"qb-fce-revision","description":"A student revises alone at a desk under a lamp, using notes and a laptop."},
+  {"scene":"qb-fce-whiteboard","description":"Two classmates solve a geometry problem together at a whiteboard."},
+
+  {"scene":"qb-fce-ferry","description":"Passengers stand by the rail of a ferry looking out at an island."},
+  {"scene":"qb-fce-bus","description":"Commuters stand close together holding straps inside a city bus."},
+
+  {"scene":"qb-fce-hurdles","description":"A runner practises clearing a hurdle on an outdoor track."},
+  {"scene":"qb-fce-basketball","description":"Two players compete for the ball under a basketball hoop."},
+
+  {"scene":"qb-fce-shelter","description":"A volunteer gives a dog a bowl of food outside a kennel."},
+  {"scene":"qb-fce-groceries","description":"A neighbour delivers a bag of groceries to someone at their front door."},
+
+  {"scene":"qb-fce-hammock","description":"A reader relaxes in a hammock between two trees."},
+  {"scene":"qb-fce-kites","description":"Two friends fly bright kites on a windy beach."},
+
+  {"scene":"qb-fce-catalogue","description":"A shopper compares colourful shoes on a computer screen."},
+  {"scene":"qb-fce-fitting","description":"An assistant brings a shoe to a seated customer in a shop."},
+
+  {"scene":"qb-fce-pottery","description":"A person shapes a clay vase on a pottery wheel."},
+  {"scene":"qb-fce-graffiti","description":"Two painters decorate an outdoor wall with a geometric pattern."},
+
+  {"scene":"qb-fce-picnic","description":"Friends share bread and fruit on a picnic rug by a lake."},
+  {"scene":"qb-fce-cafe","description":"A waiter brings a meal to a customer at a small restaurant table."}
+]

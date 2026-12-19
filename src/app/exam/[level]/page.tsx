@@ -16,5 +16,5 @@ export default async function ExamPage({ params, searchParams }: PageProps<'/exa
     }
     redirect('/exam/' + rules[level].slug + (values.size ? '?' + values : ''))
   }
-  return <Exam key={[level, mode, set, part, route.drill?.id].join('-')} {...route} />
+  return <Exam key={[level, mode, set, part, route.drill?.id, route.scenarioIds?.join(',')].join('-')} {...route} />
 }

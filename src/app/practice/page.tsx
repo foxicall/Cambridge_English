@@ -1,47 +1,65 @@
 'use client'
 
-import {Suspense, useState} from 'react'
+import {lazy, Suspense, useState} from 'react'
 import {useSearchParams} from 'next/navigation'
 import Link from 'next/link'
-import {ArrowLeft, ArrowRight, ChevronRight, Clock3, Layers, Mic, Zap} from 'lucide-react'
+import {ArrowLeft, ArrowRight, ChevronRight, Clock3, Layers, LibraryBig, Mic, Zap} from 'lucide-react'
 import {levelFromSlug, levelNames, rules} from '@/lib/rules'
 import LevelSelect from '@/components/LevelSelect'
 import {getExam, partNames, setNumbers} from '@/lib/exam'
 import {drills, drillHref, nextDrill, selection, topics} from '@/lib/drills'
+import {bankRows, pickScenario, scenarioHref} from '@/lib/qbank/catalog'
 import {useStore} from '@/lib/store'
 import {ParkLesson, usePark} from '@/components/ParkLesson'
 import {ParkScene} from '@/components/illustrations/ParkScene'
 import type {Level} from '@/lib/types'
+import {rememberPractice} from './location'
 import './practice.css'
 
-function Parts({initial,drillMode}:{initial:Level;drillMode:boolean}) {
+const QuestionBank = lazy(() => import('./QuestionBank'))
+type Tab = 'parts' | 'drills' | 'scenarios'
+
+function Parts({initial,initialTab}:{initial:Level;initialTab:Tab}) {
   const {profile} = useStore()
   const [level,setLevel] = useState(initial)
-  const [set,choose] = useState(1)
-  const [single,toggle] = useState(drillMode)
+  const [set,choose] = useState(0)
+  const [tab,setTab] = useState(initialTab)
   const [topic,pickTopic] = useState('')
   const park = usePark()
   if (park.open) return <ParkLesson {...park}/>
+  const single = tab === 'drills'
+  const browsing = tab === 'scenarios'
   const format = rules[level]
   const question = nextDrill(level,profile.seenDrills,topic)
   const pool = selection(level,topic)
   const fresh = pool.filter(q => !profile.seenDrills?.includes(q.id)).length
-  return <main className="practice">
+  function openTab(next: Tab) {
+    if (next === tab) return
+    if (browsing) rememberPractice({level:format.slug, bank:next === 'drills' ? 'drills' : ''})
+    setTab(next)
+  }
+  return <main className={'practice' + (browsing ? ' browsing' : '')}>
     <Link className="back-link" href="/"><ArrowLeft size={20}/>Choose a level</Link>
-    <h1>Quick practice</h1>
-    <p>{single ? 'Try one question at a time. Give a reason or an example.' : 'Choose one part to practise at your own pace.'}</p>
+    <h1>{browsing ? 'Question bank' : 'Quick practice'}</h1>
+    <p>{browsing ? 'Choose an activity or tap “Surprise me” to try a new one.'
+      : single ? 'Try one question at a time. Give a reason or an example.' : 'Choose one part to practise at your own pace.'}</p>
     <div role="group" aria-label="Practice type" className="practice-type">
-      <button onClick={()=>toggle(false)} aria-pressed={!single}><Layers size={20}/>Exam parts</button>
-      <button onClick={()=>toggle(true)} aria-pressed={single}><Zap size={20}/>Quick drills</button>
+      <button onClick={()=>openTab('parts')} aria-pressed={tab === 'parts'}><Layers size={20}/>Exam parts</button>
+      <button onClick={()=>openTab('drills')} aria-pressed={single}><Zap size={20}/>Quick drills</button>
+      <button onClick={()=>openTab('scenarios')} aria-pressed={browsing}><LibraryBig size={20}/>Question bank</button>
     </div>
+    {browsing ? <Suspense fallback={<p role="status">Loading activities…</p>}>
+      <QuestionBank initialLevel={initialTab === 'scenarios' ? undefined : level}/>
+    </Suspense> : <>
     <div className="practice-options">
       <label>Level
-        <LevelSelect level={level} onChange={value => {setLevel(value); choose(1)}}/>
+        <LevelSelect level={level} onChange={value => {setLevel(value); choose(0)}}/>
       </label>
       {single ? <label>Topic<select value={topic} onChange={e=>pickTopic(e.target.value)}>
         <option value="">Mix all topics</option>
         {topics.map(t=><option key={t}>{t}</option>)}
       </select></label> : <label>Test set<select value={set} onChange={e => choose(Number(e.target.value))}>
+        <option value={0}>New activities first</option>
         {setNumbers(level).map(n => <option key={n} value={n}>{n}. {getExam(level,n).title}</option>)}
       </select></label>}
     </div>
@@ -69,13 +87,18 @@ function Parts({initial,drillMode}:{initial:Level;drillMode:boolean}) {
         <div aria-hidden><ParkScene kite={!!profile.park}/></div>
       </div>}
       <div className="part-list">
-        {partNames[level].map((name,i) => <Link className="part-link" key={name} href={'/exam/'+format.slug+'?part='+(i+1)+'&set='+set+'&mode=practice'}>
-          <span>Part {i+1}</span>
-          <strong>{name}</strong>
-          {level !== 'flyers' && <small>{format.partTimes[i]}</small>}
-          <ChevronRight aria-hidden className="ml-auto shrink-0"/>
-        </Link>)}
+        {partNames[level].map((name,i) => {
+          const row = set ? undefined : pickScenario(bankRows.filter(r => r.level === level && r.part === i+1),profile.seenScenarios)
+          const href = row ? scenarioHref(row) : '/exam/'+format.slug+'?part='+(i+1)+'&set='+(set || 1)+'&mode=practice'
+          return <Link className="part-link" key={name} href={href}>
+            <span>Part {i+1}</span>
+            <strong>{name}{row && <small className="part-title">{row.title}</small>}</strong>
+            {level !== 'flyers' && <small>{format.partTimes[i]}</small>}
+            <ChevronRight aria-hidden className="ml-auto shrink-0"/>
+          </Link>
+        })}
       </div>
+    </>}
     </>}
   </main>
 }
@@ -84,7 +107,8 @@ function Pick() {
   const {profile,ready} = useStore()
   const initial = levelFromSlug(query.get('level') ?? '') ?? profile.level
   if (!ready) return <main role="status" className="p-8 text-center">Getting ready…</main>
-  return <Parts key={profile.id+initial} initial={initial} drillMode={query.get('bank')==='drills'}/>
+  const bank = query.get('bank')
+  return <Parts key={profile.id} initial={initial} initialTab={bank === 'drills' || bank === 'scenarios' ? bank : 'parts'}/>
 }
 export default function Practice() {
   return <Suspense><Pick/></Suspense>

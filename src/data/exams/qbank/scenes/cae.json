@@ -1,0 +1,29 @@
+[
+  {"scene":"qb-cae-archery","description":"An archer aims at a striped target outdoors."},
+  {"scene":"qb-cae-icing","description":"A baker pipes icing onto a large tiered cake."},
+  {"scene":"qb-cae-circuit","description":"A technician works on a circuit board with a small tool."},
+
+  {"scene":"qb-cae-diary","description":"A person writes in a diary beside a bedroom window."},
+  {"scene":"qb-cae-broadcast","description":"A presenter speaks into a microphone in front of a studio camera."},
+  {"scene":"qb-cae-whisper","description":"Two people lean close to talk on a busy platform."},
+
+  {"scene":"qb-cae-tightrope","description":"A performer balances on a high wire above an audience."},
+  {"scene":"qb-cae-tray","description":"A server carries glasses on a tray across a terrace."},
+  {"scene":"qb-cae-surf","description":"A surfer balances on a board on a breaking wave."},
+
+  {"scene":"qb-cae-petition","description":"A campaigner offers a clipboard to a passer-by beside a tree poster."},
+  {"scene":"qb-cae-pitch","description":"A speaker presents a rising bar chart to an audience."},
+  {"scene":"qb-cae-advert","description":"A pedestrian looks up at a giant billboard advertising a drink."},
+
+  {"scene":"qb-cae-packing","description":"A traveller packs clothes into an open suitcase."},
+  {"scene":"qb-cae-backstage","description":"A performer prepares at a mirror surrounded by lights."},
+  {"scene":"qb-cae-warmup","description":"Two runners stretch beside a track before a race."},
+
+  {"scene":"qb-cae-radar","description":"A forecaster watches a storm on a weather map."},
+  {"scene":"qb-cae-lifeguard","description":"A lifeguard watches the sea from a raised chair."},
+  {"scene":"qb-cae-wildlife","description":"An observer uses binoculars to watch birds in a wetland."},
+
+  {"scene":"qb-cae-balloon","description":"Two people ride in a hot-air balloon above the mountains."},
+  {"scene":"qb-cae-cave","description":"An explorer shines a torch inside a rocky cave."},
+  {"scene":"qb-cae-climb","description":"A climber grips a steep rock face while attached to a rope."}
+]

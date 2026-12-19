@@ -6,11 +6,11 @@ Independent English speaking practice for the six Cambridge qualifications from 
 
 Select A2 Flyers and **Start speaking** on a fresh profile. Listen to Ms Clara, then tell her where the dog is. Record and check your own answer, practise with someone or type “On the bench.” Try describing the kite without a hint. The second picture can be resumed locally. Use **Full A2 Flyers practice** to go straight to all four parts.
 
-Use the home screen for practice or timed simulation, or open **Quick practice** for a single part. Choose from 32 test sets. Select **Quick drills** to answer one of 162 standalone questions. The nine topics each have three questions per level. Mixed and topic practice share a history within each profile. After you start every question in the selection, the least recently used one returns first. Picture tasks support enlargement. **Listen and retell** gives an audio-described alternative with separate progress. In a speaking session use R to hear the prompt slowly, H for practice hints, Esc to pause, or hold Space in push-to-talk mode. Use the settings button for speed, text size and spacing, contrast, motion and captions.
+Use the home screen for practice or timed simulation, or open **Quick practice** for a single part. Choose **New activities first** or a specific part from one of 34 numbered test sets. Select **Quick drills** to answer one of 162 standalone questions. The nine topics each have three questions per level. Mixed and topic practice share a history within each profile. After you start every question in the selection, the least recently used one returns first. Picture tasks support enlargement. **Listen and retell** gives an audio-described alternative with separate progress. In a speaking session use R to hear the prompt slowly, H for practice hints, Esc to pause, or hold Space in push-to-talk mode. Use the settings button for speed, text size and spacing, contrast, motion and captions.
 
 | Track | Sets | Timed mock | Tasks |
 | --- | ---: | --- | --- |
-| A2 Flyers | 8 | 7–9 minutes | Six differences, a two-way card exchange, a picture story and personal questions |
+| A2 Flyers | 10 | 7–9 minutes | Six differences, a two-way card exchange, a picture story and personal questions |
 | KET — A2 Key for Schools | 8 | 8–10 minutes | Interview and five-picture discussion with a simulated partner and follow-up questions |
 | PET — B1 Preliminary for Schools | 6 | 10–12 minutes | Interview, one-minute scene description, joint decision and follow-up discussion |
 | FCE — B2 First for Schools | 4 | 14 minutes | Interview, two-picture comparison (60 seconds) and response (30 seconds), collaboration (2 minutes) and decision (1 minute), then abstract discussion |
@@ -18,6 +18,26 @@ Use the home screen for practice or timed simulation, or open **Quick practice**
 | CPE — C2 Proficiency | 3 | 16 minutes | Interview, reactions to selected images and a collaborative decision, two-minute talk from a topic card, comments and discussion |
 
 The [speaking rules and sample videos](docs/cambridge-speaking-exam-rules.md) give official timings for an individual, a pair or three candidates as applicable. The table above gives the individual Flyers time and the paired times for other levels. In these single-learner simulations a scripted partner takes the other role. The clock shows the current task or speaking phase, so a learner can finish sooner than a full pair. The timers advance after a complete turn. Learners can finish early or speak past the suggested time. Practice offers extra support after thinking time. Typed answers keep captions available. A partner can listen and check an answer without microphone permission.
+
+## Question bank
+
+[Browse all 200 activities](https://foxicall.github.io/Cambridge_English/#/practice?bank=scenarios). Filter by level, part and topic. Open a card to practise that part or select **Full mock exam** to include it in a timed paper. **Surprise me** picks an untried activity from the current results. You can always replay a particular card.
+
+Each profile remembers when a part starts. Practice, mock exams and quick practice share this history. Automatic selection uses untried parts first, then returns to the least recently used activity in the matching pool. Opening a card without starting leaves it marked as new. The 162 quick drills have a separate history.
+
+| Track | Part 1 | Part 2 | Part 3 | Part 4 | Activities | Pictures and cards |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A2 Flyers | 10 | 10 | 10 | 10 | 40 | 90 |
+| KET — A2 Key for Schools | 15 | 20 | — | — | 35 | 115 |
+| PET — B1 Preliminary for Schools | 10 | 10 | 10 | 5 | 35 | 85 |
+| FCE — B2 First for Schools | 5 | 12 | 10 | 8 | 35 | 87 |
+| CAE — C1 Advanced | 5 | 10 | 8 | 7 | 30 | 82 |
+| CPE — C2 Proficiency | 5 | 10 | 10 | — | 25 | 55 |
+| **Total** | **50** | **72** | **48** | **30** | **200** | **514** |
+
+Each activity is one playable part. The last column counts the pictures, story panels, cards, illustrated options and mind-map branches in the main tasks. Some drawings appear in several contexts. This count excludes the gallery thumbnails, enlargements, partner response sheets and the extra story panel in timed Flyers mocks. Each activity also has its own illustrated gallery cover.
+
+The [YouTube reference index](docs/youtube-qbank-sources.md) links each activity to one of 24 examples of exam techniques. It records what could be verified for each source. All tasks run without loading video or external artwork.
 
 ## Run locally
 
@@ -35,7 +55,7 @@ npm run build
 npm run start -- -H 0.0.0.0 -p 3000
 ```
 
-The routes are `/`, `/practice`, `/progress`, `/vocabulary`, `/exam/flyers`, `/exam/ket`, `/exam/pet`, `/exam/fce`, `/exam/cae` and `/exam/cpe`. For example, `/exam/pet?mode=exam&set=2` selects the second B1 mock. Adding `part=2` starts short practice of that part. Use `/practice?level=fce&bank=drills` for B2 quick drills.
+The routes are `/`, `/practice`, `/progress`, `/vocabulary`, `/exam/flyers`, `/exam/ket`, `/exam/pet`, `/exam/fce`, `/exam/cae` and `/exam/cpe`. For example, `/exam/pet?mode=exam&set=2` selects the second B1 mock. Adding `part=2` starts short practice of that part. Use `/practice?level=fce&bank=drills` for B2 quick drills, `/practice?bank=scenarios` for the gallery or `/exam/ket?scenario=ket-p2-10&mode=practice` for a five-picture task. Mixed papers keep the ordered activity IDs in the URL so you can repeat the same mock.
 
 ## Deploy & Test Drive
 
@@ -67,7 +87,7 @@ This Vite build shares the React lessons and uses hash routes, for example `/Cam
 - Tap **Check microphone** and allow access if asked. Wait for **Speak now** and the **Microphone volume** bar, then say “Hello, Ms Clara!” at a comfortable volume. The check gives you up to eight seconds once audio starts. It measures sound locally, sends nothing and switches the microphone off afterwards. If Chrome grants access but its audio processing stalls, the app tries reading the microphone directly and can decode short, temporary MediaRecorder clips in memory. If no method delivers audio, it releases the stream and retries once with the device defaults. A denied permission or a silent signal does not trigger a second request.
 - On Android, if you see no bar or it stays empty, turn on **Microphone access** in Quick Settings. Under **Settings → Apps → Chrome → Permissions → Microphone**, allow access while using the app. Open the site in Chrome, tap the site controls beside the address, check **Permissions → Microphone**, then reload. If you use a Bluetooth headset, disconnect it to test the phone microphone. Close and reopen the home-screen app. Keep your site data to retain progress.
 - After the check, tap **Start listening** in the warm-up or start the chosen practice or exam. The badge shows the active provider. Hands-free waits for about 2.2 seconds of silence. For push-to-talk, hold the mic button or Space while speaking. On long turns with local recording or server transcription, choose **Keep recording through pauses** to finish by tapping **I’m done**. Use push-to-talk to keep the floor during a pause with browser recognition or Realtime. Check the live caption and final transcript. If recognition fails, a notice offers playback, retry or typing. Keep audio private by leaving both online options off.
-- Use made-up nicknames and fictional answers. Up to three profiles, avatars, preferences, a warm-up checkpoint, attempted drill IDs, progress observations, summary feedback and vocabulary live in this browser. Submitted recordings and sentence comparisons are available for the current review only. The JSON backup contains all profiles, including feedback and words. Keep it private. My progress lets a grown-up export, replace from a validated backup, print and reset progress. Delete extra profiles through the avatar menu. Clearing site data removes everything.
+- Use made-up nicknames and fictional answers. Up to three profiles, avatars, preferences, a warm-up checkpoint, attempted drill and scenario IDs, progress observations, summary feedback and vocabulary live in this browser. Submitted recordings and sentence comparisons are available for the current review only. The JSON backup contains all profiles, including feedback and words. Keep it private. My progress lets a grown-up export, replace from a validated backup, print and reset progress. Delete extra profiles through the avatar menu. Clearing site data removes everything.
 - To enable optional OpenAI features on Next.js, copy `.env.example` to `.env.local` locally, or use secure hosting settings. Set `OPENAI_API_KEY` only on the server and restart. Set `DEFAULT_EXAM_LEVEL` to `flyers`, `ket`, `pet`, `fce`, `cae` or `cpe`. The voice default is `DEFAULT_ACCENT=en-GB`. The example lists model overrides. Never put a secret in source control, client variables, backups or a static build.
 - With a grown-up's opt-in, the browser uses a short-lived credential from `/api/realtime/session` to send microphone audio to OpenAI via WebRTC. The Realtime session requests English transcription and streams captions. If Realtime fails, MediaRecorder supplies WebM or MP4 for `/api/stt` with an English topic hint. A WAV capture covers devices without a compatible encoder. Whisper is the default. Set `OPENAI_STT_MODEL=gpt-4o-mini-transcribe` to change it. The `/api/tts` route supplies speech. The examiner and evaluation routes send relevant turns, answers and, for speech assessment, an audio sample to OpenAI. Provider processing and retention depend on the organisation's terms and settings. The local nickname is excluded. Reload to end opt-in.
 - Before use by children, the operator must review consent, age requirements, retention, local law and [OpenAI's under-18 guidance](https://platform.openai.com/docs/guides/safety-best-practices/under-18-api-guidance), including Zero Data Retention requirements for personal data. Keep online features disabled unless the deployment and chosen endpoints meet those requirements. An in-app checkbox does not verify guardianship. For a shared AI deployment, place the app behind an authenticated gateway with per-user quotas, spending controls and no request-body logging. Built-in origin checks, input limits and per-process throttles alone cannot secure a public paid API.
@@ -79,6 +99,10 @@ This Vite build shares the React lessons and uses hash routes, for example `/Cam
 The [rules document](docs/cambridge-speaking-exam-rules.md) also supplies the official track names, part names, examiner handovers, clocks and assessment scales to both builds. After editing the tables run `npm run rules:sync` and commit `src/data/speaking-rules.json` with the document. Tests reject drift. Global Achievement is assessed across a full paired-format mock with enough evidence. CAE and CPE report grammar and vocabulary separately.
 
 Independent, supported, retry and unobserved attempts are tracked separately from language feedback. Habit suggestions use fresh items from recent sessions. A grown-up can choose another habit. Reports use practice estimates only. Local scoring checks language patterns and topic evidence, cannot understand every paraphrase and withholds an overall score for sparse answers. Pronunciation requires usable audio assessment. The app never derives a Cambridge result or pass probability from habit counts. Speaking time counts recorded answers in completed sessions, excluding typing and unrecorded conversations.
+
+### Adding an activity
+
+Edit the level module under `src/data/exams/qbank/`. Keep published IDs stable for saved progress. The scenario builder derives the prompts, vocabulary, model answer and visual metadata from each script. Use an ID from the source index and add any new art to `src/components/illustrations/`. Run `npm run bank:sync` to refresh the lightweight gallery index. The app imports scripts on demand by level. Regenerate speech for changed prompts using `scripts/voice/generate.py` and include the updated index and audio packs in the same release.
 
 ## Verification
 
@@ -92,6 +116,7 @@ npx playwright install chromium
 npm run test:e2e
 npm run build:static
 node tests/static.mjs
+npm run test:bank-browser
 ```
 
-Playwright uses the installed Chromium at `/usr/bin/chromium` when available. Set `CHROMIUM_PATH` to override. Browser checks cover all 32 mocks, drill rotation, images, keyboard controls, accessibility scans, reports, backup and synthetic microphone input. Unit tests check the exam bank, timing, hints, scoring, speech packs, storage and provider contracts. Provider tests intercept requests. Before releasing to learners, separately verify the live provider with approved adult test data, physical microphones, supported browsers, screen readers, video references and supervised learner usability.
+Playwright uses the installed Chromium at `/usr/bin/chromium` when available. Set `CHROMIUM_PATH` to override. Browser checks cover 34 numbered mocks, six mixed mocks, 200 individual activities, drill rotation, images, keyboard controls, accessibility scans, reports, backup and synthetic microphone input. Unit tests check the exam bank, timing, hints, scoring, speech packs, storage and provider contracts. Provider tests intercept requests. Before releasing to learners, separately verify the live provider with approved adult test data, physical microphones, supported browsers, screen readers, video references and supervised learner usability.

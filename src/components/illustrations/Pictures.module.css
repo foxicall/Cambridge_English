@@ -220,3 +220,6 @@
   .comparison { margin-inline: auto; width: min(100%, 340px); grid-template-columns: minmax(0, 1fr); }
   .comparison button { border-radius: 12px; }
 }
+
+.cover {max-width: min(100%, 24rem); margin: 0 auto; text-align: center; font-weight: 850; line-height: 1.25}
+.cover svg {display: block; max-height: 23vh; margin: 0 auto .6rem; width: 100%; height: auto}

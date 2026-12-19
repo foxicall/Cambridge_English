@@ -12,13 +12,13 @@ export type Visual =
   | { kind: 'difference'; focus?: 'dog' | 'kite'; scene: string; details: { examiner: string; child: string }[] }
   | { kind: 'card'; title: string; fields: { label: string; value: string }[]; asking: boolean }
   | { kind: 'story'; scene: string; title: string; characters: string[]; panels: string[]; active: number }
-  | { kind: 'discussion'; items: string[]; question?: string; icons?: string[] }
+  | { kind: 'discussion'; items: string[]; question?: string; icons?: string[]; board?: boolean }
   | { kind: 'comparison'; scenes: {scene: string; description: string}[] }
   | { kind: 'selection'; scenes: {scene: string; description: string}[]; question: string }
   | { kind: 'topic'; question: string; points: string[] }
   | { kind: 'photo'; scene: string; description: string }
 
-export const setCounts: Record<Level, number> = {flyers: 8, key: 8, preliminary: 6, first: 4, advanced: 3, proficiency: 3}
+export const setCounts: Record<Level, number> = {flyers: flyers.length, key: 8, preliminary: 6, first: 4, advanced: 3, proficiency: 3}
 export function setNumbers(level: Level) {
   return Array.from({length: setCounts[level]}, (_, i) => i + 1)
 }
@@ -26,6 +26,7 @@ export function setNumbers(level: Level) {
 export type Mode = 'practice' | 'exam'
 
 export type Turn = {
+  cover?: { title:string; topic:string }
   id: string
   part: number
   prompt: string
@@ -275,6 +276,14 @@ const turnBank = new Map(exams.flatMap(exam => {
   if (exam.level === 'preliminary') turns.push(photographs(exam.set)[1])
   return turns.map(turn => [turn.id, turn] as const)
 }))
+
+// Registered once the learner opens a bank level. The server registers the
+// same authored turns independently before checking incoming answers.
+export function registerScenarios(bank: { turns: Turn[]; mockTurns: Turn[] }[]) {
+  for (const scenario of bank) {
+    for (const turn of [...scenario.turns,...scenario.mockTurns]) turnBank.set(turn.id,turn)
+  }
+}
 
 export function findTurn(id: string) {
   return turnBank.get(id) ?? findDrill(id)

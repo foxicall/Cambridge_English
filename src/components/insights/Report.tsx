@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, Printer, Shield, Sparkles, Star } from 'lucide-react'
 import { drillHref, findDrill, nextDrill } from '@/lib/drills'
-import { getExam, mockTurns, partNames, quickTurns } from '@/lib/exam'
+import { bankRows, pickScenario, scenarioHref, selectionTitle } from '@/lib/qbank/catalog'
+import { findTurn, getExam, mockTurns, partNames, quickTurns } from '@/lib/exam'
 import { rules } from '@/lib/rules'
 import { useStore } from '@/lib/store'
 import type { Session } from '@/lib/types'
@@ -43,7 +44,10 @@ export default function Report({ session, recordings = {}, online, topic, archiv
   const evidence = { self: 'Self-review', human: 'Partner review', local: 'Local check', ai: 'AI review' }
   const reviewTypes = new Set(observed.map(o => evidence[o.evidence]))
   const drill = findDrill(session.drillId)
-  const turns = drill ? [drill] : session.part ? quickTurns(exam, session.part)
+  const next = session.scenarioIds && session.part
+    ? pickScenario(bankRows.filter(row => row.level === level && row.part === session.part),profile.seenScenarios)
+    : undefined
+  const turns = session.scenarioIds ? observed.flatMap(o=>findTurn(o.turnId) ?? []) : drill ? [drill] : session.part ? quickTurns(exam, session.part)
     : session.mode === 'exam' ? mockTurns(exam) : exam.turns
   const clips = turns.filter(t => recordings[t.id])
   return (
@@ -61,7 +65,7 @@ export default function Report({ session, recordings = {}, online, topic, archiv
         <div>
           <p className={css.kicker}>{labels[level]} · {sessionLabel(session)}</p>
           <h1>{archived ? profile.name + '’s report' : 'Well done, ' + profile.name + '!'}</h1>
-          <p>{drill?.topic ?? exam.title} · {dateLabel(session.date)}</p>
+          <p>{selectionTitle(session.scenarioIds) ?? drill?.topic ?? exam.title} · {dateLabel(session.date)}</p>
           {session.seconds > 0 && <p>{duration(session.seconds)} of speaking</p>}
         </div>
         <div className={css.award}>
@@ -193,6 +197,19 @@ export default function Report({ session, recordings = {}, online, topic, archiv
         </details>
       )}
 
+      {session.scenarioIds && !archived && turns.length > 0 && <details className={css.panel}>
+        <summary>Example answers</summary>
+        {turns.map((turn,i) => <div key={turn.id} className={css.skill}>
+          <div>
+            <h3>{turn.prompt}</h3>
+            <p>{turn.model}</p>
+            <div className={css.actions}>
+              <Playback player={player} sound={turn.model} label="Hear example" description={'Example ' + (i+1)}/>
+              <Shadow player={player}/>
+            </div>
+          </div>
+        </div>)}
+      </details>}
       {drill && <section className={css.panel}>
         <h2>Try another way to say it</h2>
         <p>{drill.prompt}</p>
@@ -203,8 +220,10 @@ export default function Report({ session, recordings = {}, online, topic, archiv
         </div>
       </section>}
       <div className={css.actions + ' ' + css.noPrint}>
+        {next && !archived && <Link className="primary" href={scenarioHref(next)}>Next scenario <ArrowRight size={20}/></Link>}
+        {session.scenarioIds && <Link className="secondary" href={'/practice?bank=scenarios&level='+rules[level].slug}>Question bank</Link>}
         {drill && !archived && <Link className="primary" href={drillHref(nextDrill(level, profile.seenDrills, topic),topic)}>Next question <ArrowRight size={20}/></Link>}
-        <Link className={drill && !archived ? 'secondary' : 'primary'} href={archived ? '/progress' : '/'}>{archived ? 'Back to progress' : 'Finish'}</Link>
+        <Link className={(drill || next) && !archived ? 'secondary' : 'primary'} href={archived ? '/progress' : '/'}>{archived ? 'Back to progress' : 'Finish'}</Link>
         <Link className="secondary" href={archived ? '/practice?level=' + rules[level].slug : '/progress'}>{archived ? 'Quick practice' : 'My progress'}</Link>
       </div>
     </main>

@@ -1,3 +1,4 @@
+import { bankRows, findScenario, validSelection } from './qbank/catalog'
 import { findDrill, drills } from './drills'
 import { setCounts, partNames } from './exam'
 import { levels } from './rules'
@@ -13,11 +14,13 @@ const score = z.number().min(0).max(5).nullable()
 const notes = z.array(z.string().max(1000)).max(20)
 const part = z.number().int().min(1).max(4)
 const observationSchema = z.object({
+  habit: z.enum(['listen','ask','explain','connect']).optional(),
   turnId: id, part, repair: z.boolean().optional(),
   outcome: z.enum(['Independent', 'With a hint', 'Try again', 'Unobserved']),
   evidence: z.enum(['self', 'human', 'local', 'ai']),
 })
 const sessionSchema = z.object({
+  scenarioIds: z.array(id).min(1).max(4).optional(),
   observations: z.array(observationSchema).optional(),
   variant: z.enum(["retell","today","drill"]).optional(), drillId:id.optional(),
   id, level: z.enum(levels), set: z.number().int().min(1),
@@ -32,10 +35,13 @@ const sessionSchema = z.object({
     upgrades: z.unknown().transform((): [] => []),
   }),
 }).refine(s => s.set <= setCounts[s.level])
+  .refine(s => !s.scenarioIds || (validSelection(s.level,s.scenarioIds,!!s.part)
+    && (!s.part || findScenario(s.scenarioIds[0])?.part === s.part)))
   .refine(s => s.variant !== 'drill' || findDrill(s.drillId)?.level === s.level)
   .refine(s => [s.part ?? 1, ...s.evaluation.parts.map(p => p.part), ...(s.observations ?? []).map(o => o.part)]
     .every(n => n <= partNames[s.level].length))
 const profileSchema = z.object({
+  seenScenarios: z.array(id.refine(value => Boolean(findScenario(value)))).max(bankRows.length).optional(),
   seenDrills: z.array(id.refine(value => Boolean(findDrill(value)))).max(drills.length).optional(),
   park: z.object({
     observation: observationSchema.extend({evidence: z.enum(['human', 'self', 'local'])}),

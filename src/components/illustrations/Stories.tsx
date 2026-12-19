@@ -1,3 +1,4 @@
+import { tripStories } from './FlyersTrips'
 import { moreStories } from './MoreStories'
 import type { Asset } from './assets'
 import { Apple, At, Basket, Child, Hat, Meadow, Paper, Puppy, Tree } from './Drawing'
@@ -120,7 +121,7 @@ function LostPuppy({ beat }: {beat:number}) {
   </>
 }
 
-const stories = { hat: HatStory, cake: Birthday, puppy: LostPuppy, ...moreStories } satisfies Record<Asset<'story'>, (props: { beat: number }) => React.ReactNode>
+const stories = { hat: HatStory, cake: Birthday, puppy: LostPuppy, ...moreStories, ...tripStories } satisfies Record<Asset<'story'>, (props: { beat: number }) => React.ReactNode>
 
 export function StoryPicture({ scene, beat }: { scene: string; beat: number }) {
   const Scene = stories[scene as Asset<'story'>]

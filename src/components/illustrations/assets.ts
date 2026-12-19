@@ -2,8 +2,8 @@
 export const photographs: readonly string[] = ['robot', 'painting', 'picnic']
 const scenes = ['robot', 'painting', 'picnic', 'market', 'library', 'garden', 'sport', 'concert'] as const
 const registry = {
-  difference: ['park', 'beach', 'farm', 'kitchen', 'camp', 'aquarium', 'classroom', 'garden'],
-  story: ['hat', 'cake', 'puppy', 'biscuits', 'rain', 'boat', 'book', 'plant'],
+  difference: ['park', 'beach', 'farm', 'kitchen', 'camp', 'aquarium', 'classroom', 'garden', 'stadium', 'station'],
+  story: ['hat', 'cake', 'puppy', 'biscuits', 'rain', 'boat', 'book', 'plant', 'medal', 'suitcase'],
   discussion: [
     'Science', 'Drama', 'Tennis', 'Art', 'Music',
     'Swimming', 'A picnic', 'Cycling', 'A film', 'Reading',
@@ -17,7 +17,7 @@ const registry = {
   card: [
     'Science club', 'Art club', 'Swimming club', 'Tennis club', 'Music club', 'Drama club',
     'Cooking club', 'Baking club', 'Camping club', 'Walking club', 'Sailing club',
-    'Fishing club', 'Reading club', 'Writing club', 'Gardening club', 'Nature club',
+    'Fishing club', 'Reading club', 'Writing club', 'Gardening club', 'Nature club', 'Football club', 'Cycling club', 'Photography club', 'Chess club',
   ],
   photo: scenes,
   comparison: scenes,

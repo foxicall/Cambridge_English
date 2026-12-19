@@ -1,3 +1,4 @@
+import { BankScene } from './BankScene'
 import type { Asset } from './assets'
 import { At, Paper, Apple } from './Drawing'
 import { Figure, Town } from './Figures'
@@ -171,6 +172,7 @@ const illustrations: Record<Asset<'selection'>, () => React.ReactNode> = {
 }
 
 export function HigherScene({ scene, description }: { scene: string; description: string }) {
+  if (scene.startsWith('qb-')) return <BankScene scene={scene} description={description}/>
   const Illustration = illustrations[scene as Asset<'selection'>]
   return <Paper label={description}><Illustration/></Paper>
 }

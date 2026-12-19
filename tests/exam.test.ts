@@ -35,8 +35,8 @@ function verifyQuestion(turn: Turn) {
 
 test('all six levels of exams contain unique ids, distinct sets and a playable short drill for each part', () => {
   const ids = new Set<string>()
-  assert.deepEqual(setCounts, {flyers: 8, key: 8, preliminary: 6, first: 4, advanced: 3, proficiency: 3})
-  assert.equal(new Set(allExams.map(t => t.title)).size, 32)
+  assert.deepEqual(setCounts, {flyers: 10, key: 8, preliminary: 6, first: 4, advanced: 3, proficiency: 3})
+  assert.equal(new Set(allExams.map(t => t.title)).size, 34)
   for (const exam of allExams) {
     const {metadata} = exam
     assert.equal(metadata.id, exam.level + '-' + exam.set)
@@ -189,7 +189,7 @@ test('every referenced visual has a matching illustration or bundled WebP photog
   }
 })
 
-test('all forty-eight contrasts accept short phrases and repairs but reject the stated misunderstanding', () => {
+test('all sixty contrasts accept short phrases and repairs but reject the stated misunderstanding', () => {
   for (const t of allExams.flatMap(exam => exam.turns).filter(t => t.visual?.kind === 'difference')) {
     assert.ok(t.acceptExamples && t.misunderstanding && t.contrastTerms?.length)
     const outcome = (text: string) => localOutcome({
@@ -271,5 +271,5 @@ test('each Flyers story has five original SVG frames including the extra mock pa
       frames.add(svg)
     }
   }
-  assert.equal(frames.size, 40)
+  assert.equal(frames.size, 50)
 })

@@ -5,6 +5,7 @@ import { Suspense, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, ChevronRight, Download, Flame, Mic, NotebookTabs, Shield, Star, Trash2, Upload } from 'lucide-react'
 import { rules, levels as examLevels } from '@/lib/rules'
 import { findDrill } from '@/lib/drills'
+import { selectionTitle } from '@/lib/qbank/catalog'
 import { getExam, partNames, setCounts } from '@/lib/exam'
 import { useSearchParams } from 'next/navigation'
 import Report from '@/components/insights/Report'
@@ -156,7 +157,7 @@ function SessionHistory({ sessions }: { sessions: Session[] }) {
         return (
           <Link className={css.reportLink} href={'/progress?report=' + encodeURIComponent(s.id)} key={s.id}>
             <div>
-              <h3>{labels[s.level]} · {findDrill(s.drillId)?.topic ?? getExam(s.level, s.set).title}</h3>
+              <h3>{labels[s.level]} · {selectionTitle(s.scenarioIds) ?? findDrill(s.drillId)?.topic ?? getExam(s.level, s.set).title}</h3>
               <p>{sessionLabel(s)} · {dateLabel(s.date)}</p>
             </div>
             <span>

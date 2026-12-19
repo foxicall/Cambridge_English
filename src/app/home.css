@@ -150,8 +150,15 @@
 }
 .go.primary:active { box-shadow: 0 1px 0 #0e358e; transform: translateY(4px); }
 .go svg { width: 26px; height: 26px; stroke-width: 2.4; }
-.quick {
+.practice-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 28px;
   margin-top: 14px;
+  max-width: 100%;
+}
+.quick {
   min-height: 48px;
   display: inline-flex;
   align-items: center;
@@ -191,6 +198,8 @@
   .level .detail svg { display: none; }
   .modes button { padding: 5px 14px; font-size: 1rem; gap: 6px; min-width: 0; }
   .go.primary { font-size: 1.24rem; min-height: 56px; }
+  .practice-links { column-gap: 18px; }
+  .quick { font-size: 1rem; gap: 5px; }
 }
 @container (max-width: 20rem) {
   .rays { display: none; }
@@ -198,6 +207,7 @@
   .level .scene { width: 24%; }
   .modes button { padding-inline: 9px; }
   .modes svg { display: none; }
+  .quick svg { display: none; }
 }
 @container (max-width: 16rem) {
   .home .level { display: block; }

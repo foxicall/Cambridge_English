@@ -7,18 +7,20 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "tsx --test tests/exam.test.ts tests/drills.test.ts && next build",
+    "build": "tsx --test tests/exam.test.ts tests/drills.test.ts tests/qbank.test.ts && next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "build:static": "tsx --test tests/exam.test.ts tests/drills.test.ts && vite build",
+    "build:static": "tsx --test tests/exam.test.ts tests/drills.test.ts tests/qbank.test.ts && vite build",
     "rules:sync": "node scripts/sync-rules.mjs",
-    "prebuild": "npm run rules:sync",
-    "prebuild:static": "npm run rules:sync",
-    "predev": "npm run rules:sync",
-    "pretest": "node scripts/sync-rules.mjs --check"
+    "prebuild": "npm run rules:sync && npm run bank:sync",
+    "prebuild:static": "npm run rules:sync && npm run bank:sync",
+    "predev": "npm run rules:sync && npm run bank:sync",
+    "pretest": "node scripts/sync-rules.mjs --check && tsx scripts/qbank.ts --check",
+    "bank:sync": "tsx scripts/qbank.ts",
+    "test:bank-browser": "node --import tsx tests/qbank-browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

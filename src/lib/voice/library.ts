@@ -1,9 +1,9 @@
-import index from "./library.json"
 import { timedFetch } from "./network"
 
 const packs = new Map<string, Blob>()
 export async function clip(text: string, signal: AbortSignal) {
-  if (!Object.hasOwn(index, text)) return
+  const { default: index } = await import("./library.json")
+  if (signal.aborted || !Object.hasOwn(index, text)) return
   const [name, start, end] = index[text as keyof typeof index] as [string, number, number]
   let pack = packs.get(name)
   if (!pack) {

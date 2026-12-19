@@ -2,6 +2,7 @@
 
 import {createContext, useContext, useEffect, useState, type ReactNode} from 'react'
 import type { Level, Preferences, Profile, Session } from './types'
+import {rememberScenarios} from './qbank/catalog'
 import {addSession, backupSchema, dailyProgress, initialBackup, storageKey, type Backup} from './progress'
 
 type Details = Pick<Profile, 'name'|'level'|'avatar'>
@@ -15,6 +16,7 @@ type Store = {
   saveProfile: (details:Details, id?:string)=>void
   removeProfile: (id:string)=>void
   resetProfile: ()=>void
+  markScenario: (id:string)=>void
   markDrill: (id:string)=>void
   saveSession: (session:Session)=>void
   savePark: (park:Profile['park'])=>void
@@ -117,7 +119,8 @@ export function Provider({level,configured,children}:{level:Level; configured:bo
     ...dailyProgress(profile.sessions, now),
     preferences, updatePreferences: patch => commit({...data, preferences:{...preferences,...patch}}),
     selectProfile: active => {setOnline(false); commit({...data, active})},
-    saveProfile, removeProfile, resetProfile: () => edit({...profile,seenDrills:[],park:undefined,sessions:[],words:[]}),
+    saveProfile, removeProfile, resetProfile: () => edit({...profile,seenDrills:[],seenScenarios:[],park:undefined,sessions:[],words:[]}),
+    markScenario: id => edit({...profile, seenScenarios:rememberScenarios([id],profile.seenScenarios)}),
     markDrill: id => edit({...profile,seenDrills:[id,...(profile.seenDrills ?? []).filter(d => d !== id)]}),
     saveSession: session => edit(addSession(profile,session)),
     savePark: park => edit({...profile,park}),

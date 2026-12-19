@@ -1,16 +1,20 @@
 'use client'
 
 import Image from 'next/image'
-import { memo, useState } from 'react'
+import { lazy, memo, Suspense, useState } from 'react'
 import type { Turn, Visual } from '@/lib/exam'
-import { Differences } from './Differences'
-import { Scene } from './Scenes'
 import { photographs } from './assets'
-import { StoryPicture } from './Stories'
 import { Tile } from './Tiles'
 import { Zoom } from './Zoom'
 import { DiscussionMap, PictureBoard, TopicCard } from './HigherTasks'
 import styles from './Pictures.module.css'
+import { TopicArt } from './TopicArt'
+
+const StoryPicture = lazy(() => import('./Stories').then(m => ({ default:m.StoryPicture })))
+const Differences = lazy(() => import('./Differences').then(m => ({ default:m.Differences })))
+const Scene = lazy(() => import('./Scenes').then(m => ({ default:m.Scene })))
+const OptionBoard = lazy(() => import('./OptionBoard').then(m => ({ default:m.OptionBoard })))
+const BranchMap = lazy(() => import('./BranchMap').then(m => ({ default:m.BranchMap })))
 
 type Art = Exclude<Visual, {kind: 'difference' | 'selection' | 'topic'}>
 function Pictures({ picture }: { picture: Art }) {
@@ -100,9 +104,17 @@ function Pictures({ picture }: { picture: Art }) {
   </figure>
 }
 
-function ExamVisual({ turn, mock = false }: { turn: Turn; mock?: boolean }) {
+function PictureContent({ turn, mock = false }: { turn: Turn; mock?: boolean }) {
   const picture = turn.visual
-  if (!picture) return null
+  if (!picture) return turn.cover ? <figure className={styles.cover}>
+    <TopicArt {...turn.cover}/><figcaption>{turn.cover.title}</figcaption>
+  </figure> : null
+  if (picture.kind === 'discussion' && picture.question && turn.id.includes('-bank-'))
+    return <Suspense fallback={<p role="status">Preparing pictures…</p>}>
+      {picture.board && picture.icons
+        ? <OptionBoard question={picture.question} items={picture.items} icons={picture.icons}/>
+        : <BranchMap question={picture.question} items={picture.items}/>}
+    </Suspense>
   if (picture.kind === 'selection') return <PictureBoard key={turn.id} picture={picture} choose={turn.phase==='comparison'}/>
   if (picture.kind === 'topic') return <TopicCard key={turn.id} picture={picture}/>
   if (picture.kind === 'discussion' && picture.question)
@@ -110,6 +122,10 @@ function ExamVisual({ turn, mock = false }: { turn: Turn; mock?: boolean }) {
   return picture.kind === 'difference'
     ? <Differences key={turn.id} picture={picture} mock={mock}/>
     : <Pictures key={turn.id} picture={picture}/>
+}
+
+function ExamVisual(props: {turn:Turn; mock?:boolean}) {
+  return <Suspense fallback={<p role="status">Loading pictures…</p>}><PictureContent {...props}/></Suspense>
 }
 
 // The session timer ticks independently of the displayed question.

@@ -14,14 +14,19 @@ test('A2 Flyers is the floor for every lesson and standalone question', () => {
   })
   const folder = 'src/data/exams/'
   const files = readdirSync(folder, {recursive:true, encoding:'utf8'}).filter(f => f.endsWith('.json'))
-  assert.deepEqual(files.sort(), [...levels,'drills'].map(id => id+'.json').sort())
+  const scenes = ['pet','fce','cae','cpe'].map(slug => 'qbank/scenes/'+slug)
+  assert.deepEqual(files.sort(), [...levels,'drills','qbank/index',...scenes].map(id => id+'.json').sort())
   // Sentence stems are stored under the key "starters". Inspect the values.
   for (const file of files) {
     const rows = JSON.parse(readFileSync(folder+file, 'utf8'), (_, value) => {
       if (typeof value === 'string') assert.doesNotMatch(value,/\b(?:pre[- ]?a1|a1|starters|movers)\b/i, file)
       return value
     })
-    for (const row of rows) assert.ok(levels.includes(row.level ?? row.metadata.level))
+    const sceneSlug = file.match(/^qbank\/scenes\/(\w+)\.json$/)?.[1]
+    for (const row of rows) {
+      if (sceneSlug) assert.ok(row.scene.startsWith('qb-'+sceneSlug+'-') && row.description.trim())
+      else assert.ok(levels.includes(row.level ?? row.metadata.level))
+    }
   }
   for (const slug of ['starters','movers','a1','pre-a1']) assert.equal(examRoute(slug, {}), undefined)
 })

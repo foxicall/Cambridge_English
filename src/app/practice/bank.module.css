@@ -1,0 +1,76 @@
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, .74fr) minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+.filters label, .pages label { min-width: 0; }
+.filters label { display: flex; flex-direction: column; }
+.filters label > span { flex: 1; }
+.mode { margin-bottom: 16px; }
+.toolbar, .pages, .topic, .action, .topic span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.toolbar {
+  justify-content: space-between;
+  scroll-margin-top: 20px;
+  margin-bottom: 18px;
+}
+.toolbar h2 { font-size: 1.25rem; }
+.toolbar h2 span:first-child { margin-left: 10px; color: var(--muted); font-size: 1rem; font-weight: 750; }
+.toolbar > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.clear { color: var(--blue); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 0 #e6e9ef, 0 8px 14px #17243b06;
+}
+.card:hover, .card:focus-visible { border-color: var(--blue); }
+@media (hover:hover) { .card:hover { transform: translateY(-2px); } }
+.picture { align-self: center; width: 100%; }
+.description { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+.topic, .topic span, .action { font-weight: 850; }
+.topic { justify-content: space-between; color: var(--blue); }
+.topic span { color: var(--green); gap: 4px; }
+.description h2 { font-size: 1.3rem; letter-spacing: -.02em; margin: 5px 0 9px; }
+.description p { font-size: 1rem; line-height: 1.45; }
+.action { margin-top: auto; padding-top: 14px; color: var(--blue); gap: 4px; }
+.pages { justify-content: center; gap: 16px; margin-top: 30px; }
+.pages label { flex: 0 1 auto; }
+.pages button { min-height: 48px; }
+@container(max-width: 50rem) {
+  .filters { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container(max-width: 34rem) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .toolbar h2 { font-size: 1.1rem; }
+  .toolbar h2 span:first-child { display: block; margin: 3px 0 0; }
+  .toolbar > div { display: block; }
+  .toolbar button, .pages button { padding-inline: 12px; }
+  .toolbar > button { font-size: 1rem; min-height: 48px; }
+  .pages button span { display: none; }
+  .pages { gap: 10px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .description { min-width: 0; padding: 14px; }
+  .description h2 { font-size: 1.18rem; }
+  .action { padding-top: 8px; }
+}
+@container(max-width: 17rem) {
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .toolbar > button { width: 100%; }
+  .pages label { order: -1; width: 100%; }
+}

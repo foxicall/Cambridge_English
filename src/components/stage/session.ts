@@ -1,3 +1,5 @@
+import { habit } from '@/lib/habits'
+import type { Scenario } from '@/lib/qbank/build'
 import { rules } from '@/lib/rules'
 import { retellPrompt } from '@/lib/retell'
 import { durations, getExam, mockTurns, nextIndex, nextTurn, partNames, quickTurns, scaffold } from '@/lib/exam'
@@ -11,6 +13,8 @@ export interface ExamProps {
   mode: Mode
   part?: number
   drill?: Turn
+  scenarios?: Scenario[]
+  onScenarioStart?: (id:string)=>void
   onDrillStart?: () => void
   onComplete: (session: Session, recordings: Record<string, Blob>) => void
 }
@@ -81,7 +85,7 @@ export class SpeakingSession {
   readonly turns: Turn[]
   readonly names
   private view: View
-  private handlers: Pick<ExamProps, 'onComplete' | 'onDrillStart'>
+  private handlers: Pick<ExamProps, 'onComplete' | 'onDrillStart' | 'onScenarioStart'>
   private subscribers = new Set<() => void>()
   private engine?: VoiceEngine
   private generation = 0
@@ -110,7 +114,7 @@ export class SpeakingSession {
   private holding = false
   private onLevel?: (value: number) => void
 
-  setHandlers(handlers: Pick<ExamProps, 'onComplete' | 'onDrillStart'>) {
+  setHandlers(handlers: Pick<ExamProps, 'onComplete' | 'onDrillStart' | 'onScenarioStart'>) {
     this.handlers = handlers
   }
 
@@ -120,7 +124,8 @@ export class SpeakingSession {
 
   constructor(readonly props: ExamProps, preferences: Preferences) {
     this.handlers = props
-    if (props.drill) this.turns = [props.drill]
+    if (props.scenarios) this.turns = props.scenarios.flatMap(item => props.mode === 'exam' ? item.mockTurns : item.turns)
+    else if (props.drill) this.turns = [props.drill]
     else {
       const exam = getExam(props.level, props.set)
       this.turns = props.part ? quickTurns(exam, props.part) : props.mode === 'exam' ? mockTurns(exam) : exam.turns
@@ -145,6 +150,7 @@ export class SpeakingSession {
 
   get returnPath() {
     const { drill, level, part } = this.props
+    if (this.props.scenarios) return '/practice?bank=scenarios&level=' + rules[level].slug + (part ? '&part=' + part : '')
     if (drill) return '/practice?level=' + rules[level].slug + '&bank=drills'
     return part ? '/practice' : '/'
   }
@@ -325,6 +331,10 @@ export class SpeakingSession {
     const lead: Line[] = []
     this.engine?.waitForDone(this.view.manualFinish && this.canWaitForDone)
     if (append && !this.retried) {
+      if (this.turns[index - 1]?.part !== turn.part) {
+        const item = this.props.scenarios?.find(s => s.part === turn.part)
+        if (item) this.handlers.onScenarioStart?.(item.id)
+      }
       if (this.props.mode === 'exam' && this.turns[index - 1]?.part !== turn.part) {
         const rule = rules[this.props.level]
         lead.push({ name: this.examiner, text: rule.frames[turn.part - 1] })
@@ -585,6 +595,7 @@ export class SpeakingSession {
       outcome: localOutcome(this.pending),
     }
     if (this.repair || /\b(sorry|I mean|actually)\b/i.test(this.pending.text)) observation.repair = true
+    if (this.props.scenarios) observation.habit = habit(turn)
     this.observations.push(observation)
     this.repair = false
     this.manual = undefined
@@ -646,7 +657,7 @@ export class SpeakingSession {
     this.handlers.onComplete({
       id: crypto.randomUUID(), date: new Date().toISOString(), level, mode, set, part, evaluation,
       observations: this.observations, variant: drill ? 'drill' : this.view.retell ? 'retell' : undefined,
-      drillId: drill?.id,
+      drillId: drill?.id, scenarioIds: this.props.scenarios?.map(item => item.id),
       seconds: Math.round(this.answers.reduce((sum, answer) => sum + answer.seconds, 0)),
     }, this.recordings)
   }

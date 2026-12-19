@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Check, Clock3, GraduationCap, Layers, Mic, Sprout, Zap } from 'lucide-react'
-import { setCounts } from '@/lib/exam'
+import { Check, Clock3, GraduationCap, Layers, LibraryBig, Mic, Sprout, Zap } from 'lucide-react'
+import { paperHref } from '@/lib/qbank/catalog'
 import { levels, rules } from '@/lib/rules'
 import { useStore } from '@/lib/store'
 import type { Level, Mode } from '@/lib/types'
@@ -16,8 +16,7 @@ function LevelPicker({initial}:{initial:Level}) {
   const [mode, setMode] = useState<Mode>('practice')
   const park = usePark()
   if (park.open) return <ParkLesson {...park} />
-  const last = profile.sessions.find(s => s.level === level && !s.part && s.variant !== 'drill')
-  const url = '/exam/'+rules[level].slug+'?mode='+mode+'&set='+((last?.set ?? 0)%setCounts[level]+1)
+  const url = paperHref(level, mode, profile.seenScenarios)
   const warmup = level === 'flyers' && mode === 'practice' && (!profile.sessions.length || !!profile.park)
   return <main className="home">
     <h1>Let’s get speaking!<svg className="rays" aria-hidden viewBox="0 0 44 44" fill="none">
@@ -46,7 +45,12 @@ function LevelPicker({initial}:{initial:Level}) {
       {warmup ? <button className="primary go" disabled={!ready} onClick={park.start}><Mic />Start speaking</button>
         : <Link href={url} className="primary go"><Mic/>Start speaking</Link>}
     </div>
-    <Link href={'/practice?level='+rules[level].slug} className="quick"><Zap size={20}/>Quick practice</Link>
+    <div className="practice-links">
+      <Link href={'/practice?level='+rules[level].slug} className="quick"><Zap size={20}/>Quick practice</Link>
+      <Link href={'/practice?bank=scenarios'+(mode === 'exam' ? '&mode=exam' : '')} className="quick">
+        <LibraryBig size={20}/>Question bank
+      </Link>
+    </div>
   </main>
 }
 

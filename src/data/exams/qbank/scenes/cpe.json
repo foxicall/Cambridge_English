@@ -1,0 +1,36 @@
+[
+  {"scene":"qb-cpe-restoration","description":"A conservator touches up a framed portrait with a fine brush."},
+  {"scene":"qb-cpe-recording","description":"Two people record an interview at a kitchen table."},
+  {"scene":"qb-cpe-ruins","description":"A visitor walks between weathered stone columns."},
+  {"scene":"qb-cpe-scan","description":"A worker digitises an old photograph at a computer."},
+
+  {"scene":"qb-cpe-wind","description":"Wind turbines stand on a ridge above farmland."},
+  {"scene":"qb-cpe-refill","description":"A customer refills a bottle at a public fountain."},
+  {"scene":"qb-cpe-mend","description":"A person uses a sewing machine to mend jeans."},
+  {"scene":"qb-cpe-sorting","description":"Volunteers sort bottles and paper into separate bins."},
+
+  {"scene":"qb-cpe-medal","description":"A winning athlete holds up a medal on a podium."},
+  {"scene":"qb-cpe-lanterns","description":"People walk beneath glowing paper lanterns at night."},
+  {"scene":"qb-cpe-graduation","description":"Graduates throw square caps into the air."},
+  {"scene":"qb-cpe-feast","description":"A group shares a meal at a long table outside."},
+
+  {"scene":"qb-cpe-tower","description":"A crane lifts material above an unfinished tower."},
+  {"scene":"qb-cpe-vacant","description":"A pedestrian passes a row of shuttered shops."},
+  {"scene":"qb-cpe-rooftop","description":"Residents tend vegetable beds on a city roof."},
+  {"scene":"qb-cpe-tram","description":"Passengers wait for a modern tram on a tree-lined street."},
+
+  {"scene":"qb-cpe-homeoffice","description":"A worker uses a laptop at home beside a sleeping dog."},
+  {"scene":"qb-cpe-factory","description":"A worker supervises a robotic arm on a production line."},
+  {"scene":"qb-cpe-delivery","description":"A courier carries a large parcel to a house in the rain."},
+  {"scene":"qb-cpe-openplan","description":"Several people work at desks in an open-plan office."},
+
+  {"scene":"qb-cpe-post","description":"A person slips a letter into a red postbox."},
+  {"scene":"qb-cpe-videocall","description":"Someone waves to a friend on a video call."},
+  {"scene":"qb-cpe-runway","description":"A traveller watches an aircraft take off through terminal windows."},
+  {"scene":"qb-cpe-bridge","description":"A suspension bridge links the two banks of a wide river."},
+
+  {"scene":"qb-cpe-boardwalk","description":"A wheelchair user follows a wooden path through marshland."},
+  {"scene":"qb-cpe-cable","description":"A cable car passes over a forested valley."},
+  {"scene":"qb-cpe-greenhouse","description":"A visitor explores a glasshouse full of tropical plants."},
+  {"scene":"qb-cpe-reserve","description":"A walker stops beside a barrier protecting nesting birds."}
+]

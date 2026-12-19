@@ -1,3 +1,4 @@
+import { BankScene } from './BankScene'
 import type { Asset } from './assets'
 import { Apple, At, Basket, Book, Meadow, Paper, Sky, Tree } from './Drawing'
 import { Butterfly } from './ClubTiles'
@@ -253,6 +254,7 @@ const sceneDrawings: Record<Asset<'photo'>, () => React.ReactNode> = {
 }
 
 export function Scene({ scene, description }: { scene: string; description: string }) {
+  if (scene.startsWith('qb-')) return <BankScene scene={scene} description={description}/>
   const Drawing = sceneDrawings[scene as Asset<'photo'>]
   return <Paper label={description}><Drawing /></Paper>
 }

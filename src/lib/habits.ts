@@ -38,7 +38,7 @@ const targets = {
 type Habit = keyof typeof targets
 type Attempt = {observation: Observation; session: PracticeRecord}
 
-function habit(turn: Turn): Habit {
+export function habit(turn: Turn): Exclude<Habit,'repair'> {
   const visual = turn.visual
   if (visual?.kind === 'difference') return 'listen'
   if (visual?.kind === 'card') return visual.asking ? 'ask' : 'listen'
@@ -74,7 +74,7 @@ function summarise(attempts: Attempt[]) {
   }
 }
 
-type PracticeRecord = Pick<Session, 'id' | 'date' | 'level' | 'set' | 'observations' | 'variant'>
+type PracticeRecord = Pick<Session, 'id' | 'date' | 'level' | 'set' | 'observations' | 'variant' | 'scenarioIds'>
 
 export function skillHistory(level: Level, sessions: PracticeRecord[]) {
   const attempts: Record<Habit, Attempt[]> = {listen: [], ask: [], explain: [], repair: [], connect: []}
@@ -85,14 +85,18 @@ export function skillHistory(level: Level, sessions: PracticeRecord[]) {
     for (const observation of session.observations ?? []) {
       if (observation.outcome === 'Unobserved') continue
       const turn = findTurn(observation.turnId)
-      if (!turn || !turn.id.startsWith(level + '-' + session.set + '-') || turn.part !== observation.part) continue
+      // A restored bank report can be read before its level has loaded.
+      const bank = session.scenarioIds?.some(id => observation.turnId.startsWith(level + '-bank-' + id + '-'))
+      if (!bank && (!turn || !turn.id.startsWith(level + '-' + session.set + '-') || turn.part !== observation.part)) continue
+      const target = turn ? habit(turn) : observation.habit
+      if (!target) continue
       const item = {session, observation}
       if (session.variant === 'retell') {
         retell.push(item)
         continue
       }
-      lastUsed.set(turn.part + '-' + session.set, Date.parse(session.date))
-      attempts[habit(turn)].push(item)
+      if (!bank) lastUsed.set(observation.part + '-' + session.set, Date.parse(session.date))
+      attempts[target].push(item)
       if (observation.repair) attempts.repair.push(item)
     }
   }

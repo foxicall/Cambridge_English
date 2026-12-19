@@ -1,3 +1,4 @@
+import { tripDifferences } from './FlyersTrips'
 import { moreDifferences } from './MoreDifferences'
 import type { Asset } from './assets'
 import { useState } from 'react'
@@ -163,7 +164,7 @@ function Farm({ mine }: {mine:boolean}) {
   </>
 }
 
-const scenes = { park: Park, beach: Beach, farm: Farm, ...moreDifferences } satisfies Record<Asset<'difference'>, (props: { mine: boolean }) => React.ReactNode>
+const scenes = { park: Park, beach: Beach, farm: Farm, ...moreDifferences, ...tripDifferences } satisfies Record<Asset<'difference'>, (props: { mine: boolean }) => React.ReactNode>
 
 type Pair = Extract<Visual, {kind:'difference'}>
 const views = { child: 'Your picture', examiner: 'Examiner’s picture' }
