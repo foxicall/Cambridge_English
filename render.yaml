@@ -11,6 +11,8 @@ services:
         value: "24"
       - key: OPENAI_API_KEY
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
       - key: DEFAULT_EXAM_LEVEL
         value: flyers
       - key: DEFAULT_ACCENT

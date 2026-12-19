@@ -101,9 +101,21 @@ function readWebAudio(
   }
 }
 
+export function permissionHelp() {
+  if (/Android/i.test(navigator.userAgent)) {
+    return "Allow microphone access in Chrome’s site settings. In Android, check Apps → Chrome → Permissions → Microphone and turn on Microphone access in Quick Settings. Reopen the app."
+  }
+  if (/iP(hone|ad|od)/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+    return "Allow microphone access for this site in Safari’s Website Settings. Then reopen the app."
+  }
+  return "Allow microphone access in your browser’s site settings and your device’s privacy settings, then try again."
+}
+
 export async function microphone(signal: AbortSignal, receive: Receive, interrupted: () => void) {
+  if (!window.isSecureContext)
+    throw Error("Microphone access needs HTTPS. Open the secure https:// link in Chrome or Safari, or type your answers.")
   if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext)
-    throw Error("Use a secure page in an up-to-date browser, or type your answers.")
+    throw Error("This browser can’t open a microphone. Try the latest Chrome or Safari, or type your answers.")
   if (signal.aborted) throw abortError()
   // Start from the original tap. A permission sheet can suspend playback.
   const context = new AudioContext()
@@ -226,7 +238,12 @@ export async function microphone(signal: AbortSignal, receive: Receive, interrup
         if (closed) granted.getTracks().forEach(item => item.stop())
         return granted
       })
-      stream = await abortable(request, signal)
+      try {
+        stream = await abortable(request, signal)
+      } catch (error) {
+        if (audio !== true && error instanceof DOMException && error.name === "OverconstrainedError") continue
+        throw error
+      }
       if (closed) throw abortError()
       track = stream.getAudioTracks()[0]
       if (!track || track.readyState === "ended") throw Error("Disconnected")
@@ -243,8 +260,11 @@ export async function microphone(signal: AbortSignal, receive: Receive, interrup
     const muted = track && (track.muted || !track.enabled)
     close()
     if (signal.aborted) throw abortError()
-    if (error instanceof DOMException && error.name === "NotAllowedError")
-      throw Error("Allow microphone access in your browser’s site settings. On Android, check the browser’s Microphone permission too.")
+    if (error instanceof DOMException) {
+      if (error.name === "NotAllowedError" || error.name === "SecurityError") throw Error(permissionHelp())
+      if (error.name === "NotFoundError") throw Error("No microphone was found. Check your headset or use your device’s built-in microphone, then try again.")
+      if (error.name === "NotReadableError") throw Error("The microphone is busy. Close other apps using it, disconnect Bluetooth headphones and try again.")
+    }
     if (ended) throw Error("The microphone disconnected. Reconnect it and try again.")
     if (muted)
       throw Error("Your microphone is muted. On Android, turn on Microphone access in Quick Settings and allow the browser’s Microphone permission.")
@@ -304,9 +324,10 @@ export class Take {
       this.frames.shift()
   }
 
-  finish(trimSeconds = 0) {
+  finish(trimSeconds = 0, maxSeconds = Infinity) {
     const samples = this.frames.length * (this.frames[0]?.length ?? 0)
-    const length = Math.max(0, Math.floor((samples / this.sourceRate - trimSeconds) * rate))
+    const duration = Math.min(samples / this.sourceRate - trimSeconds, maxSeconds)
+    const length = Math.max(0, Math.floor(duration * rate))
     const pcm = new ArrayBuffer(length * 2)
     const output = new DataView(pcm)
     // Average each source window, keeping the phase across frame boundaries.
@@ -332,22 +353,37 @@ export class Take {
   }
 }
 
-export async function recordLocal(signal: AbortSignal, maxSeconds = 30, onStart?: () => void) {
+export async function recordLocal(
+  signal: AbortSignal,
+  maxSeconds = 30,
+  onStart?: () => void,
+  onLevel?: (rms: number, frameSeconds: number) => void,
+) {
   const take = new Take()
+  let elapsed = 0
   let disconnected = false
   let stop!: () => void
   const done = new Promise<void>(resolve => { stop = resolve })
-  const mic = await microphone(signal, (samples, sampleRate) => take.add(samples, sampleRate), () => {
+  // Measure from the first real frames. Permission sheets and slow decoders
+  // must not shorten the sample, and a stalled device cannot trap the user.
+  const mic = await microphone(signal, (samples, sampleRate) => {
+    if (elapsed >= maxSeconds) return
+    const seconds = samples.length / sampleRate
+    elapsed += seconds
+    take.add(samples, sampleRate)
+    onLevel?.(rootMeanSquare(samples), seconds)
+    if (elapsed >= maxSeconds) stop()
+  }, () => {
     disconnected = true
     stop()
   })
-  const timeout = window.setTimeout(() => stop(), maxSeconds * 1000)
+  const timeout = window.setTimeout(() => stop(), (maxSeconds + 2) * 1000)
   try {
     if (signal.aborted) throw abortError()
     signal.addEventListener("abort", stop, { once: true })
     onStart?.()
     await done
-    const recording = take.finish()
+    const recording = take.finish(0, maxSeconds)
     if (disconnected || recording.size <= headerSize) throw Error("Let’s try recording that again.")
     return recording
   } finally {

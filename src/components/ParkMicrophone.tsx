@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Keyboard, Mic, Square, Users } from 'lucide-react'
-import { MicCheck } from './MicCheck'
+import { MicCheck, TestMyMic } from './MicCheck'
 import { useStore } from '@/lib/store'
 import { supportsBrowserSpeech, VoiceEngine, type VoiceProvider } from '@/lib/voice'
 
@@ -158,6 +158,7 @@ export default function ParkMicrophone({ words, checked, setChecked, consent, se
       </label>}
       {!cloud && !browser && <p>{!supported && 'Speech recognition is unavailable here. '}Listen back and check your answer on this device.</p>}
       <button className="primary" onClick={begin}><Mic aria-hidden/>{checked ? 'Start listening' : 'Check microphone'}</button>
+      <TestMyMic onReady={() => {setChecked(true); setNotice('')}}/>
     </> : <>
       {phase !== 'connecting' && phase !== 'thinking' &&
         <div className="park-meter" role="meter" aria-label="Microphone volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}/>}

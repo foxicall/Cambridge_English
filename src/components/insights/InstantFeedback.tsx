@@ -4,13 +4,15 @@ import { ArrowRight, CheckCircle2, Lightbulb, Shield, Star } from 'lucide-react'
 import { useEffect, useEffectEvent } from 'react'
 import type { Level, TurnReview } from '@/lib/types'
 import { Playback, Shadow } from './Playback'
-import { useReviewAudio, type ReviewAudio } from './useReviewAudio'
+import { usePlayback, useReviewAudio, type ReviewAudio } from './useReviewAudio'
+import PronunciationCoach, { ScoringBadge } from './PronunciationCoach'
 import styles from './feedback.module.css'
 
 type Props = {
   review: TurnReview
   level: Level
   online: boolean
+  professional?: boolean
   recording?: Blob
   onBusyChange?: (busy: boolean) => void
   paused?: boolean
@@ -29,14 +31,14 @@ export function TurnScore({ level, score }: { level: Level; score: number | null
   )
 }
 
-type FeedbackProps = Pick<Props, 'review' | 'level' | 'recording'> & {
+type FeedbackProps = Pick<Props, 'review' | 'level' | 'recording' | 'professional'> & {
   player: ReviewAudio
   archived?: boolean
   disabled?: boolean
 }
 
 /** Reports share one player across every turn. A live practice card owns a short-lived one. */
-export function FeedbackBody({ review, level, recording, player, archived, disabled }: FeedbackProps) {
+export function FeedbackBody({ review, level, recording, player, archived, disabled, professional }: FeedbackProps) {
   const said = archived ? undefined : review.said
   const example = review.example
   const recast = said && review.better && review.better !== example && review.better !== said ? review.better : undefined
@@ -87,12 +89,14 @@ export function FeedbackBody({ review, level, recording, player, archived, disab
           <Shadow player={player}/>
         </div>
       </fieldset>
+      {professional && <PronunciationCoach review={review} level={level}/>}
     </div>
   )
 }
 
-function LiveFeedback({ review, level, online, recording, onBusyChange, paused, disabled }: Props) {
-  const player = useReviewAudio(online)
+function LiveFeedback({
+  review, level, professional, recording, onBusyChange, paused, disabled, player,
+}: Props & {player: ReviewAudio}) {
   const { stop, activity } = player
   const busy = !!activity
   const blocked = paused || disabled
@@ -111,13 +115,24 @@ function LiveFeedback({ review, level, online, recording, onBusyChange, paused, 
       <div className={styles.header} role="status">
         <span>Turn score</span>{' '}
         <TurnScore score={review.score} level={level}/>{' '}
-        <span>{review.source === 'ai' ? 'AI estimate' : 'Local estimate'}</span>
+        <ScoringBadge review={review} professional={professional}/>
       </div>
-      <FeedbackBody {...{review, level, recording, player}} disabled={blocked}/>
+      <FeedbackBody {...{review, level, recording, player, professional}} disabled={blocked}/>
     </section>
   )
 }
 
+function LearnerFeedback(props: Props) {
+  const player = useReviewAudio(props.online)
+  return <LiveFeedback {...props} player={player}/>
+}
+
+function EducatorFeedback(props: Props) {
+  const player = usePlayback()
+  return <LiveFeedback {...props} player={player}/>
+}
+
 export default function InstantFeedback(props: Props) {
-  return <LiveFeedback key={props.review.recordingKey ?? props.review.turnId} {...props}/>
+  const Card = props.professional ? EducatorFeedback : LearnerFeedback
+  return <Card key={props.review.recordingKey ?? props.review.turnId} {...props}/>
 }

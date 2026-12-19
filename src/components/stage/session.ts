@@ -274,6 +274,10 @@ export class SpeakingSession {
     return retell ? retellPrompt(turn) : turn.prompt
   }
 
+  acceptMicTest() {
+    if (this.view.phase === 'ready') this.set({ checked: true, notice: '' })
+  }
+
   async check() {
     if (this.view.phase !== 'ready') return
     this.cancel()

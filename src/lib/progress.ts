@@ -2,6 +2,8 @@ import { bankRows, findScenario, validSelection } from './qbank/catalog'
 import { findDrill, drills } from './drills'
 import { findTurn, getExam, mockTurns, quickTurns, setCounts, setNumbers, partNames } from './exam'
 import { retellPrompt } from './retell'
+import { pronunciationSkills } from './pronunciation'
+import { describeListenerRating } from './scoring/listener'
 import { safeArchiveAdvice } from './scoring/local'
 import bankWords from '../data/bank-words.json'
 import { levels, rules } from './rules'
@@ -79,6 +81,10 @@ const sessionSchema = z.object({
   date: z.iso.datetime(), seconds: z.number().nonnegative(),
   evaluation: z.object({
     source, score,
+    listener: z.object({
+      score: z.number().int().min(0).max(5),
+      skill: z.enum(pronunciationSkills).optional(),
+    }).optional(),
     turns: z.array(turnSchema).optional(),
     criteria: z.array(z.object({
       name: z.string().max(100), score, turnId: id.optional(),
@@ -88,6 +94,10 @@ const sessionSchema = z.object({
     vocabulary: words, suggestions: words,
   }),
 }).refine(s => s.set <= setCounts[s.level])
+  .refine(s => !s.evaluation.listener || (
+    s.evaluation.listener.score >= rules[s.level].minScore &&
+    s.evaluation.criteria.find(criterion => criterion.name === 'Pronunciation')?.score === s.evaluation.listener.score
+  ))
   .refine(s => !s.scenarioIds || (validSelection(s.level,s.scenarioIds,!!s.part)
     && (!s.part || findScenario(s.scenarioIds[0])?.part === s.part)))
   .refine(s => s.variant === 'drill' ? findDrill(s.drillId)?.level === s.level : !s.drillId)
@@ -125,7 +135,7 @@ export function archivedSession(session: Session): Session {
   const criteria = evaluation.criteria.map(c => ({
     ...c, example: turns?.find(t => t.turnId === c.turnId)?.example,
   }))
-  return {...session, evaluation: {...evaluation, turns, criteria}}
+  return {...session, evaluation: describeListenerRating({...evaluation, turns, criteria})}
 }
 
 export const parkSchema = z.object({
@@ -169,6 +179,13 @@ export function addSession(profile: Profile, session: Session): Profile {
     if (word.trim()) words.set(word.trim().toLowerCase(), word.trim())
   }
   return {...profile, park:session.variant === 'today' ? undefined : profile.park, words: [...words.values()], sessions: [summary, ...profile.sessions]}
+}
+
+// A listener can revise the report that is still open. Apply the same
+// privacy filter as initial save, without duplicating a session or its words.
+export function updateListenerReport(profile: Profile, session: Session): Profile {
+  const summary = sessionSchema.parse(session)
+  return {...profile, sessions: profile.sessions.map(item => item.id === summary.id ? summary : item)}
 }
 
 // Count calendar days in the learner's time zone, including daylight saving changes.

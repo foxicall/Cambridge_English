@@ -56,7 +56,16 @@ export function SettingsButton() {
         <summary>For grown-ups</summary>
         <p>SpeakUp is an independent practice tool. Ratings are learning guides. Only Cambridge English can award an exam result.</p>
         <p className="mt-3">{configured ? 'Online speaking is available with grown-up permission. You can always stay on this device.' :
-          'OpenAI is off. Supported browsers can recognise speech with permission. To enable OpenAI voice and assessment, an adult can set OPENAI_API_KEY on the Next.js server and restart it. Never enter a key in this app.'}</p>
+          'OpenAI is off. Supported browsers can recognise speech with permission. To enable OpenAI voice and assessment, an adult can set OPENAI_API_KEY on the Next.js server and restart it. Keep the OpenAI key on the server.'}</p>
+      </details>
+      <details className="mt-2">
+        <summary>AI Scoring Settings</summary>
+        <p>For grown-ups. A listener can rate a recorded answer in the report on this device. Learner sessions never send audio to Gemini.</p>
+        <p className="mt-3">Educators aged 18+ can review permitted adult recordings in the separate professional workspace. It has its own key settings and cannot open learner recordings.</p>
+        <button type="button" className="secondary mt-4" onClick={() => {
+          window.open(document.querySelector('base') ? new URL('educator.html', document.baseURI).href : '/educator',
+            '_blank','noopener,noreferrer')
+        }}>Open educator workspace</button>
       </details>
     </Sheet>}
   </>

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { levelFromSlug } from '@/lib/rules'
-import { Provider } from '@/lib/store'
-import Header from '@/components/Header'
+import Site from '@/components/Site'
 import {configured} from '@/lib/server/http'
 import './globals.css'
 
@@ -19,10 +18,9 @@ export default async function Layout({children}: {children: React.ReactNode}) {
   const level = levelFromSlug(preferred ?? '') ?? 'flyers'
   return <html lang="en-GB">
     <body>
-      <Provider level={level} configured={configured()}>
-        <Header />
+      <Site level={level} configured={configured()}>
         {children}
-      </Provider>
+      </Site>
     </body>
   </html>
 }

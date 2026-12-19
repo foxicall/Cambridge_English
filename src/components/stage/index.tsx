@@ -13,7 +13,7 @@ import { setNumbers } from '@/lib/exam'
 import { rules } from '@/lib/rules'
 import { supportsBrowserSpeech } from '@/lib/voice'
 import { useStore } from '@/lib/store'
-import { MicCheck } from '@/components/MicCheck'
+import { MicCheck, TestMyMic } from '@/components/MicCheck'
 import { SettingsButton } from '@/components/Header'
 import ExamVisual from '@/components/illustrations'
 import InstantFeedback from '@/components/insights/InstantFeedback'
@@ -169,6 +169,7 @@ function Preflight({ session }: Props) {
         <button className="primary sp-start-action" onClick={check ? () => session.check() : begin}>
           {check ? <><Mic /> Check microphone</> : <>{mode === 'exam' ? 'Start exam' : 'Start practice'} <ArrowRight /></>}
         </button>
+        {voice && <TestMyMic onReady={() => session.acceptMicTest()}/>}
         <div className="sp-privacy">
           {input === 'partner' || input === 'text' ? <span>Your microphone will stay off.</span> :
             <span>{!aiEnabled && !browserEnabled && (supported ? 'Listen back and check your answer. ' : 'Speech recognition is unavailable here. You can listen back or type. ')}Recordings stay in memory until you leave.</span>}

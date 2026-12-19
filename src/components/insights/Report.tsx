@@ -1,18 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Lightbulb, Printer, Shield, Sparkles, Star } from 'lucide-react'
 import { drillHref, findDrill, nextDrill } from '@/lib/drills'
 import { bankRows, pickScenario, scenarioHref, selectionTitle } from '@/lib/qbank/catalog'
 import { findTurn, getExam, mockTurns, partNames, quickTurns } from '@/lib/exam'
 import { rules } from '@/lib/rules'
 import { useStore } from '@/lib/store'
-import type { Session } from '@/lib/types'
+import type { Profile, Session } from '@/lib/types'
 import { dateLabel, duration, labels, scoreLabel, sessionLabel } from './history'
 import { Playback, Shadow } from './Playback'
-import { useReviewAudio, type ReviewAudio } from './useReviewAudio'
+import { usePlayback, useReviewAudio, type ReviewAudio } from './useReviewAudio'
 import TurnAccordion from './TurnAccordion'
+import PronunciationCoach, { ScoringBadge, PronunciationLibrary } from './PronunciationCoach'
 import css from './insights.module.css'
 
 type Props = {
@@ -22,6 +23,8 @@ type Props = {
   onFinish?: () => void
   archived?: boolean
   topic?: string
+  professional?: boolean
+  listenerControl?: (player: ReviewAudio) => ReactNode
 }
 
 function Awards({ score, flyers }: { score: number; flyers: boolean }) {
@@ -56,9 +59,24 @@ function ModelExample({ example, player, label }: { example: string; player: Rev
   )
 }
 
-export default function Report({ session, recordings = {}, online, topic, archived = false, onFinish }: Props) {
+export default function Report(props: Props) {
+  return props.professional ? <EducatorReport {...props}/> : <LearnerReport {...props}/>
+}
+
+function EducatorReport(props: Props) {
+  const player = usePlayback()
+  return <ReportContent {...props} player={player}/>
+}
+
+function LearnerReport(props: Props) {
   const { profile } = useStore()
-  const player = useReviewAudio(online)
+  const player = useReviewAudio(props.online)
+  return <ReportContent {...props} player={player} profile={profile}/>
+}
+
+function ReportContent({
+  session, recordings = {}, topic, archived = false, onFinish, listenerControl, professional, player, profile,
+}: Props & { player: ReviewAudio; profile?: Profile }) {
   const { level, evaluation: result } = session
   const exam = getExam(level, session.set)
   const flyers = level === 'flyers'
@@ -70,7 +88,7 @@ export default function Report({ session, recordings = {}, online, topic, archiv
   const evidence = { self: 'Self-review', human: 'Partner review', local: 'Local check', ai: 'AI review' }
   const reviewTypes = new Set(observed.map(o => evidence[o.evidence]))
   const drill = findDrill(session.drillId)
-  const next = session.scenarioIds && session.part
+  const next = profile && session.scenarioIds && session.part
     ? pickScenario(bankRows.filter(row => row.level === level && row.part === session.part),profile.seenScenarios)
     : undefined
   const turns = reviews.length ? [] : session.scenarioIds ? observed.flatMap(o=>findTurn(o.turnId) ?? []) : drill ? [drill] : session.part ? quickTurns(exam, session.part)
@@ -80,8 +98,8 @@ export default function Report({ session, recordings = {}, online, topic, archiv
     <main className={css.page}>
       <div className={css.split + ' ' + css.noPrint}>
         {onFinish ? <button className={css.textLink} onClick={onFinish}>
-          <ArrowLeft aria-hidden size={19}/>Home
-        </button> : <Link className={css.textLink} href={archived ? '/progress' : '/'}>
+          <ArrowLeft aria-hidden size={19}/>{professional ? 'Exit assessment' : 'Home'}
+        </button> : profile && <Link className={css.textLink} href={archived ? '/progress' : '/'}>
           <ArrowLeft aria-hidden size={19} />{archived ? 'All progress' : 'Home'}
         </Link>}
         <button className="secondary" onClick={() => window.print()}>
@@ -92,9 +110,11 @@ export default function Report({ session, recordings = {}, online, topic, archiv
       <section className={css.panel + ' ' + css.result}>
         <div>
           <p className={css.kicker}>{labels[level]} · {sessionLabel(session)}</p>
-          <h1>{archived ? profile.name + '’s report' : 'Well done, ' + profile.name + '!'}</h1>
+          <h1>{profile ? archived ? profile.name + '’s report' : 'Well done, ' + profile.name + '!' : 'Speaking report'}</h1>
           <p>{!park && <>{selectionTitle(session.scenarioIds) ?? drill?.topic ?? exam.title} · </>}{dateLabel(session.date)}</p>
           {session.seconds > 0 && <p>{duration(session.seconds)} of speaking</p>}
+          <ScoringBadge review={result} professional={professional}/>
+          {result.listener && <p>Listener-rated pronunciation</p>}
         </div>
         <div className={css.award}>
           {result.score === null ? (
@@ -108,18 +128,18 @@ export default function Report({ session, recordings = {}, online, topic, archiv
 
       <div className={css.pair}>
         <section className={css.panel}>
-          <h2><Sparkles aria-hidden color="var(--green)" />Superpowers</h2>
+          <h2><Sparkles aria-hidden color="var(--green)" />{professional ? 'Strengths' : 'Superpowers'}</h2>
           <ul className={css.notes}>
             {!result.strengths.length && (
               <li>{independent > 0
                 ? 'You answered ' + independent + (independent === 1 ? ' question' : ' questions') + ' without a hint.'
                 : 'You finished this practice session.'}</li>
             )}
-            {result.strengths.map((text, i) => <li key={i}>{text}</li>)}
+            {[...new Set(result.strengths)].map((text, i) => <li key={i}>{text}</li>)}
           </ul>
         </section>
         <section className={css.panel}>
-          <h2><Lightbulb aria-hidden fill="var(--gold)" />Next level tips</h2>
+          <h2><Lightbulb aria-hidden fill="var(--gold)" />{professional ? 'Next steps' : 'Next level tips'}</h2>
           <ul className={css.notes}>
             {!result.tips.length && <li>This earlier report has no saved tips. Try the part again to get advice for each answer.</li>}
             {result.tips.map((text, i) => <li key={i}>{text}</li>)}
@@ -127,7 +147,7 @@ export default function Report({ session, recordings = {}, online, topic, archiv
         </section>
       </div>
 
-      {reviews.length > 0 && <TurnAccordion {...{reviews, level, archived, recordings, player}}/>}
+      {reviews.length > 0 && <TurnAccordion {...{reviews, level, archived, recordings, player, professional}}/>}
       {!reviews.length && !archived && result.upgrades.length > 0 && (
         <section className={css.panel}>
           <h2>Sentence upgrades</h2>
@@ -155,7 +175,7 @@ export default function Report({ session, recordings = {}, online, topic, archiv
 
       <section className={css.panel}>
         <h2>Speaking skills</h2>
-        <p>{result.source === 'ai' ? 'AI practice estimates' : 'On-device language estimates'} are for practice only. Only Cambridge English can award an exam result.</p>
+        <p>{result.source === 'ai' ? 'AI estimates' : 'On-device language estimates'} are for practice only. Only Cambridge English can award an exam result.</p>
         {observed.length > 0 && (
           <div className={css.skill}>
             <div>
@@ -190,8 +210,13 @@ export default function Report({ session, recordings = {}, online, topic, archiv
                 <blockquote><strong>{index >= 0 ? 'Turn ' + (index + 1) : 'Your words'}</strong> “{evidence}”</blockquote>
               )}
               {advice && advice !== note && <p><strong>Try this</strong> {advice}</p>}
+              {professional && name === 'Pronunciation' && <PronunciationCoach session review={result} level={level}/>}
               {example && <ModelExample player={player} example={example}
                 label={(flyers ? '5-shield model' : 'Band 5 model') + (index >= 0 ? ' · Turn ' + (index + 1) : '')}/>}
+              {!professional && name === 'Pronunciation' && <>
+                {listenerControl?.(player)}
+                <PronunciationLibrary key={result.listener?.skill} focus={result.listener?.skill}/>
+              </>}
             </article>
           )
         })}
@@ -212,7 +237,7 @@ export default function Report({ session, recordings = {}, online, topic, archiv
               <p className={css.printOnly}>{result.suggestions.join(' · ')}</p>
             </>
           )}
-          <Link className={css.textLink} href="/vocabulary">My speaking words <ArrowRight aria-hidden size={18} /></Link>
+          {profile && <Link className={css.textLink} href="/vocabulary">My speaking words <ArrowRight aria-hidden size={18} /></Link>}
         </section>
       )}
 
@@ -261,13 +286,15 @@ export default function Report({ session, recordings = {}, online, topic, archiv
         </div>
       </section>}
       <div className={css.actions + ' ' + css.noPrint}>
-        {next && !archived && <Link className="primary" href={scenarioHref(next)}>Next scenario <ArrowRight size={20}/></Link>}
-        {session.scenarioIds && <Link className="secondary" href={'/practice?bank=scenarios&level='+rules[level].slug}>Question bank</Link>}
-        {drill && !archived && <Link className="primary" href={drillHref(nextDrill(level, profile.seenDrills, topic),topic)}>Next question <ArrowRight size={20}/></Link>}
+        {profile && <>
+          {next && !archived && <Link className="primary" href={scenarioHref(next)}>Next scenario <ArrowRight size={20}/></Link>}
+          {session.scenarioIds && <Link className="secondary" href={'/practice?bank=scenarios&level='+rules[level].slug}>Question bank</Link>}
+          {drill && !archived && <Link className="primary" href={drillHref(nextDrill(level, profile.seenDrills, topic),topic)}>Next question <ArrowRight size={20}/></Link>}
+        </>}
         {onFinish ? <button className="primary" onClick={onFinish}>Finish</button> :
-          <Link className={(drill || next) && !archived ? 'secondary' : 'primary'} href={archived ? '/progress' : '/'}>{archived ? 'Back to progress' : 'Finish'}</Link>}
-        {onFinish && park && <Link className="secondary" href="/exam/flyers?mode=practice&set=2&part=1">One more</Link>}
-        <Link className="secondary" href={archived ? '/practice?level=' + rules[level].slug : '/progress'}>{archived ? 'Quick practice' : 'My progress'}</Link>
+          profile && <Link className={(drill || next) && !archived ? 'secondary' : 'primary'} href={archived ? '/progress' : '/'}>{archived ? 'Back to progress' : 'Finish'}</Link>}
+        {profile && onFinish && park && <Link className="secondary" href="/exam/flyers?mode=practice&set=2&part=1">One more</Link>}
+        {profile && <Link className="secondary" href={archived ? '/practice?level=' + rules[level].slug : '/progress'}>{archived ? 'Quick practice' : 'My progress'}</Link>}
       </div>
     </main>
   )

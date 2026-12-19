@@ -1,0 +1,14 @@
+import { connection } from 'next/server'
+import Workspace from '@/components/educator/Workspace'
+import { geminiKey } from '@/lib/server/gemini'
+
+export const metadata = {
+  title: 'Speaking assessment · Educator workspace',
+  robots: {index:false,follow:false},
+  manifest: null,
+}
+
+export default async function EducatorPage() {
+  await connection()
+  return <Workspace host={geminiKey() ? 'server' : 'offline'}/>
+}

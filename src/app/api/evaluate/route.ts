@@ -1,12 +1,14 @@
 import { z } from 'zod'
-import { levels } from '@/lib/rules'
-import { localEvaluation } from '@/lib/scoring/local'
+import { audioSchema } from '@/lib/gemini/audio'
+import { geminiKey, professionalReview, selectedLevel } from '@/lib/server/gemini'
+import { geminiSession } from '@/lib/gemini/assess'
+import { localEvaluation, safeForReview } from '@/lib/scoring/local'
 import { evaluationSchema } from '@/lib/scoring/schema'
 import { answerSchema, review } from '@/lib/server/assessor'
 import { configured, endpoint, json } from '@/lib/server/http'
 
-const input = z.strictObject({
-  level: z.enum(levels),
+const standard = z.strictObject({
+  level: selectedLevel,
   mode: z.enum(['practice', 'exam']).default('practice'),
   answers: z.array(answerSchema).min(1).max(50),
   audio: z.string().min(88).max(4_000_000).base64().refine(data => {
@@ -15,7 +17,25 @@ const input = z.strictObject({
   }).optional(),
 }).refine(({ answers, level }) => answers.every(answer => answer.turnId.startsWith(level + '-')))
 
-export const POST = endpoint(input, async ({ level, mode, answers, audio }, signal) => {
+const professional = z.strictObject({
+  adultProfessional: z.literal(true),
+  level: selectedLevel,
+  mode: z.enum(['practice','exam']).default('practice'),
+  answers: z.array(answerSchema).min(1).max(50),
+  clips: z.array(audioSchema).min(1).max(50),
+}).refine(({level,answers,clips}) => {
+  const indices = clips.map((clip,i)=>clip.index ?? i)
+  return new Set(indices).size === indices.length && indices.every(index=>answers[index]?.input==='voice') &&
+    answers.every(a=>a.turnId.startsWith(level+'-') && safeForReview(a.text))
+})
+
+export const POST = endpoint(z.union([standard,professional]), async (input, signal) => {
+  const {level, mode, answers} = input
+  if ('adultProfessional' in input) {
+    if (!geminiKey()) return json(evaluationSchema.parse(localEvaluation(level,answers)))
+    return professionalReview(signal, key=>geminiSession(key,level,mode,answers,input.clips,signal))
+  }
+  const { audio } = input
   if (configured()) {
     try {
       const result = await review(level, answers, signal, audio, mode)

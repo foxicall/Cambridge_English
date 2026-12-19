@@ -3,17 +3,19 @@ import { useId, useState } from 'react'
 import type { Level, TurnReview } from '@/lib/types'
 import type { ReviewAudio } from './useReviewAudio'
 import { FeedbackBody, TurnScore } from './InstantFeedback'
+import { scoringLabel } from './PronunciationCoach'
 import css from './insights.module.css'
 
 type Props = {
   reviews: TurnReview[]
   level: Level
   archived: boolean
+  professional?: boolean
   recordings: Record<string, Blob>
   player: ReviewAudio
 }
 
-export default function TurnAccordion({ reviews, level, archived, recordings, player }: Props) {
+export default function TurnAccordion({ reviews, level, archived, professional, recordings, player }: Props) {
   const id = useId()
   const [opened, setOpened] = useState([0])
   const expanded = opened.length === reviews.length
@@ -47,7 +49,7 @@ export default function TurnAccordion({ reviews, level, archived, recordings, pl
                 onClick={() => toggle(index)} aria-controls={contentId}>
                 <span className={css.turnPrompt}>
                   <span className={css.turnMeta}>
-                    Part {review.part} · Turn {index + 1} · {review.source === 'ai' ? 'AI review' : 'Local check'}
+                    Part {review.part} · Turn {index + 1} · {professional ? scoringLabel(review) : review.source === 'ai' ? 'AI review' : 'Local check'}
                   </span>
                   {review.prompt}
                 </span>
@@ -56,7 +58,7 @@ export default function TurnAccordion({ reviews, level, archived, recordings, pl
               </button>
             </h3>
             <div id={contentId} className={css.fold} data-open={open}>
-              <FeedbackBody {...{level, player, review, archived}}
+              <FeedbackBody {...{level, player, review, archived, professional}}
                 recording={recordings[review.recordingKey ?? review.turnId]}/>
             </div>
           </article>

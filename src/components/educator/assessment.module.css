@@ -1,0 +1,132 @@
+.workspace {
+  width: min(50rem, 100% - clamp(2rem, 8vw, 5rem));
+  margin: 0 auto;
+  padding: clamp(1rem,3vw,2rem) 0 calc(3rem + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 1.35rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.workspace svg { flex: none; }
+.workspace h1 {
+  font-size: clamp(1.625rem,5vw,2.1rem);
+  line-height: 1.18;
+  letter-spacing: -.025em;
+  margin: 0;
+}
+.workspace h1:focus { outline: 0; box-shadow: none; }
+.bar, .actions, .link, .track, .level, .status, .label {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.bar, .actions, .status { flex-wrap: wrap; }
+.bar, .status { justify-content: space-between; }
+.link {
+  color: var(--blue);
+  font-weight: 850;
+  background: transparent;
+  gap: .4rem;
+  line-height: 1.25;
+  text-align: left;
+}
+.link:hover { text-decoration: underline; }
+.link:disabled { opacity: .55; }
+.badge {
+  display: inline-block;
+  padding: .42rem .85rem;
+  border-radius: 2rem;
+  background: var(--soft);
+  font-weight: 800;
+  color: var(--blue);
+  font-size: .94rem;
+}
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: clamp(1.1rem, 4vw, 2rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  box-shadow: 0 5px 18px rgba(26, 46, 90, .04);
+}
+.panel > p, .response > p { color: var(--muted); }
+.panel > h1 + p { margin-top: -.65rem; }
+.panel > button { justify-self: end; }
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.controls .wide { grid-column: 1 / -1; }
+.panel label { font-weight: 800; }
+.panel label > span { font-weight: 650; color: var(--muted); }
+.panel label select, .panel label textarea {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+  margin-top: .3rem;
+  border: 1px solid var(--muted);
+  border-radius: .85rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.45;
+  padding: .65rem .75rem;
+  text-overflow: ellipsis;
+}
+.panel label textarea { resize: vertical; min-height: 5rem; }
+.panel label textarea::placeholder { color: var(--muted); }
+.preview { background: var(--soft); padding: 1rem 1.25rem; border-radius: 1rem; }
+.preview strong, .label { color: var(--blue); font-weight: 850; }
+.preview p { margin-top: .2rem; }
+.header, .response, .prompt {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: .75rem;
+}
+.header p, .track { font-weight: 800; color: var(--muted); }
+.header h1 { scroll-margin-top: 5rem; }
+.level meter, .track progress { min-width: 0; flex: 1; width: 100%; accent-color: var(--blue); }
+.track progress {
+  height: .48rem;
+  border: 0;
+  border-radius: .4rem;
+  overflow: hidden;
+  background: var(--line);
+}
+.track progress::-webkit-progress-bar { background: var(--line); }
+.track progress::-webkit-progress-value { background: var(--blue); border-radius: inherit; }
+.track progress::-moz-progress-bar { background: var(--blue); border-radius: inherit; }
+.track span, .level strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.level meter { height: 1.75rem; }
+.prompt { padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+.prompt > figure, .panel > section { width: 100%; min-width: 0; }
+.prompt > p, .panel > .question {
+  color: var(--ink);
+  font: 800 clamp(1.125rem,2.5vw,1.35rem)/1.4 var(--display);
+}
+.prompt > p + p { color: var(--blue); }
+.response audio { width: 100%; min-width: 0; }
+.response .link { justify-self: start; }
+.response > button:last-child { justify-self: end; margin-top: .5rem; }
+.status { color: var(--muted); }
+.error, .response > .error {
+  padding: .85rem 1rem;
+  border-left: 4px solid #b44d16;
+  background: #fff0dd;
+  color: #6f2e10;
+  border-radius: .5rem;
+}
+.actions { justify-content: flex-end; }
+.response .actions { justify-content: flex-start; }
+@media (max-width: 40rem) {
+  .controls { grid-template-columns: minmax(0, 1fr); }
+  .bar { gap: .45rem; }
+  .panel > button, .actions button, .response > button:last-child { width: 100%; }
+  .level { gap: .5rem; }
+}

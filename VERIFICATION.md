@@ -4,7 +4,7 @@ This report describes the six-level speaking tutor. It records checks against th
 
 ## What ran
 
-- `npm run lint`, `npm run typecheck`, `npm test` (90 tests), `npm run build` and `npm run test:e2e` (86 tests) passed.
+- `npm run lint`, `npm run typecheck`, `npm test` (103 tests), `npm run build` and `npm run test:e2e` (91 tests) passed.
 - `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test. The start URL and scope in the web app manifest resolved to the repository path and both home-screen icons decoded at their declared sizes.
 - Headless Chromium completed all 34 numbered mocks and six mixed mocks with typed inputs. It checked HTTP and console errors on home, practice, progress, vocabulary, Flyers, KET, PET, FCE, CAE and CPE. The API tests checked missing configuration and intercepted provider responses. The server returned a configuration flag and a controlled 503 for a valid session request without a key.
 - `npm run test:bank-browser` completed all 200 single-part practices and 1,044 typed turns on the static build at 360 pixels. Checked visuals, horizontal fit, response errors, browser errors, individual feedback cards, report turns and saved observations. In a separate phone emulation run on Next.js, new MP3 prompts decoded for all six tracks. The static build warns about the size of the speech index. The index loads on demand and the browser fetches audio packs as needed.
@@ -13,6 +13,13 @@ This report describes the six-level speaking tutor. It records checks against th
 - [cambridge-speaking-exam-rules.md](docs/cambridge-speaking-exam-rules.md) supplies level names, public routes, speaking parts, model handovers, clocks and criteria to the application through the generated rules file. The build syncs them and tests check the document against the generated file and all 34 sets.
 - [youtube-qbank-sources.md](docs/youtube-qbank-sources.md) indexes 12 official samples and 12 independent preparation lessons. Each activity has a reference ID. The bank uses all 24 sources. The review used player titles, channel credits, examiner reports and indexed lesson descriptions. Full playback and captions were unavailable.
 - The application uses generated illustrations, realistic synthetic B1 photo prompts and synthetic British audio. There is no recording of an actual child in the repository.
+
+## Pronunciation and mobile audio
+
+- [pronunciation-reference.md](docs/pronunciation-reference.md) maps 14 skills to reviewed exercises and YouTube links. `tests/pronunciation.test.ts` verifies the documentation and app lookup. The source check covered title and channel metadata, selected BBC lesson transcripts and Cambridge examiner material. No complete YouTube viewing or caption review is claimed.
+- `tests/gemini.test.ts` and `tests/gemini-routes.test.ts` check both paths, all six rubrics, WAV, Ogg, MP4 and WebM, key handling, credential absence, evidence checks, unsupported audio and a retired model. `tests/educator-static.mjs` runs against the Pages assets in Chromium with synthetic audio, a temporary fake key and intercepted Google responses. It checks adult consent, saving and clearing the key, generation, the instant card, report, lesson mapping and local mode.
+- On the Next.js server a real Gemini request using a synthetic British voice returned a transcription, score and audio diagnostics. A two-answer WAV review and a complete 15-answer KET mock with WebM recordings returned the appropriate criteria. The provider refused the requested 2.5 Flash model for this project and served the new request through 3.5 Flash-Lite. These tests verify the integration. They cannot establish the accuracy of a pronunciation opinion or an official result.
+- The learner app has no Gemini submission flow. `tests/listener.test.ts` and `e2e/park.spec.ts` check local playback, listener confirmation, rating, revision, removal, updated average and restored practice focus. `e2e/microphone.spec.ts` checks the three-second test, RMS bar, playback, consent errors, cancellation and track release. Input was simulated in Chromium. Physical Android Chrome and iOS Safari remain unverified.
 
 ## Instant feedback and reports
 
@@ -57,7 +64,7 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 6 | KET interview and partner | `src/data/exams/key.json`, `src/components/illustrations/Tiles.tsx` | Checked partner role changes and five choices |
 | 7 | PET parts | `src/data/exams/preliminary.json`, `src/components/stage/session.ts` | Checked photo, timer, decision and follow-up turns |
 | 8 | 34 sets and 162 quick drills | `src/app/practice/page.tsx`, `tests/exam.test.ts` | Checked all sets and each part's short drill |
-| 9 | Criteria | `src/lib/scoring/rubric.ts`, `src/lib/server/assessor.ts` | Open for live audio review. Checked practice criteria and missing evidence. Scores have no official standing |
+| 9 | Criteria | `src/lib/scoring/rubric.ts`, `src/lib/server/assessor.ts` | Checked a live Gemini full mock with synthetic adult audio, practice criteria and missing evidence. Scores have no official standing |
 | 10 | Three tiers | `src/components/stage/session.ts`, `src/lib/exam.ts` | Checked rephrase, choice and starter progression. Practice starts help after 6.6 seconds of waiting |
 | 11 | WebRTC and barge-in | `src/lib/voice/realtime.ts`, `src/app/api/realtime/session/route.ts` | Open for live service. Simulated data channel and cancellation tested |
 | 12 | Hands-free and push-to-talk | `src/lib/voice/index.ts`, `e2e/stage.spec.ts` | Checked both with synthetic audio and track cleanup |
@@ -81,7 +88,7 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 30 | Pause and exit | `src/components/stage/index.tsx`, `src/components/ParkLesson.tsx` | Checked pause, resume, microphone release and warm-up checkpoint |
 | 31 | Reports | `src/components/insights/Report.tsx` | Checked shields, bands and feedback-only cases. Limited samples can yield fewer strengths |
 | 32 | Sentence comparisons | `src/lib/server/assessor.ts`, `src/components/insights/Report.tsx` | Open for live upgrades. Each usable answer paired with the model for that prompt, with a personalised rewrite where supported |
-| 33 | Vocabulary and pronunciation | `src/lib/scoring/local.ts`, `src/lib/server/assessor.ts` | Open for live pronunciation. Checked three suggestions and no pronunciation marks from text |
+| 33 | Vocabulary and pronunciation | `src/lib/scoring/local.ts`, `src/lib/server/assessor.ts` | Tested live Gemini with synthetic speech. Open for physical device testing. Checked three suggestions and no pronunciation marks from text |
 | 34 | Shadowing | `src/components/insights/Playback.tsx` | Checked practice recording and replay with synthetic input |
 | 35 | Parent insights | `src/app/progress/page.tsx`, `src/components/SkillHistory.tsx`, `src/lib/habits.ts` | Checked trends, recommendations, time, independent attempts and override |
 | 36 | Print | `src/components/insights/insights.module.css` | Checked print media on restored reports |
@@ -94,7 +101,7 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 43 | Semantics and announcements | `src/components/Header.tsx`, `src/components/stage/index.tsx` | Open for manual screen-reader testing. Axe and live-region checks passed |
 | 44 | Accessibility settings | `src/components/Header.tsx` | Checked all four preferences with the keyboard |
 | 45 | Text alternative | `src/components/stage/session.ts`, `src/lib/retell.ts` | Checked complete typed mocks and separately labelled retelling |
-| 46 | Strict TypeScript and Zod | `tsconfig.json`, `src/lib/server/http.ts`, `tests/api.test.ts` | Checked strict types, six route contracts, limits, errors and secret isolation |
+| 46 | Strict TypeScript and Zod | `tsconfig.json`, `src/lib/server/http.ts`, `tests/api.test.ts` | Checked strict types, seven route contracts, limits, errors and secret isolation |
 | 47 | Functional integration | `e2e/audit.spec.ts`, `e2e/insights.spec.ts`, `e2e/stage.spec.ts` | Open for live service. All local browser flows passed. No production dependency on test doubles |
 | 48 | Server configuration | `.env.example`, `src/app/layout.tsx`, `render.yaml`, `vercel.json` | Checked no-key guidance. Static deployment verified. Render and Vercel configs supplied, untested |
 | 49 | Automated verification | `tests/exam.test.ts`, `tests/scoring.test.ts`, `tests/api.test.ts`, `package.json` | Checked lint, strict typing, unit tests and production builds |
@@ -113,6 +120,7 @@ README.md
 VERIFICATION.md
 docs/SPEAKING_TUTOR.md
 docs/cambridge-speaking-exam-rules.md
+docs/pronunciation-reference.md
 docs/youtube-qbank-sources.md
 e2e/audit.spec.ts
 e2e/bank-browser.spec.ts
@@ -123,6 +131,7 @@ e2e/microphone.spec.ts
 e2e/park.spec.ts
 e2e/scoring.spec.ts
 e2e/stage.spec.ts
+educator.html
 eslint.config.mjs
 index.html
 next.config.ts
@@ -657,12 +666,14 @@ scripts/qbank.ts
 scripts/sync-rules.mjs
 scripts/voice/generate.py
 scripts/voice/prompts.ts
+src/app/api/educator/test/route.ts
 src/app/api/evaluate-turn/route.ts
 src/app/api/evaluate/route.ts
 src/app/api/examiner/route.ts
 src/app/api/realtime/session/route.ts
 src/app/api/stt/route.ts
 src/app/api/tts/route.ts
+src/app/educator/page.tsx
 src/app/exam/[level]/page.tsx
 src/app/globals.css
 src/app/home.css
@@ -685,7 +696,12 @@ src/components/LevelSelect.tsx
 src/components/MicCheck.tsx
 src/components/ParkLesson.tsx
 src/components/ParkMicrophone.tsx
+src/components/Site.tsx
 src/components/SkillHistory.tsx
+src/components/educator/Assessment.tsx
+src/components/educator/Workspace.tsx
+src/components/educator/assessment.module.css
+src/components/educator/workspace.module.css
 src/components/illustrations/BankScene.tsx
 src/components/illustrations/BranchMap.module.css
 src/components/illustrations/BranchMap.tsx
@@ -722,13 +738,17 @@ src/components/illustrations/bank/Pet.tsx
 src/components/illustrations/bank/Studio.tsx
 src/components/illustrations/index.tsx
 src/components/insights/InstantFeedback.tsx
+src/components/insights/ListenerReport.tsx
 src/components/insights/Playback.tsx
+src/components/insights/PronunciationCoach.tsx
 src/components/insights/Report.tsx
 src/components/insights/Resources.tsx
 src/components/insights/TurnAccordion.tsx
 src/components/insights/feedback.module.css
 src/components/insights/history.ts
 src/components/insights/insights.module.css
+src/components/insights/listener.module.css
+src/components/insights/pronunciation.module.css
 src/components/insights/sources.json
 src/components/insights/useReviewAudio.ts
 src/components/mic-check.css
@@ -765,9 +785,15 @@ src/data/speaking-rules.json
 src/lib/drills.ts
 src/lib/exam.ts
 src/lib/examRoute.ts
+src/lib/gemini/assess.ts
+src/lib/gemini/audio.ts
+src/lib/gemini/client.ts
+src/lib/gemini/errors.ts
+src/lib/gemini/transport.ts
 src/lib/habits.ts
 src/lib/higher.ts
 src/lib/progress.ts
+src/lib/pronunciation.ts
 src/lib/qbank/all.ts
 src/lib/qbank/build.ts
 src/lib/qbank/catalog.ts
@@ -776,11 +802,13 @@ src/lib/retell.ts
 src/lib/rules.ts
 src/lib/scoring/feedback.ts
 src/lib/scoring/index.ts
+src/lib/scoring/listener.ts
 src/lib/scoring/local.ts
 src/lib/scoring/recast.ts
 src/lib/scoring/rubric.ts
 src/lib/scoring/schema.ts
 src/lib/server/assessor.ts
+src/lib/server/gemini.ts
 src/lib/server/http.ts
 src/lib/server/persona.ts
 src/lib/store.tsx
@@ -799,19 +827,25 @@ src/lib/voice/track.ts
 src/lib/voice/transcribe.ts
 src/static/Image.tsx
 src/static/Link.tsx
+src/static/educator.tsx
 src/static/main.tsx
 src/static/navigation.ts
 tests/api.test.ts
 tests/bank-art.test.ts
 tests/drills.test.ts
+tests/educator-static.mjs
 tests/exam.test.ts
 tests/flyers-art.test.ts
 tests/gallery.test.ts
+tests/gemini-routes.test.ts
+tests/gemini.test.ts
 tests/habits.test.ts
 tests/higher-art.test.ts
 tests/history-feedback.test.ts
 tests/history.test.ts
+tests/listener.test.ts
 tests/progress.test.ts
+tests/pronunciation.test.ts
 tests/qbank-browser.mjs
 tests/qbank.test.ts
 tests/realtime.test.ts

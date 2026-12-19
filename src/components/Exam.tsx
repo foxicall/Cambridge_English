@@ -3,7 +3,7 @@
 import {useEffect, useState} from 'react'
 import Link from 'next/link'
 import ExamStage from '@/components/stage'
-import Report from '@/components/insights/Report'
+import Report from '@/components/insights/ListenerReport'
 import { useStore } from '@/lib/store'
 import { loadScenarios } from '@/lib/qbank/load'
 import type { Scenario } from '@/lib/qbank/build'

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { phrases } from '../scripts/voice/prompts'
 import { BrowserRecognition, supportsBrowserSpeech } from '../src/lib/voice/recognition'
-import { recordingFormat, transcribe } from '../src/lib/voice/transcribe'
+import { recordingFormat, transcribe, UploadRecording } from '../src/lib/voice/transcribe'
 import { displayLevel, SpeechLevel } from '../src/lib/voice/levels'
 import clips from '../src/lib/voice/library.json'
 import { audioSample, rootMeanSquare, splitTake, Take } from '../src/lib/voice/audio'
@@ -161,6 +161,7 @@ test('an incomplete, interrupted or cancelled recognition never becomes a scored
 
 test('MediaRecorder selects Opus where supported or MP4 on iPad, and sends the topic words to STT', async t => {
   assert.equal(recordingFormat(() => true), 'audio/webm;codecs=opus')
+  assert.equal(recordingFormat(type => !type.includes('opus')), 'audio/webm')
   assert.equal(recordingFormat(type => type === 'audio/mp4'), 'audio/mp4')
   assert.equal(recordingFormat(() => false), undefined)
   const posted: string[] = []
@@ -173,10 +174,47 @@ test('MediaRecorder selects Opus where supported or MP4 on iPad, and sends the t
     assert.equal(init.body.get('vocabulary'), 'dog, bench')
     return Response.json({ text: 'It’s ON the bench!' })
   })
-  for (const type of ['audio/webm', 'audio/mp4', 'audio/wav']) {
+  for (const type of ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav']) {
     const body = new Blob([new Uint8Array(1000)], { type })
     const result = await transcribe(body, ['dog', 'bench'], new AbortController().signal)
     assert.equal(result, 'It’s ON the bench!')
   }
-  assert.deepEqual(posted, ['answer.webm', 'answer.mp4', 'answer.wav'])
+  assert.deepEqual(posted, ['answer.webm', 'answer.mp4', 'answer.ogg', 'answer.wav'])
+})
+
+
+test('a phone rejecting its advertised MIME types still uses its native recorder and reports the real audio type', async t => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'MediaRecorder')
+  const attempts: string[] = []
+  class PhoneRecorder {
+    static isTypeSupported() { return true }
+    mimeType = 'audio/mp4;codecs=mp4a.40.2'
+    state = 'inactive'
+    ondataavailable?: (event: {data: Blob}) => void
+    onstop?: () => void
+    constructor(_stream: unknown, private options?: MediaRecorderOptions) {
+      attempts.push(options?.mimeType ?? 'default')
+      if (options?.mimeType?.includes('opus')) throw new DOMException('Unsupported')
+    }
+    start() {
+      if (this.options) throw new DOMException('Unavailable')
+      this.state = 'recording'
+    }
+    stop() {
+      this.state = 'inactive'
+      this.ondataavailable?.({data: new Blob([new Uint8Array(96)], {type: this.mimeType})})
+      this.onstop?.()
+    }
+  }
+  Object.defineProperty(globalThis, 'MediaRecorder', {configurable:true, value:PhoneRecorder})
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'MediaRecorder', original)
+    else Reflect.deleteProperty(globalThis, 'MediaRecorder')
+  })
+  const recording = new UploadRecording()
+  recording.start({} as MediaStream)
+  assert.deepEqual(attempts, ['audio/webm;codecs=opus','audio/webm','audio/mp4','default'])
+  const result = await recording.finish()
+  assert.equal(result?.type, 'audio/mp4')
+  assert.equal(result?.size, 96)
 })

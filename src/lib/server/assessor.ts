@@ -14,11 +14,11 @@ import { openAI } from './http'
 
 registerScenarios(allScenarios)
 
-export const answerSchema = z.strictObject({
+const answerInput = z.strictObject({
   turnId: z.string().min(1).max(100),
   part: z.number().int().min(1).max(4),
   prompt: z.string().min(1).max(2000),
-  text: z.string().max(3000).refine(text => text.trim().length > 0),
+  text: z.string().max(3000),
   helped: z.boolean(),
   seconds: z.number().min(0).max(3600),
   input: z.enum(['text', 'voice']),
@@ -33,6 +33,10 @@ export const answerSchema = z.strictObject({
     words: turn.words, expected: turn.expected,
   }
 })
+
+export const answerSchema = answerInput.refine(a => a.text.trim().length > 0)
+// Only the separate professional audio workflow can ask for transcription.
+export const recordedAnswerSchema = answerInput.refine(a => a.input === 'voice')
 
 function scene(turn: Turn) {
   const picture = turn.visual

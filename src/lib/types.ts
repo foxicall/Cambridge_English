@@ -1,3 +1,4 @@
+import type { PronunciationSkill } from './pronunciation'
 import type { Level, Mode } from './exam'
 export type { Level, Mode, Turn, Exam } from './exam'
 
@@ -14,7 +15,17 @@ export type Answer = {
 }
 // The open review can include the learner's words. The saved form omits
 // quotes, recasts and recording keys. Authored examples survive in the bank.
+export type PronunciationReview = {
+  score: number
+  sounds: string
+  stress: string
+  intonation: string
+  rhythm: string
+  issues: {skill: PronunciationSkill; word: string; advice: string}[]
+}
 export type TurnReview = {
+  provider?: 'gemini'
+  pronunciation?: PronunciationReview
   turnId: string
   part: number
   prompt: string
@@ -38,6 +49,9 @@ export type Criterion = {
   example?: string
 }
 export type Evaluation = {
+  provider?: 'gemini'
+  pronunciation?: PronunciationReview
+  listener?: {score: number; skill?: PronunciationSkill}
   turns?: TurnReview[]
   source: 'ai' | 'local'
   score: number | null

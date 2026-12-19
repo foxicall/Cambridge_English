@@ -1,17 +1,33 @@
 import { z } from 'zod'
-import { levels } from '@/lib/rules'
+import { audioSchema } from '@/lib/gemini/audio'
+import { geminiKey, professionalReview, selectedLevel } from '@/lib/server/gemini'
 import { localTurn, safeForReview } from '@/lib/scoring/local'
 import { turnReviewSchema } from '@/lib/scoring/schema'
-import { answerSchema, reviewTurn } from '@/lib/server/assessor'
+import { geminiTurn } from '@/lib/gemini/assess'
+import { answerSchema, recordedAnswerSchema, reviewTurn } from '@/lib/server/assessor'
 import { configured, endpoint, json } from '@/lib/server/http'
 
-const input = z.strictObject({
-  level: z.enum(levels),
+const standard = z.strictObject({
+  level: selectedLevel,
   mode: z.enum(['practice', 'exam']).default('practice'),
   answer: answerSchema,
 }).refine(({ answer, level }) => answer.turnId.startsWith(level + '-'))
 
-export const POST = endpoint(input, async ({ level, mode, answer }, signal) => {
+const professional = z.strictObject({
+  adultProfessional: z.literal(true),
+  level: selectedLevel,
+  mode: z.enum(['practice','exam']).default('practice'),
+  answer: recordedAnswerSchema,
+  audio: audioSchema,
+}).refine(({answer,level,audio}) => answer.turnId.startsWith(level + '-') && (audio.index ?? 0) === 0 &&
+  (!answer.text.trim() || safeForReview(answer.text)))
+
+export const POST = endpoint(z.union([standard,professional]), async (input, signal) => {
+  const {level, mode, answer} = input
+  if ('adultProfessional' in input) {
+    if (!geminiKey() && answer.text.trim()) return json(turnReviewSchema.parse(localTurn(level,answer)))
+    return professionalReview(signal, key=>geminiTurn(key,level,mode,answer,input.audio,signal))
+  }
   const local = localTurn(level, answer)
   if (configured() && safeForReview(answer.text)) {
     try {
@@ -22,4 +38,4 @@ export const POST = endpoint(input, async ({ level, mode, answer }, signal) => {
     }
   }
   return json(turnReviewSchema.parse(local))
-}, { requiresKey: false, perMinute: 120 })
+}, { requiresKey: false, perMinute: 120, maxBytes: 4_500_000 })

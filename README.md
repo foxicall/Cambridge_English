@@ -41,6 +41,29 @@ On the Next.js host, with adult opt-in, final WebRTC, transcription and browser 
 
 Use the internal level IDs `flyers`, `key`, `preliminary`, `first`, `advanced` and `proficiency`. Mode is `practice` or `exam`. The [answer schema](src/lib/server/assessor.ts) checks a known turn ID, part, prompt, text, input type, elapsed seconds, help flag and vocabulary. The server resolves trusted task details from the lesson bank. Session audio is an optional base64 WAV. See [the scoring tests](tests/scoring.test.ts) for complete requests.
 
+## Pronunciation and microphone playback
+
+1. On a speaking task choose **Test My Mic (Record 3s & Play Back)**. Grant microphone access, speak into the phone and watch the live volume meter. The test releases the microphone before playing your three-second recording. Tap **I can hear myself** or **Try again**. This check never uploads a recording.
+2. Use HTTPS or localhost. On Android, check both the Chrome permission for this site and the Android system microphone switch. In Safari, check **Website Settings → Microphone**. If the input is silent, disconnect a headset and try again. The recorder checks WebM with Opus, WebM, MP4 and the browser default. The app can also make mono WAV files from live frames.
+3. In a learner’s current report, open **For grown-ups · Rate pronunciation** when an ungraded recording is available. Listen to each sample, confirm the evidence, select a rating and optionally choose one practice focus. A listener mark updates the practice average where there is language evidence. You can revise or remove it before leaving. Only the mark and a reviewed skill code are saved. A transcript alone cannot establish how words sounded.
+4. **For grown-ups · Pronunciation lessons** links to the [14-skill pronunciation library](docs/pronunciation-reference.md). The exercises work without YouTube. External videos load only when an adult opens a link.
+
+## Separate professional assessment workspace
+
+[Google’s Gemini API terms](https://ai.google.dev/gemini-api/terms#age-requirements) exclude services aimed at or likely to be accessed by people under 18. A parent’s key does not make a child-facing Gemini integration eligible. The learner app never routes practice to Gemini. [Speaking assessment](https://foxicall.github.io/Cambridge_English/educator.html) is a separate professional tool for adults, with its own entry point, consent, recording flow and reports. It does not read learner profiles, accept progress backups or receive recordings from the learner app. Do not submit minors’ recordings. Use only authorised adult material, in eligible regions and with the appropriate paid service where required. Review Google’s data processing and retention terms before use.
+
+### Test drive
+
+- On GitHub Pages, open **Settings → AI Scoring Settings → Open educator workspace**. Confirm professional use, paste a dedicated restricted Gemini key and select **Test Connection**. The test sends a short text generation request without any recording. Choose **Save Key**, then **Choose a task**. **Clear Key** deletes the stored key. On a shared device use a secured server deployment instead.
+- On Next.js, supply the optional server secret `GEMINI_API_KEY` in `.env.local` or the Render or Vercel environment. Restart or redeploy, then open `/educator`. Only the presence flag reaches the browser. Protect the professional routes and scoring APIs with access control and quotas before sharing a server key. Adult confirmation is a consent step. It does not authenticate the caller.
+- Select a level and choose a question, drill, part or mock. Record an authorised adult answer or select an audio file up to 12 MB. Add a transcript, or leave it blank for Gemini to transcribe. **Review recording** grades the turn. In a mock, scores remain hidden until **View report**. The report includes audio observations, quotations, curated examples and practice tips linked to the relevant lessons. Print before exiting. This workspace has no saved session history.
+- The static workspace calls Google directly using the `x-goog-api-key` header. The key is saved in plain text in localStorage under `speakup.educator.gemini.v1`. Other scripts on the same origin can read it, including other GitHub Pages projects on that host. Restrict the key to the Generative Language API, set website restrictions and quotas, and clear it after use. Revoke a lost key in Google AI Studio. No key is bundled, exported in a profile backup or put in a URL.
+- Both paths request `gemini-2.5-flash:generateContent` with inline audio and JSON output. If the project receives HTTP 404 for the retired model, they retry Google’s [documented replacement](https://ai.google.dev/gemini-api/docs/deprecations), `gemini-3.5-flash-lite`. Google may also route the original name to its successor. Billing follows the model served. A 503 gets one retry. With no configured key, transcript grading stays local. If a request fails or the speech is unclear, retry or explicitly choose a transcript-only estimate. Inaudible speech never earns an invented pronunciation mark.
+
+### Professional API
+
+The existing POST routes accept a separate strict JSON contract after adult confirmation. For `/api/evaluate-turn` send `{adultProfessional: true, level, mode, answer, audio: {mimeType, data}}`. Use `input: "voice"` and an empty `text` for optional transcription. For `/api/evaluate` send `{adultProfessional: true, level, mode, answers, clips: [{index, mimeType, data}]}` with the returned transcripts. Each index identifies its answer starting at zero. A media object contains base64 bytes without a data URL prefix. The client checks the file header and accepts WebM, Ogg, WAV and MP4 audio, identifying audio-only MP4 to Gemini as M4A. To stay within inline request limits the browser budgets 3 MB of raw audio on the server path and 12 MB on the direct path. Over-budget sets use separate audio excerpts across turns alongside the transcripts. `/api/educator/test` accepts only `{adultProfessional: true}` and returns the working model ID.
+
 ## Question bank
 
 [Browse all 200 activities](https://foxicall.github.io/Cambridge_English/#/practice?bank=scenarios). Filter by level, part and topic. Open a card to practise that part or select **Full mock exam** to include it in a timed paper. **Surprise me** picks an untried activity from the current results. You can always replay a particular card.
@@ -82,7 +105,7 @@ The routes are `/`, `/practice`, `/progress`, `/vocabulary`, `/exam/flyers`, `/e
 ## Deploy & Test Drive
 
 1. Connect [foxicall/Cambridge_English](https://github.com/foxicall/Cambridge_English) to your hosting account. Select the branch containing this app and use the repository root.
-2. **Render** — [Create a Blueprint](https://dashboard.render.com/blueprint/new?repo=https://github.com/foxicall/Cambridge_English) using `render.yaml`. Review the paid, always-on Starter instance and any costs before applying. Supply the optional server secret only for approved online use. For a local-only deployment, omit the secret (remove its entry in the Blueprint if the dashboard requires a value).
+2. **Render** — [Create a Blueprint](https://dashboard.render.com/blueprint/new?repo=https://github.com/foxicall/Cambridge_English) using `render.yaml`. Review the paid, always-on Starter instance and any costs before applying. Supply optional secrets only for their approved uses. Remove any unused secret entries from the Blueprint if the dashboard requires a value.
 3. **Vercel** — alternatively, [import the Next.js project](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ffoxicall%2FCambridge_English). Choose Node 24, use `vercel.json`, configure the server environment and deploy. Vercel serves requests on demand.
 4. Open the deployment’s HTTPS URL in the phone or tablet browser. Check that `/api/realtime/session` returns a JSON configuration flag. Check a spoken prompt, microphone permission, a typed answer and a printed report. For a Codex Cloud test drive use the private HTTP preview for port 3000. Restart the production command if the temporary machine stops.
 
@@ -99,9 +122,10 @@ To check the site locally before publishing, run these commands.
 ```sh
 npm run build:static
 node tests/static.mjs
+node tests/educator-static.mjs
 ```
 
-This Vite build shares the React lessons and uses hash routes, for example `/Cambridge_English/#/exam/ket`. It offers local recording, optional browser recognition, self-checks, typed practice, partner practice and reports. The static site has no API or credentials. Changing the repository path requires updating the Vite base and HTML base together.
+This Vite build shares the React lessons and uses hash routes, for example `/Cambridge_English/#/exam/ket`. It offers local recording, optional browser recognition, self-checks, typed practice, partner practice and reports. The learner site has no API routes or bundled credentials. The separate adult tool uses its own optional browser key. Changing the repository path requires updating the Vite base and HTML base together.
 
 ## Privacy and voice
 
@@ -138,6 +162,7 @@ npx playwright install chromium
 npm run test:e2e
 npm run build:static
 node tests/static.mjs
+node tests/educator-static.mjs
 npm run test:bank-browser
 ```
 

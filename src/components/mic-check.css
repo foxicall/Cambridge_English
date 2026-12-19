@@ -37,3 +37,26 @@
   .mic-check { gap: 10px }
   .mic-symbol { display: none }
 }
+
+.mic-test-launch {
+  max-width: 100%;
+  font-size: 1rem;
+  color: var(--blue);
+  padding: 10px 14px;
+}
+.sp .mic-test-launch { margin: 14px auto 0; width: 100% }
+.mic-test-launch span span { display: inline-block; font-weight: 700 }
+.mic-test-launch svg { flex-shrink: 0 }
+.mic-test { text-align: center; max-width: 94vw; max-height: 90vh; max-height: 90dvh }
+.mic-test .mic-check { gap: 14px; grid-template-columns: minmax(0,1fr) }
+.mic-test .mic-check h2 { margin: 0; font-size: 1.5rem }
+.mic-test .mic-check audio { width: min(100%, 320px); min-width: 0 }
+.mic-test .mic-check audio[hidden] { display: none }
+.mic-test-private { font-size: 1rem; color: var(--muted) }
+.mic-test-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap }
+.mic-test-actions .secondary { font-size: 1rem; padding: 10px 12px }
+
+@media (max-width: 380px) {
+  .mic-test .mic-check { gap: 12px; padding: 16px }
+  .mic-test .mic-check h2 { font-size: 1.3rem }
+}

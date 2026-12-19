@@ -9,14 +9,15 @@ declare global {
       gain?: GainNode
       tracks: MediaStreamTrack[]
       blockedFrames: number
+      constraints?: MediaStreamConstraints
     }
   }
 }
 
-type MicFault = 'pending' | 'blocked' | 'source' | 'recorder-only' | 'retry'
+type MicFault = 'pending' | 'blocked' | 'source' | 'recorder-only' | 'retry' | 'denied' | 'insecure'
 
 // Substitute the physical input and failing browser APIs. Keep the app's real VAD and WAV encoder.
-async function open(page: Page, place: 'exam' | 'park', fault?: MicFault) {
+async function open(page: Page, place: 'exam' | 'park', fault?: MicFault, trial = false) {
   await page.addInitScript(fault => {
     const mic: Window['testMic'] = window.testMic = { tracks: [], blockedFrames: 0 }
     if (fault === 'blocked') {
@@ -41,7 +42,13 @@ async function open(page: Page, place: 'exam' | 'park', fault?: MicFault) {
       if (fault !== 'source') Reflect.deleteProperty(window, 'MediaStreamTrackProcessor')
       if (fault !== 'recorder-only') Reflect.deleteProperty(window, 'MediaRecorder')
     }
-    navigator.mediaDevices.getUserMedia = async () => {
+    if (fault === 'insecure') Object.defineProperty(window, 'isSecureContext', { value: false })
+    if (fault === 'denied') Object.defineProperty(navigator.permissions, 'query', {
+      value: async () => Object.assign(new EventTarget(), {state: 'denied'}),
+    })
+    navigator.mediaDevices.getUserMedia = async constraints => {
+      mic.constraints = constraints
+      if (fault === 'denied') throw new DOMException('Denied', 'NotAllowedError')
       const context = new AudioContext()
       const output = context.createMediaStreamDestination()
       const tone = context.createOscillator()
@@ -73,7 +80,7 @@ async function open(page: Page, place: 'exam' | 'park', fault?: MicFault) {
     gain.gain.setValueAtTime(0.002 * Math.SQRT2, now)
     gain.gain.setValueAtTime(0, now + 1.2)
   })
-  await button('Check microphone').tap()
+  await button(trial ? 'Test My Mic (Record 3s & Play Back)' : 'Check microphone').tap()
   return { button, cue, meter, tracks, grant, speak }
 }
 
@@ -223,3 +230,68 @@ test('a stalled input after the first frames stops listening and releases the mi
   await expect.poll(tracks).toEqual(['ended'])
   await expect(button('Check microphone')).toBeEnabled()
 })
+
+
+for (const place of ['exam', 'park'] as const) {
+  test(place + ' three-second test shows RMS, releases the mic before playback, then deletes its private clip', async ({page}) => {
+    const uploads:string[]=[]
+    page.on('request', request => { if (request.method() === 'POST') uploads.push(request.url()) })
+    const { button, tracks, grant, meter, cue, speak } = await open(page, place, 'pending', true)
+    await expect.poll(tracks).toEqual(['live'])
+    await expect(cue).toBeHidden()
+    await expect(meter).toBeHidden()
+    expect(await page.evaluate(() => window.testMic.constraints)).toMatchObject({
+      audio: {echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false,
+    })
+    await grant()
+    await expect(cue).toBeInViewport()
+    await expect(meter).toBeInViewport({ratio:1})
+    await speak()
+    await expect(meter).toHaveAttribute('aria-valuenow', /^[1-9]/)
+    const player = page.getByLabel('Listen to your mic test')
+    await expect(player).toBeVisible()
+    await expect.poll(tracks).toEqual(['ended'])
+    const info = await player.evaluate(async element => {
+      const audio = element as HTMLAudioElement
+      const bytes = await (await fetch(audio.src)).arrayBuffer()
+      const pcm = new Int16Array(bytes,44)
+      await audio.play()
+      return {duration:audio.duration, audible:pcm.some(value => value > 20)}
+    })
+    expect(info.duration).toBe(3)
+    expect(info.audible).toBe(true)
+    await expect.poll(() => player.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(0.25)
+    await button('I can hear myself').tap()
+    await expect(button(place === 'exam' ? 'Start practice' : 'Start listening')).toBeEnabled()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(player).not.toHaveAttribute('src', /^blob:/)
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('blob:')
+    expect(uploads).toEqual([])
+  })
+}
+
+test('mic test stops on pagehide and releases a late permission grant after cancellation', async ({page}) => {
+  const { button, tracks, grant, meter } = await open(page, 'exam', 'pending', true)
+  await expect.poll(tracks).toEqual(['live'])
+  await button('Cancel test').tap()
+  await grant()
+  await expect.poll(tracks).toEqual(['ended'])
+  await button('Test My Mic (Record 3s & Play Back)').tap()
+  await expect(meter).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
+  await expect.poll(tracks).toEqual(['ended', 'ended'])
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(button('Check microphone')).toBeVisible()
+})
+
+for (const fault of ['denied','insecure'] as const) {
+  test('mic test explains recovery for ' + fault + ' access on Android', async ({page}) => {
+    const {button,tracks} = await open(page, 'exam', fault, true)
+    const message = page.getByRole('dialog').getByRole('alert')
+    await expect(message).toContainText(fault === 'denied' ? /Chrome.*Android.*Permissions.*Quick Settings/ : /HTTPS/)
+    await expect.poll(tracks).toEqual([])
+    await button('Close').tap()
+    await expect(button('Type')).toBeVisible()
+    await expect(button('Start practice')).toBeHidden()
+  })
+}

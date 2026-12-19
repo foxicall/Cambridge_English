@@ -13,6 +13,10 @@ export default defineConfig({
   plugins: [react()],
   build: {
     rollupOptions: {
+      input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        educator: fileURLToPath(new URL('./educator.html', import.meta.url)),
+      },
       output: {
         // Keep shared browser libraries cacheable when lessons change.
         manualChunks: {

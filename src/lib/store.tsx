@@ -3,7 +3,7 @@
 import {createContext, useContext, useEffect, useState, type ReactNode} from 'react'
 import type { Level, Preferences, Profile, Session } from './types'
 import {rememberScenarios} from './qbank/catalog'
-import {addSession, backupSchema, dailyProgress, initialBackup, parkSchema, storageKey, type Backup} from './progress'
+import {addSession, updateListenerReport, backupSchema, dailyProgress, initialBackup, parkSchema, storageKey, type Backup} from './progress'
 
 type Details = Pick<Profile, 'name'|'level'|'avatar'>
 type Store = {
@@ -19,6 +19,7 @@ type Store = {
   markScenario: (id:string)=>void
   markDrill: (id:string)=>void
   saveSession: (session:Session)=>void
+  saveListenerReport: (session:Session)=>void
   savePark: (park:Profile['park'])=>void
   exportBackup: ()=>void
   importBackup: (file:File)=>Promise<void>
@@ -128,6 +129,7 @@ export function Provider({level,configured,children}:{level:Level; configured:bo
     markScenario: id => edit({...profile, seenScenarios:rememberScenarios([id],profile.seenScenarios)}),
     markDrill: id => edit({...profile,seenDrills:[id,...(profile.seenDrills ?? []).filter(d => d !== id)]}),
     saveSession: session => edit(addSession(profile,session)),
+    saveListenerReport: session => edit(updateListenerReport(profile,session)),
     savePark: park => edit({...profile,park:park && parkSchema.parse(park)}),
     exportBackup, importBackup,
   }}>

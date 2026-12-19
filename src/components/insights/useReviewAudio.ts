@@ -9,9 +9,13 @@ type Activity = {
   state: 'playing' | 'requesting' | 'recording'
 }
 
-/** One active playback or private recording across the whole review. */
 export function useReviewAudio(online = false) {
   const { preferences } = useStore()
+  return usePlayback(online, preferences.speed)
+}
+
+/** One player per review. The educator workspace needs no learner profile. */
+export function usePlayback(online = false, speed = 1) {
   const [activity, setActivity] = useState<Activity>()
   const [error, setError] = useState<{id: string; message: string}>()
   const task = useRef<{ cancel: () => void } | null>(null)
@@ -39,7 +43,7 @@ export function useReviewAudio(online = false) {
     }
   }, [release, stop])
 
-  async function listen(id: string, sound: string | Blob) {
+  async function listen(id: string, sound: string | Blob, onEnded?: () => void) {
     stop()
     if (activity?.id === id) return
     setActivity({ id, state: 'playing' })
@@ -47,7 +51,7 @@ export function useReviewAudio(online = false) {
     task.current = current
     try {
       if (typeof sound === 'string') {
-        await speak(sound, preferences.speed, online)
+        await speak(sound, speed, online)
       } else {
         const audio = new Audio()
         const url = URL.createObjectURL(sound)
@@ -57,7 +61,10 @@ export function useReviewAudio(online = false) {
               audio.pause()
               resolve()
             }
-            audio.onended = () => resolve()
+            audio.onended = () => {
+              if (task.current === current) onEnded?.()
+              resolve()
+            }
             audio.onerror = () => reject(new Error('Audio unavailable'))
             audio.src = url
             audio.play().catch(reject)
@@ -106,4 +113,4 @@ export function useReviewAudio(online = false) {
   return { activity, error, listen, record, stop }
 }
 
-export type ReviewAudio = ReturnType<typeof useReviewAudio>
+export type ReviewAudio = ReturnType<typeof usePlayback>

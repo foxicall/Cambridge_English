@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { pronunciationSkills } from '../pronunciation'
 
 const note = z.string().trim().min(1).max(600)
 const band = z.number().int().min(0).max(5).nullable()
@@ -7,7 +8,21 @@ const example = z.string().min(1).max(3000)
 const part = z.number().int().min(1).max(4)
 const source = z.enum(['ai', 'local'])
 
+export const pronunciationSchema = z.strictObject({
+  score: z.number().int().min(0).max(5),
+  sounds: note, stress: note, intonation: note, rhythm: note,
+  issues: z.array(z.strictObject({
+    skill: z.enum(pronunciationSkills), word: note, advice: note,
+  })).max(6),
+})
+
+const audioReview = {
+  provider: z.literal('gemini').optional(),
+  pronunciation: pronunciationSchema.optional(),
+}
+
 export const turnReviewSchema = z.strictObject({
+  ...audioReview,
   turnId, part, source, score: band,
   prompt: z.string().min(1).max(2000),
   said: z.string().max(3000).optional(),
@@ -18,6 +33,7 @@ export const turnReviewSchema = z.strictObject({
 })
 
 export const evaluationSchema = z.strictObject({
+  ...audioReview,
   source, score: band,
   turns: z.array(turnReviewSchema).min(1).max(50),
   criteria: z.array(z.strictObject({

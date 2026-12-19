@@ -1,0 +1,34 @@
+.listener summary {
+  font-size: 1rem;
+  color: var(--blue);
+  padding-block: .75rem;
+}
+.listener form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .8rem;
+  background: var(--soft);
+  padding: 1rem;
+  border-radius: 1rem;
+}
+.listener form p { color: var(--ink); margin: 0; }
+.listener label { font-weight: 800; }
+.listener select {
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  border-radius: .75rem;
+  padding: .45rem;
+}
+.buttons, .options { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
+.options label { display: grid; gap: .3rem; min-width: 0; flex: 1 1 15rem; }
+.check {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+}
+.check input { width: 1.35rem; height: 1.35rem; flex-shrink: 0; accent-color: var(--blue); }
+@media print { .listener { display: none; } }
