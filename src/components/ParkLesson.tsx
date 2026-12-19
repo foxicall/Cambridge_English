@@ -255,6 +255,6 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
         </div>
       </>}
     </>}
-    {!microphone && <Link className="park-full" href="/exam/flyers?mode=practice&set=1">Full Flyers practice <ArrowRight size={18}/></Link>}
+    {!microphone && <Link className="park-full" href="/exam/flyers?mode=practice&set=1">Full A2 Flyers practice <ArrowRight size={18}/></Link>}
   </main>
 }

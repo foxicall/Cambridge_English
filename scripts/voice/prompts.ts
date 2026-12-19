@@ -1,3 +1,4 @@
+import { levels, rules } from '../../src/lib/rules'
 import { retellPrompt } from '../../src/lib/retell'
 import { drills } from '../../src/lib/drills'
 import { getExam, mockTurns, nextTurn, quickTurns, setNumbers } from '../../src/lib/exam'
@@ -22,10 +23,21 @@ export function phrases() {
     'Thank you! Can you tell me a little more?',
     'Thank you! Let’s keep going.',
     'Could you try that once more?',
+    'Yes, the dog is on the bench!',
+    'You gave a reason to explain your idea.',
+    'For your next picture, add a clue about where the people are.',
+    'Thanks for sharing! Can you add a reason?',
+    'You connected the pictures by comparing them.',
+    'Now try comparing the pictures using “whereas”.',
+    'Develop your main point with a concrete example, then weigh a different view.',
+    'You linked your ideas. End by weighing which consideration matters most.',
+    'Let’s stay with the question. You can use made-up details.',
     'because', 'instead', 'perhaps',
   ])
   const descriptions = new Set<string>()
-  for (const level of ['flyers', 'key', 'preliminary', 'first'] as const) {
+  lines.add('Thank you. That is the end of the test.')
+  for (const level of levels) {
+    for (const frame of rules[level].frames) lines.add(frame)
     for (const set of setNumbers(level)) {
       const exam = getExam(level, set)
       const parts = new Set(exam.turns.map(t => t.part))
@@ -33,6 +45,7 @@ export function phrases() {
       for (const turns of variants) {
         for (const [i, turn] of turns.entries()) {
           descriptions.add(retellPrompt(turn))
+          if (turn.partnerSpeech) lines.add(turn.partnerSpeech)
           lines.add(turn.prompt)
           lines.add(turn.rephrase)
           lines.add(turn.model)

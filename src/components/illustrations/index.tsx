@@ -9,9 +9,10 @@ import { photographs } from './assets'
 import { StoryPicture } from './Stories'
 import { Tile } from './Tiles'
 import { Zoom } from './Zoom'
+import { DiscussionMap, PictureBoard, TopicCard } from './HigherTasks'
 import styles from './Pictures.module.css'
 
-type Art = Exclude<Visual, {kind: 'difference'}>
+type Art = Exclude<Visual, {kind: 'difference' | 'selection' | 'topic'}>
 function Pictures({ picture }: { picture: Art }) {
   const [selected, select] = useState<number | null>(null)
   const [open, enlarge] = useState(false)
@@ -82,7 +83,6 @@ function Pictures({ picture }: { picture: Art }) {
     {story && <figcaption className={styles.title}>
       <strong>{picture.title}</strong>{!picture.characters.every(name => picture.title.includes(name)) && ` · ${picture.characters.join(' and ')}`}
     </figcaption>}
-    {!story && picture.question && <figcaption className={styles.title}><strong>{picture.question}</strong></figcaption>}
     <div className={story ? styles.story : styles.tiles}>
       {subjects.map((subject,i)=><button type="button" key={subject} onClick={()=>pick(i)}
         aria-label={story ? `Enlarge picture ${i+1}. ${subject}` : `Enlarge picture. ${subject}`}
@@ -103,6 +103,10 @@ function Pictures({ picture }: { picture: Art }) {
 function ExamVisual({ turn, mock = false }: { turn: Turn; mock?: boolean }) {
   const picture = turn.visual
   if (!picture) return null
+  if (picture.kind === 'selection') return <PictureBoard key={turn.id} picture={picture} choose={turn.phase==='comparison'}/>
+  if (picture.kind === 'topic') return <TopicCard key={turn.id} picture={picture}/>
+  if (picture.kind === 'discussion' && picture.question)
+    return <DiscussionMap question={picture.question} items={picture.items}/>
   return picture.kind === 'difference'
     ? <Differences key={turn.id} picture={picture} mock={mock}/>
     : <Pictures key={turn.id} picture={picture}/>

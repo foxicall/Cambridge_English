@@ -3,7 +3,7 @@ import { endpoint, openAI } from '@/lib/server/http'
 import { speakingStyle } from '@/lib/server/persona'
 
 const speech = z.strictObject({
-  text: z.string().trim().min(1).max(900),
+  text: z.string().trim().min(1).max(2000),
   speed: z.number().min(0.7).max(1.2).default(1),
   partner: z.boolean().default(false),
 })

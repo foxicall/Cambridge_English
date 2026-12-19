@@ -33,6 +33,7 @@ export class VoiceEngine {
   private speed = 1
   private online = false
   private armed = false
+  private manualFinish = false
   private browserSpeech = false
   private recognition?: BrowserRecognition
   private upload = new UploadRecording()
@@ -41,6 +42,12 @@ export class VoiceEngine {
   private level = new SpeechLevel()
 
   constructor(private events: VoiceEvents) {}
+
+  // In a solo long turn a speaker may need a longer pause. Local and
+  // HTTP capture can wait for an explicit stop without changing PTT.
+  waitForDone(enabled: boolean) {
+    this.manualFinish = enabled
+  }
 
   private status(status: VoiceStatus) {
     this.state = status
@@ -178,7 +185,7 @@ export class VoiceEngine {
     // Server VAD normally commits first. If it never arrives (loss of
     // connectivity), the in-memory take still goes through Whisper.
     const threshold = silenceMs + (this.rtc ? 250 : 0)
-    if (1000 * this.level.quiet >= threshold) void this.submit(false)
+    if (!this.manualFinish && 1000 * this.level.quiet >= threshold) void this.submit(false)
   }
 
   private cancelTurn() {

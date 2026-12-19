@@ -1,3 +1,6 @@
+import { levels, perLevel, rules, type Level } from './rules'
+import { higherExam } from './higher'
+export type { Level } from './rules'
 import { findDrill } from './drills'
 import first from '../data/exams/first.json'
 import flyers from '../data/exams/flyers.json'
@@ -11,10 +14,11 @@ export type Visual =
   | { kind: 'story'; scene: string; title: string; characters: string[]; panels: string[]; active: number }
   | { kind: 'discussion'; items: string[]; question?: string; icons?: string[] }
   | { kind: 'comparison'; scenes: {scene: string; description: string}[] }
+  | { kind: 'selection'; scenes: {scene: string; description: string}[]; question: string }
+  | { kind: 'topic'; question: string; points: string[] }
   | { kind: 'photo'; scene: string; description: string }
 
-export type Level = 'flyers' | 'key' | 'preliminary' | 'first'
-export const setCounts: Record<Level, number> = {flyers: 8, key: 8, preliminary: 6, first: 4}
+export const setCounts: Record<Level, number> = {flyers: 8, key: 8, preliminary: 6, first: 4, advanced: 3, proficiency: 3}
 export function setNumbers(level: Level) {
   return Array.from({length: setCounts[level]}, (_, i) => i + 1)
 }
@@ -26,7 +30,8 @@ export type Turn = {
   part: number
   prompt: string
   role: 'examiner' | 'partner'
-  phase?: 'comparison' | 'response' | 'discussion' | 'decision'
+  partnerSpeech?: string
+  phase?: 'description' | 'comparison' | 'response' | 'discussion' | 'decision' | 'reaction' | 'longTurn' | 'comment' | 'followup'
   phaseSeconds?: number
   starters: string[]
   words: string[]
@@ -48,22 +53,8 @@ export type Exam = {
   turns: Turn[]
 }
 
-export const partNames: Record<Level, string[]> = {
-  flyers: ['Find the differences', 'Information exchange', 'Picture story', 'Personal questions'],
-  key: ['Interview', 'Picture discussion'],
-  first: ['Interview', 'Comparing pictures', 'Collaborative task', 'Discussion'],
-  preliminary: ['Interview', 'Photo description', 'Making a decision', 'Discussion'],
-}
-
-// The first three tracks use the midpoint of the target range. First models
-// one candidate’s comparison and response, excluding peer waiting time.
-// All phase changes wait for the answer in progress to finish.
-export const durations: Record<Level, number[]> = {
-  flyers: [110, 150, 100, 120],
-  key: [210, 330],
-  first: [120, 90, 180, 240],
-  preliminary: [120, 60, 225, 255],
-}
+export const partNames = perLevel(rule => rule.partNames)
+export const durations = perLevel(rule => rule.durations)
 
 export function nextIndex(turns: Turn[], index: number, seconds: number, mode: Mode, level: Level) {
   const part = turns[index]?.part
@@ -176,7 +167,8 @@ function discussion(data: typeof key[number] | typeof preliminary[number]): Ques
 function photographs(set: number): Turn[] {
   const {scene, description, questions} = preliminary[set - 1].photo
   return makeTurns('preliminary', set, 2, questions.map(q => ({
-    ...q, visual: {kind: 'photo', scene, description},
+    ...q, phase: 'description' as const, phaseSeconds: rules.preliminary.phases.description,
+    visual: {kind: 'photo', scene, description},
   })))
 }
 
@@ -223,6 +215,7 @@ export function mockTurns(exam: Exam): Turn[] {
 }
 
 function buildExam(level: Level, set: number): Exam {
+  if (level === 'advanced' || level === 'proficiency') return higherExam(level, set)
   if (level === 'flyers') {
     const { title, cards, interview, metadata } = flyers[set - 1]
     return {level, set, title, metadata, turns: [
@@ -236,21 +229,31 @@ function buildExam(level: Level, set: number): Exam {
     const data = key[set - 1]
     return {level, set, title: data.title, metadata: data.metadata, turns: [
       ...makeTurns(level, set, 1, data.interview),
-      ...makeTurns(level, set, 2, [...discussion(data), ...data.followup]),
+      ...makeTurns(level, set, 2, [...discussion(data), ...data.followup].map((q, i) => {
+        const phase = i < data.discussion.length ? 'discussion' : 'followup'
+        return {...q, phase, phaseSeconds: rules.key.phases[phase]}
+      })),
     ]}
   }
   if (level === 'first') {
     const data = first[set - 1]
-    const pictures: Visual = {kind: 'comparison', scenes: data.comparison.scenes}
+    // The other candidate speaks about a different pair. The short reply
+    // must refer to that pair, including the cues used for practice feedback.
+    const peer = first[set % first.length].comparison
+    const clocks = rules.first.phases
     const board: Visual = {kind: 'discussion', question: data.question, items: data.items, icons: data.icons}
     return {level, set, title: data.title, metadata: data.metadata, turns: [
       ...makeTurns(level, set, 1, data.interview),
-      ...makeTurns(level, set, 2, data.comparison.questions.map((q, i): Question => ({
-        ...q, visual: pictures, phase: i === 0 ? 'comparison' : 'response', phaseSeconds: i === 0 ? 60 : 30,
-      }))),
-      ...makeTurns(level, set, 3, data.discussion.map((q, i): Question => ({
-        ...q, visual: board, phase: i < 4 ? 'discussion' : 'decision', phaseSeconds: i < 4 ? 120 : 60,
-      }))),
+      ...makeTurns(level, set, 2, [
+        {...data.comparison.questions[0], phase: 'comparison', phaseSeconds: clocks.comparison,
+          visual: {kind: 'comparison', scenes: data.comparison.scenes}},
+        {...peer.questions[1], phase: 'response', phaseSeconds: clocks.response,
+          partnerSpeech: peer.partnerSpeech, visual: {kind: 'comparison', scenes: peer.scenes}},
+      ]),
+      ...makeTurns(level, set, 3, data.discussion.map((q, i): Question => {
+        const phase = i < 4 ? 'discussion' : 'decision'
+        return {...q, visual: board, phase, phaseSeconds: clocks[phase]}
+      })),
       ...makeTurns(level, set, 4, data.followup),
     ]}
   }
@@ -263,7 +266,6 @@ function buildExam(level: Level, set: number): Exam {
   ]}
 }
 
-const levels: Level[] = ['flyers', 'key', 'preliminary', 'first']
 const exams = levels.flatMap(level => setNumbers(level).map(set => buildExam(level, set)))
 const turnBank = new Map(exams.flatMap(exam => {
   // The third story panel belongs to full mocks only. The second photo
@@ -301,12 +303,17 @@ export function quickTurns(exam: Exam, part: number): Turn[] {
       })
     }
   }
+  if (exam.level === 'advanced' || exam.level === 'proficiency') {
+    // Keep a complete exchange and at least one prompt from each timed phase.
+    if (turns.length <= 6) return turns
+    return turns.filter((turn, i) => i < 2 || turn.phase !== turns[i - 1]?.phase || i === turns.length - 1)
+  }
   if (exam.level === 'first' && part === 3) return [turns[0], turns[1], turns[3], turns[4], turns[5]]
   if (exam.level === 'preliminary' && part === 2) return photographs(exam.set)
   // Keep the invitation, the partner's concern and the final decision.
   if (turns[0]?.visual?.kind === 'discussion') {
     return exam.level === 'key'
-      ? [turns[0], turns[1], turns[2], turns[3], turns[5]]
+      ? [turns[0], turns[1], turns[2], turns[3], turns[5], turns.find(t => t.phase === 'followup')!]
       : [turns[0], turns[1], turns[2], turns[4], turns[5]]
   }
   return turns.slice(0, 4)
@@ -315,7 +322,7 @@ export function quickTurns(exam: Exam, part: number): Turn[] {
 export function nextTurn(turns: Turn[], index: number, answer: string, target = index + 1): Turn | undefined {
   const current = turns[index]
   const next = turns[target]
-  if (!next || !current || current.part !== next.part || next.visual || current.visual) return next
+  if (!next || !current || current.part !== next.part || current.phase !== next.phase || next.partnerSpeech || next.visual || current.visual) return next
   // Adjust the next interview question without replaying anything the child
   // said or altering the original question for future sessions.
   const words = answer.trim().split(/\s+/)

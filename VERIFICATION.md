@@ -1,34 +1,35 @@
 # SpeakUp verification
 
-This report describes the four-level speaking tutor. It records checks against the Next.js production server and a second, static Vite build served under `/Cambridge_English/`. Re-run the commands in [README.md](README.md) after changes.
+This report describes the six-level speaking tutor. It records checks against the Next.js production server and a second, static Vite build served under `/Cambridge_English/`. Re-run the commands in [README.md](README.md) after changes.
 
 ## What ran
 
-- `npm run lint`, `npm run typecheck`, `npm test` (60 tests), `npm run build` and `npm run test:e2e` (53 tests) passed. The production dependency audit found no known vulnerabilities.
+- `npm run lint`, `npm run typecheck`, `npm test` (71 tests), `npm run build` and `npm run test:e2e` (64 tests) passed.
 - `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test. The start URL and scope in the web app manifest resolved to the repository path and both home-screen icons decoded at their declared sizes.
-- Headless Chromium completed all 26 mocks with typed inputs. It checked HTTP and console errors on home, practice, progress, vocabulary, Flyers, KET, PET and FCE. The API tests checked missing configuration and intercepted provider responses. The server returned a configuration flag and a controlled 503 for a valid session request without a key.
-- [Earlier GitHub Pages deployment](https://github.com/foxicall/Cambridge_English/actions/runs/50428321507) succeeded. Chromium opened the live site, completed typed practice, tested navigation and decoded a B2 audio clip.
+- Headless Chromium completed all 32 mocks with typed inputs. It checked HTTP and console errors on home, practice, progress, vocabulary, Flyers, KET, PET, FCE, CAE and CPE. The API tests checked missing configuration and intercepted provider responses. The server returned a configuration flag and a controlled 503 for a valid session request without a key.
 - The production server listened on all IPv4 interfaces on port 3000. Both localhost and the machine's network address returned HTTP 200.
-- The only repository specification in `docs/` was [SPEAKING_TUTOR.md](docs/SPEAKING_TUTOR.md). Its park transfer activity, mock format, evidence rules, optional sources, interaction design, local privacy, habit recommendations and static build are mapped below. The timed Flyers mock uses the handbook’s five panels and five questions. Full practice has four panels and eight personal questions. Quick practice uses four panels. A worked card example precedes five facts per role.
+- [SPEAKING_TUTOR.md](docs/SPEAKING_TUTOR.md) governs warm-up transfer, the Flyers paper format, independent practice evidence, optional grown-up resources, private feedback and accessibility.
+- [cambridge-speaking-exam-rules.md](docs/cambridge-speaking-exam-rules.md) supplies level names, public routes, speaking parts, model handovers, clocks and criteria to the application through the generated rules file. The build syncs them and tests check the document against the generated file and all 32 sets.
 - The application uses generated illustrations, realistic synthetic B1 photo prompts and synthetic British audio. There is no recording of an actual child in the repository.
 
 ## Question bank and speech upgrade
 
 | Area | Files | Evidence |
 | --- | --- | --- |
-| Level floor and selection | `tests/drills.test.ts`, `src/lib/examRoute.ts`, `src/lib/drills.ts`, `src/data/exams/drills.json` | Only A2 Flyers, A2 Key, B1 Preliminary and B2 First. Tested 108 unique questions, all 36 level and topic combinations, rotation and saved history. |
-| Four complete tracks | `src/data/exams/flyers.json`, `src/data/exams/key.json`, `src/data/exams/preliminary.json`, `src/data/exams/first.json`, `tests/exam.test.ts` | Eight, eight, six and four sets respectively, with 491 full practice turns. B2 timed phases use 60, 30, 120 and 60 seconds. |
+| Level floor and selection | `tests/drills.test.ts`, `src/lib/examRoute.ts`, `src/lib/drills.ts`, `src/data/exams/drills.json` | Only A2 Flyers, KET, PET, FCE, CAE and CPE. Tested 162 unique questions, all 54 level and topic combinations, rotation and saved history. |
+| Six complete tracks | `src/data/exams/`, `tests/exam.test.ts`, `tests/rules.test.ts`, `tests/scoring.test.ts` | Eight, eight, six, four, three and three sets respectively, with 599 full practice turns. Checked phase changes, individual turn lengths and whole-performance requirements. |
+| CAE and CPE visuals | `src/components/illustrations/HigherTasks.tsx`, `tests/higher-art.test.ts`, `e2e/stage.spec.ts` | Checked three-scene choice, decision diagrams, progressive reveal of four images, topic cards and separate reading time. |
 | Artwork | `src/components/illustrations/MoreDifferences.tsx`, `src/components/illustrations/MoreStories.tsx`, `src/components/illustrations/Scenes.tsx`, `tests/scenes.test.ts` | Verified all eight Flyers scene pairs and story sequences, illustrated discussion tiles, six B1 scenes and four pairs for B2 comparison. The first three B1 sets also offer synthetic photos. |
 | Realtime and retry | `tests/realtime.test.ts`, `tests/api.test.ts`, `src/lib/voice/transcribe.ts` | Simulated an input stream, late events, exact final transcript, manual commit, connection loss, English hints and WebM/MP4 fallback. Invalid STT input returned 400. |
 | Android microphone check | `src/components/MicCheck.tsx`, `src/lib/voice/audio.ts`, `src/lib/voice/levels.ts`, `e2e/microphone.spec.ts` | Chromium at 360 × 616 with Pixel emulation. Delayed permission and quiet speech passed. Checked live meter visibility, explicit silence guidance, cancellation, retry, worklet fallback, hands-free recording and playback data. Tested both screens with a delayed synthetic spoken clip as Chromium’s audio input. Physical Android hardware remains unverified. |
 | Recovery after microphone access | `src/lib/voice/audio.ts`, `src/lib/voice/track.ts`, `src/lib/voice/recorder.ts`, `e2e/microphone.spec.ts` | Reproduced the startup error by preventing Web Audio from attaching to a live track. Verified direct track input and local MediaRecorder decoding independently, including a moving meter, an audible WAV and playback with no uploads. Tested one retry with a new stream, silence, cancellation and release when audio stops mid-check. |
 | Browser recognition | `src/lib/voice/recognition.ts`, `src/components/ParkMicrophone.tsx`, `e2e/park.spec.ts`, `e2e/stage.spec.ts` | Simulated interim and final results, adult opt-in and provider failure. Tested meter, mic release, local review, self-correction and absence of stored transcripts. |
 | Private coaching | `src/lib/scoring/recast.ts`, `src/app/api/examiner/route.ts`, `src/components/insights/Report.tsx` | Checked that examiner input retains exact recognised words, upgrades preserve meaning and saved summaries strip original speech. |
-| Bundled prompts | `scripts/voice/prompts.ts`, `tests/voice.test.ts` | Verified pack checksums and MP3 boundaries for 3,132 synthetic British English clips in 182 packs. |
+| Bundled prompts | `scripts/voice/prompts.ts`, `tests/voice.test.ts` | Verified pack checksums and MP3 boundaries for 4,195 synthetic British English clips in 270 packs. |
 
 ## Limits
 
-The live OpenAI service was unavailable without a configured key. Tests used synthetic microphone input, simulated Realtime events and intercepted HTTP responses. An attempted local WebRTC connection produced no ICE candidates in the cloud browser. Provider latency, speech accuracy, remote barge-in and pronunciation quality remain unverified. Automated accessibility checks cover selected states, not a certification. Test with assistive technology, actual devices, a supervised child and approved adult test audio before wider release. The examiner notes were reviewed, but YouTube denied access to the demonstration videos. The links remain optional. The [GitHub Pages site](https://foxicall.github.io/Cambridge_English/) serves the static version. OpenAI features require a separate Next.js host.
+The live OpenAI service was unavailable without a configured key. Tests used synthetic microphone input, simulated Realtime events and intercepted HTTP responses. An attempted local WebRTC connection produced no ICE candidates in the cloud browser. Provider latency, speech accuracy, remote barge-in and pronunciation quality remain unverified. Automated accessibility checks cover selected states, not a certification. Test with assistive technology, actual devices, a supervised child and approved adult test audio before wider release. Checked 12 titles and channel attribution in the YouTube embeds against the official preparation pages, examiner notes and extracts in the teaching guides. Full YouTube playback and caption tracks were unavailable. The [GitHub Pages site](https://foxicall.github.io/Cambridge_English/) serves the static version. OpenAI features require a separate Next.js host.
 
 ## 50-item checklist
 
@@ -36,14 +37,14 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 
 | # | Requirement | Implementation | Evidence |
 |---|---|---|---|
-| 1 | Four tracks | `src/lib/exam.ts` | Checked all four schedules and 26 complete typed mocks |
+| 1 | Six tracks | `src/lib/exam.ts` | Checked all six schedules and 32 complete typed mocks |
 | 2 | Six real differences | `src/components/illustrations/Differences.tsx` | Checked all 48 contrasts and child-only mock scenes |
 | 3 | Exchange roles | `src/data/exams/flyers.json`, `src/lib/exam.ts` | Checked both five-fact cards, intent and hidden answers |
 | 4 | Story | `src/components/illustrations/Stories.tsx` | Checked four practice and five mock panels, title, speakers and enlargement |
 | 5 | Adaptive personal questions | `src/lib/exam.ts` | Checked eight questions per Flyers practice set, five in a mock and follow-up branching |
-| 6 | Key interview and partner | `src/data/exams/key.json`, `src/components/illustrations/Tiles.tsx` | Checked partner role changes and five choices |
-| 7 | Preliminary parts | `src/data/exams/preliminary.json`, `src/components/stage/session.ts` | Checked photo, timer, decision and follow-up turns |
-| 8 | 26 sets and 108 quick drills | `src/app/practice/page.tsx`, `tests/exam.test.ts` | Checked all sets and each part's short drill |
+| 6 | KET interview and partner | `src/data/exams/key.json`, `src/components/illustrations/Tiles.tsx` | Checked partner role changes and five choices |
+| 7 | PET parts | `src/data/exams/preliminary.json`, `src/components/stage/session.ts` | Checked photo, timer, decision and follow-up turns |
+| 8 | 32 sets and 162 quick drills | `src/app/practice/page.tsx`, `tests/exam.test.ts` | Checked all sets and each part's short drill |
 | 9 | Criteria | `src/lib/scoring/rubric.ts`, `src/lib/server/assessor.ts` | Open for live audio review. Checked practice criteria and missing evidence. Scores have no official standing |
 | 10 | Three tiers | `src/components/stage/session.ts`, `src/lib/exam.ts` | Checked rephrase, choice and starter progression. Practice starts help after 6.6 seconds of waiting |
 | 11 | WebRTC and barge-in | `src/lib/voice/realtime.ts`, `src/app/api/realtime/session/route.ts` | Open for live service. Simulated data channel and cancellation tested |
@@ -84,8 +85,8 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 46 | Strict TypeScript and Zod | `tsconfig.json`, `src/lib/server/http.ts`, `tests/api.test.ts` | Checked strict types, five route contracts, limits, errors and secret isolation |
 | 47 | Functional integration | `e2e/audit.spec.ts`, `e2e/insights.spec.ts`, `e2e/stage.spec.ts` | Open for live service. All local browser flows passed. No production dependency on test doubles |
 | 48 | Server configuration | `.env.example`, `src/app/layout.tsx`, `render.yaml`, `vercel.json` | Checked no-key guidance. Static deployment verified. Render and Vercel configs supplied, untested |
-| 49 | Automated verification | `tests/exam.test.ts`, `tests/scoring.test.ts`, `tests/api.test.ts`, `package.json` | Checked lint, strict typing, 60 unit tests and production builds |
-| 50 | Runtime audit | `playwright.config.ts`, `e2e/audit.spec.ts`, `tests/static.mjs` | Checked core routes in Chromium, 53 production browser tests and static subpath smoke test |
+| 49 | Automated verification | `tests/exam.test.ts`, `tests/scoring.test.ts`, `tests/api.test.ts`, `package.json` | Checked lint, strict typing, unit tests and production builds |
+| 50 | Runtime audit | `playwright.config.ts`, `e2e/audit.spec.ts`, `tests/static.mjs` | Checked core routes in Chromium, production browser tests and static subpath smoke test |
 
 ## Release file list
 
@@ -99,6 +100,7 @@ AGENTS.md
 README.md
 VERIFICATION.md
 docs/SPEAKING_TUTOR.md
+docs/cambridge-speaking-exam-rules.md
 e2e/audit.spec.ts
 e2e/insights.spec.ts
 e2e/microphone.spec.ts
@@ -113,6 +115,7 @@ playwright.config.ts
 postcss.config.mjs
 public/adventures.webp
 public/first.webp
+public/higher-levels.webp
 public/manifest.webmanifest
 public/mark.svg
 public/painting.webp
@@ -121,41 +124,59 @@ public/robot.webp
 public/speakup-192.png
 public/speakup-512.png
 public/speech/00662276c96e.bin
+public/speech/016d9e553a86.bin
 public/speech/018268a96e9e.bin
 public/speech/02f896c39037.bin
 public/speech/034b8aa866f3.bin
+public/speech/045d4e020324.bin
 public/speech/059cf3029efb.bin
+public/speech/06266af17317.bin
 public/speech/0762848786bb.bin
 public/speech/07ddc59dcdbf.bin
+public/speech/07f3a898eea2.bin
+public/speech/0b880d1633c3.bin
+public/speech/0c4e1f139c11.bin
 public/speech/0e76d75bd37d.bin
+public/speech/0e8685c28cf9.bin
 public/speech/0ec615fffa0a.bin
 public/speech/0ecf863e0233.bin
 public/speech/0efacd964446.bin
 public/speech/1025ace1cbd6.bin
+public/speech/10292c27ad41.bin
 public/speech/116c744c616e.bin
 public/speech/118d9363a1d7.bin
+public/speech/11a9b18127b5.bin
 public/speech/12c8605c50c3.bin
 public/speech/12d0fbce64ec.bin
 public/speech/1302fc80ea59.bin
+public/speech/139af2b8fad0.bin
 public/speech/13c8189999f4.bin
 public/speech/15cb6e54edd7.bin
 public/speech/17cbd9ff1c5d.bin
 public/speech/19d740ae122c.bin
 public/speech/1a8e594a50f3.bin
+public/speech/1d9db66ef2e0.bin
 public/speech/1df2b7bc66d1.bin
+public/speech/1ec22bc8feee.bin
 public/speech/1f0c19759e96.bin
+public/speech/2053bc8b0b61.bin
 public/speech/205ae1f22d28.bin
 public/speech/20a39c999611.bin
+public/speech/2389a8ca5014.bin
 public/speech/23caf070add7.bin
 public/speech/24fa61ca3265.bin
+public/speech/2507cf10ff65.bin
 public/speech/266d37732d0e.bin
 public/speech/26eb198239cf.bin
 public/speech/295c4963f424.bin
 public/speech/2975fbe3d900.bin
+public/speech/2978b6216803.bin
 public/speech/2a1971e77e75.bin
+public/speech/2cfbfa7d3a81.bin
 public/speech/2dd0b5448abd.bin
 public/speech/2e7bc621baf4.bin
 public/speech/302290632f4c.bin
+public/speech/32452848bc0d.bin
 public/speech/32e2fe690c73.bin
 public/speech/32f95400c61c.bin
 public/speech/3361ca5c93c3.bin
@@ -163,14 +184,14 @@ public/speech/3444572e0608.bin
 public/speech/34a17a576a00.bin
 public/speech/34da7241e935.bin
 public/speech/3503eeb2f78f.bin
-public/speech/35299808fbfb.bin
 public/speech/35cdc78be4f4.bin
 public/speech/365388fd01ce.bin
+public/speech/3822f3869454.bin
 public/speech/3a28f7f97500.bin
 public/speech/3c15bfde30a7.bin
 public/speech/406b213057de.bin
+public/speech/407dc2e2f8ad.bin
 public/speech/4091a330f541.bin
-public/speech/41128990a22b.bin
 public/speech/419ccb9e5365.bin
 public/speech/4229b54159ab.bin
 public/speech/431a97d9cdf3.bin
@@ -183,6 +204,10 @@ public/speech/47bcb6544267.bin
 public/speech/4813d4bbed32.bin
 public/speech/48b594a50d29.bin
 public/speech/49a41cacbb3b.bin
+public/speech/49c0ded5d81d.bin
+public/speech/4a98a8ad1645.bin
+public/speech/4b401bb594bd.bin
+public/speech/4c1e37ec75f7.bin
 public/speech/4edb30616f72.bin
 public/speech/51dc3d0dc0bd.bin
 public/speech/5218d64e73b5.bin
@@ -193,6 +218,9 @@ public/speech/544f22e6bbd2.bin
 public/speech/55556b7701b0.bin
 public/speech/55a7aabb9692.bin
 public/speech/55c0ea56f730.bin
+public/speech/593e5d73116c.bin
+public/speech/5ada071fbd26.bin
+public/speech/5bec782f9ddb.bin
 public/speech/5fa5f91fb349.bin
 public/speech/604d1a1ce720.bin
 public/speech/61216cde423c.bin
@@ -204,22 +232,33 @@ public/speech/62843fbe73c8.bin
 public/speech/62b3d7ea783b.bin
 public/speech/6429a670b138.bin
 public/speech/6577e35c3f0f.bin
+public/speech/675be9ac2733.bin
+public/speech/6886981e7429.bin
+public/speech/690043550034.bin
 public/speech/6a7177906887.bin
 public/speech/6b502043617a.bin
 public/speech/6b8690d2c7ae.bin
 public/speech/6da1f16546a7.bin
+public/speech/6dc70f7de500.bin
+public/speech/6f15e722289d.bin
+public/speech/6f34ae00ffe4.bin
 public/speech/70f3ef162a7b.bin
-public/speech/711751f6896a.bin
 public/speech/71dcd81c6e93.bin
+public/speech/7396cfd60cff.bin
+public/speech/7404355aecac.bin
 public/speech/752ed498daaa.bin
 public/speech/755ae85b7cc1.bin
 public/speech/76e256231c7b.bin
+public/speech/770283889747.bin
 public/speech/772b62b7c67f.bin
 public/speech/7738b947d041.bin
+public/speech/785da52008a9.bin
 public/speech/786dec2396ac.bin
 public/speech/78a5afc24cea.bin
+public/speech/7be7e21d0cf8.bin
 public/speech/7c8fd3cfedc2.bin
-public/speech/7c9ac69789ee.bin
+public/speech/7c906245d475.bin
+public/speech/7e86762233c6.bin
 public/speech/802daac6ff8a.bin
 public/speech/80a1e33c5686.bin
 public/speech/812d38fa9fbb.bin
@@ -228,62 +267,104 @@ public/speech/83251089a6b7.bin
 public/speech/83afd2f73ad5.bin
 public/speech/83c7256ffe18.bin
 public/speech/864f095e84e7.bin
+public/speech/86b49677d525.bin
 public/speech/898c65a70bcd.bin
+public/speech/89f5564be633.bin
+public/speech/8a6e581b5c20.bin
 public/speech/8ba4a076849c.bin
-public/speech/8bfd3bef61f7.bin
+public/speech/8c2daf25006c.bin
 public/speech/8cc6ef626dd8.bin
+public/speech/8d5d26ad72e8.bin
+public/speech/902e8e6cade4.bin
 public/speech/9082d4711d49.bin
 public/speech/916017e4f8cf.bin
+public/speech/9333823f8a12.bin
 public/speech/94bb6a99607d.bin
 public/speech/94ee3b75054d.bin
 public/speech/95a1cc320d1b.bin
 public/speech/95b986b0778e.bin
 public/speech/9616f93e7462.bin
+public/speech/9627522fabfd.bin
 public/speech/99b86bae952f.bin
 public/speech/9b6603fbe84f.bin
+public/speech/9b71d783f12f.bin
+public/speech/9b87cd9f7ee3.bin
 public/speech/9c1348476743.bin
 public/speech/9ec97a757e0c.bin
+public/speech/9edc31920781.bin
 public/speech/9efd5556c238.bin
 public/speech/CREDITS.txt
+public/speech/a014a65198e2.bin
 public/speech/a03bdb1cb0c5.bin
+public/speech/a0b211fea9e7.bin
 public/speech/a0d0ff5ff599.bin
 public/speech/a3a4c038d9b9.bin
+public/speech/a3b622b2e8e5.bin
+public/speech/a4bcb413f48c.bin
+public/speech/a514873f2ea9.bin
 public/speech/a99ec8b709f4.bin
+public/speech/ab3141b2d903.bin
 public/speech/af26acc55c09.bin
 public/speech/af4df6b37951.bin
-public/speech/b02b7934baca.bin
-public/speech/b0e1fd8c1a95.bin
 public/speech/b0ea16ff5bc6.bin
 public/speech/b10ff0269010.bin
+public/speech/b188c3184a48.bin
+public/speech/b343b66af9c7.bin
+public/speech/b45ec65aca44.bin
+public/speech/b559e1354dcf.bin
+public/speech/b55c976cf4a4.bin
 public/speech/b74ad156f1eb.bin
+public/speech/b864c09cdeff.bin
+public/speech/b894a46bbac4.bin
 public/speech/bb4e3485d634.bin
 public/speech/bcc69d4e55aa.bin
 public/speech/bd1a688530b3.bin
+public/speech/bed669e7812b.bin
+public/speech/bef2aab32941.bin
+public/speech/bf2813eab595.bin
 public/speech/c04ec6b478ca.bin
 public/speech/c0dc330270f1.bin
 public/speech/c1782583aa49.bin
 public/speech/c2fe1fae5d37.bin
+public/speech/c37348a3c60c.bin
 public/speech/c55fdec3f742.bin
 public/speech/c5919dc60f24.bin
+public/speech/c62e73572891.bin
+public/speech/c63bc1b3b1ed.bin
 public/speech/c82e9ead53c7.bin
+public/speech/c840a557643b.bin
 public/speech/cb88e421e99b.bin
+public/speech/cbc986ead238.bin
 public/speech/cc05d51cf4c0.bin
 public/speech/cc303a881e24.bin
+public/speech/cedb2b347455.bin
+public/speech/cf26d62fa824.bin
+public/speech/d136c2143ae2.bin
 public/speech/d2a8ddb07838.bin
 public/speech/d4d155c97098.bin
+public/speech/d52a7cc91a9b.bin
 public/speech/d5b0ff50025f.bin
+public/speech/d623f3dace04.bin
 public/speech/d70c9daac8c5.bin
+public/speech/d9a77adf67aa.bin
 public/speech/d9e5d068a734.bin
 public/speech/da0eb5624d9d.bin
 public/speech/da71e9b82b86.bin
 public/speech/dce334d6d5bf.bin
 public/speech/dd7d718384ed.bin
 public/speech/df25b7407f75.bin
+public/speech/df4939f1e06f.bin
 public/speech/dfd536751e53.bin
 public/speech/e00fbebba82d.bin
+public/speech/e064a0734ee2.bin
 public/speech/e2a5a53c41e0.bin
+public/speech/e371a31d4c72.bin
 public/speech/e386b211dfa7.bin
-public/speech/e8d17452f8aa.bin
+public/speech/e496059da9cd.bin
+public/speech/e5b56d581aad.bin
+public/speech/e6ac6b0aa059.bin
+public/speech/e777779862c5.bin
+public/speech/e7d718f58d1a.bin
 public/speech/e9514ef25e3e.bin
 public/speech/e97ae0d6472d.bin
 public/speech/e9826c57c2e3.bin
@@ -292,18 +373,29 @@ public/speech/ed4bb5de018d.bin
 public/speech/ed7775a57627.bin
 public/speech/ed94d26a8eb1.bin
 public/speech/efc9be5da483.bin
+public/speech/f0250f1bff09.bin
+public/speech/f0b65b8eed41.bin
+public/speech/f1914a2f8ae6.bin
 public/speech/f1a5c107f27c.bin
 public/speech/f3a7d6025202.bin
 public/speech/f4ad348e03a0.bin
+public/speech/f55b66397043.bin
 public/speech/f586f6a3fa43.bin
 public/speech/f6483d5070ad.bin
+public/speech/f82487249abc.bin
 public/speech/f8c2493939c4.bin
+public/speech/f8dc0274da63.bin
+public/speech/fa0db8f0c372.bin
 public/speech/fc0678ab2d43.bin
 public/speech/fc76b8441281.bin
 public/speech/fcd825bac514.bin
 public/speech/fcdd111f1775.bin
+public/speech/fd3a941db0cc.bin
+public/speech/fdc297296475.bin
 public/speech/feb2ee2968ec.bin
+public/speech/ffac8ef504dd.bin
 render.yaml
+scripts/sync-rules.mjs
 scripts/voice/generate.py
 scripts/voice/prompts.ts
 src/app/api/evaluate/route.ts
@@ -323,6 +415,8 @@ src/app/progress/page.tsx
 src/app/vocabulary/page.tsx
 src/components/Exam.tsx
 src/components/Header.tsx
+src/components/LevelSelect.module.css
+src/components/LevelSelect.tsx
 src/components/MicCheck.tsx
 src/components/ParkLesson.tsx
 src/components/ParkMicrophone.tsx
@@ -330,10 +424,17 @@ src/components/SkillHistory.tsx
 src/components/illustrations/ClubTiles.tsx
 src/components/illustrations/Differences.tsx
 src/components/illustrations/Drawing.tsx
+src/components/illustrations/Figures.tsx
+src/components/illustrations/HigherScenes.tsx
+src/components/illustrations/HigherTasks.module.css
+src/components/illustrations/HigherTasks.tsx
+src/components/illustrations/Indoors.tsx
+src/components/illustrations/Landscapes.tsx
 src/components/illustrations/MoreDifferences.tsx
 src/components/illustrations/MoreStories.tsx
 src/components/illustrations/Objects.tsx
 src/components/illustrations/ParkScene.tsx
+src/components/illustrations/Performance.tsx
 src/components/illustrations/Pictures.module.css
 src/components/illustrations/Pupil.tsx
 src/components/illustrations/Scenes.tsx
@@ -354,17 +455,22 @@ src/components/park.css
 src/components/stage/index.tsx
 src/components/stage/session.ts
 src/components/stage/stage.css
+src/data/exams/advanced.json
 src/data/exams/drills.json
 src/data/exams/first.json
 src/data/exams/flyers.json
 src/data/exams/key.json
 src/data/exams/preliminary.json
+src/data/exams/proficiency.json
+src/data/speaking-rules.json
 src/lib/drills.ts
 src/lib/exam.ts
 src/lib/examRoute.ts
 src/lib/habits.ts
+src/lib/higher.ts
 src/lib/progress.ts
 src/lib/retell.ts
+src/lib/rules.ts
 src/lib/scoring/index.ts
 src/lib/scoring/local.ts
 src/lib/scoring/recast.ts
@@ -395,9 +501,11 @@ tests/api.test.ts
 tests/drills.test.ts
 tests/exam.test.ts
 tests/habits.test.ts
+tests/higher-art.test.ts
 tests/history.test.ts
 tests/progress.test.ts
 tests/realtime.test.ts
+tests/rules.test.ts
 tests/scenes.test.ts
 tests/scoring.test.ts
 tests/static.mjs

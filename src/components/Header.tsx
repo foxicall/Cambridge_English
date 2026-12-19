@@ -6,7 +6,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BookOpen, ChartNoAxesColumn, Check, ChevronDown, Pencil, Plus, Settings, X } from 'lucide-react'
 import { useStore } from '@/lib/store'
-import { avatars, levels, levelNames } from '@/lib/progress'
+import { avatars } from '@/lib/progress'
+import { levelNames } from '@/lib/rules'
+import LevelSelect from './LevelSelect'
 import type { Level, Profile, Preferences } from '@/lib/types'
 
 function Sheet({title,close,children}:{title:string;close:()=>void;children:ReactNode}) {
@@ -77,7 +79,7 @@ function ProfileMenu() {
       <Avatar name={profile.avatar} /><ChevronDown size={18}/>
     </button>
     {open && <Sheet title={editing ? editing.id ? 'Edit profile' : 'New profile' : 'Who’s practising?'} close={close}>
-      {editing ? <form key={editing.id ?? 'new'} className="grid gap-4" onSubmit={e => {
+      {editing ? <form key={editing.id ?? 'new'} className="grid grid-cols-1 gap-4" onSubmit={e => {
         e.preventDefault()
         const form = new FormData(e.currentTarget)
         saveProfile({name:String(form.get('nickname')).trim(), avatar:editing.avatar!, level:form.get('level') as Level},editing.id)
@@ -93,7 +95,7 @@ function ProfileMenu() {
           </div>
         </fieldset>
         <label>Target level
-          <select className="block w-full" name="level" defaultValue={editing.level}>{levels.map(l => <option key={l} value={l}>{levelNames[l]}</option>)}</select>
+          <LevelSelect level={editing.level ?? 'flyers'} onChange={level => setEditing({...editing, level})}/>
         </label>
         <button className="primary">Save profile</button>
         {editing.id && profiles.length > 1 && <button type="button" onClick={() => {

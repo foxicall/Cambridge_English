@@ -4,10 +4,14 @@ import { test } from 'node:test'
 import { drillHref, drills, findDrill, nextDrill, selection, topics } from '../src/lib/drills'
 import { findTurn, setCounts } from '../src/lib/exam'
 import { examRoute } from '../src/lib/examRoute'
+import { rules } from '../src/lib/rules'
 import { backupSchema, initialBackup, levelNames, levels } from '../src/lib/progress'
 
 test('A2 Flyers is the floor for every lesson and standalone question', () => {
-  assert.deepEqual(levelNames, {flyers:'A2 Flyers', key:'A2 Key', preliminary:'B1 Preliminary', first:'B2 First'})
+  assert.deepEqual(levelNames, {
+    flyers:'A2 Flyers', key:'KET — A2 Key for Schools', preliminary:'PET — B1 Preliminary for Schools',
+    first:'FCE — B2 First for Schools', advanced:'CAE — C1 Advanced', proficiency:'CPE — C2 Proficiency',
+  })
   const folder = 'src/data/exams/'
   const files = readdirSync(folder, {recursive:true, encoding:'utf8'}).filter(f => f.endsWith('.json'))
   assert.deepEqual(files.sort(), [...levels,'drills'].map(id => id+'.json').sort())
@@ -24,7 +28,7 @@ test('A2 Flyers is the floor for every lesson and standalone question', () => {
 
 test('every topic has at least three original, playable questions per level', () => {
   assert.deepEqual(topics,['School','Travel','Hobbies','Science & Tech','Environment','Food','Sports','Holidays','Future Plans'])
-  assert.ok(drills.length >= 100)
+  assert.ok(drills.length >= 162)
   assert.equal(new Set(drills.map(q => q.id)).size, drills.length)
   assert.equal(new Set(drills.map(q => q.prompt.toLowerCase().trim())).size, drills.length)
   for (const level of levels) for (const topic of topics) assert.ok(selection(level,topic).length >= 3)
@@ -36,8 +40,9 @@ test('every topic has at least three original, playable questions per level', ()
     assert.ok(q.prompt.split(/\s+/).length >= 6, q.prompt)
     assert.ok(q.model.split(/\s+/).length >= 8, q.model)
     assert.ok(q.words.length >= 3 && q.starters.length >= 2 && q.choice && q.rephrase)
-    const url = new URL(drillHref(q,q.topic),'https://example.org')
-    const route = examRoute(q.level,Object.fromEntries(url.searchParams))
+    const url: URL = new URL(drillHref(q,q.topic),'https://example.org')
+    assert.equal(url.pathname, '/exam/'+rules[q.level].slug)
+    const route = examRoute(rules[q.level].slug,Object.fromEntries(url.searchParams))
     assert.equal(route?.topic, q.topic)
     assert.equal(route?.drill, q)
   }
@@ -67,7 +72,7 @@ test('topic and mixed drills share history and exhaust the pool before repeating
 })
 
 test('aliases reach the last mock and cannot load a drill from another level', () => {
-  for (const [index,alias] of ['flyers','ket','pet','fce'].entries()) {
+  for (const [index,alias] of ['flyers','ket','pet','fce','cae','cpe'].entries()) {
     const level = levels[index]
     const set = setCounts[level]
     assert.deepEqual(examRoute(alias,{mode:'exam',set:String(set)}),{level,set,mode:'exam',part:undefined})

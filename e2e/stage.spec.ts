@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { getExam } from '../src/lib/exam'
+import { rules } from '../src/lib/rules'
 import { storageKey } from '../src/lib/progress'
 
 function button(page: Page, name: string) {
@@ -14,7 +15,9 @@ async function microphone(page: Page) {
       const context = new AudioContext()
       const tone = context.createOscillator()
       const dest = context.createMediaStreamDestination()
-      tone.connect(dest)
+      const volume = context.createGain()
+      tone.connect(volume).connect(dest)
+      Object.defineProperty(document, 'micGain', { configurable: true, value: volume.gain })
       tone.start()
       await context.resume()
       const track = dest.stream.getAudioTracks()[0]
@@ -77,10 +80,13 @@ test('practice with keys, a repetition, a hint and a fresh transfer item', async
   ])
 })
 
-test('a complete Key mock changes roles and keeps coaching hidden', async ({ page }) => {
-  await open(page, 'key?mode=exam&set=2')
+test('a complete KET mock changes roles and keeps coaching hidden', async ({ page }) => {
+  await open(page, 'ket?mode=exam&set=2')
   await button(page, 'Type').click()
   await button(page, 'Start exam').click()
+  await typeAnswer(page, 'I’m sorry, would you mind repeating the question, please?')
+  await expect(page.getByRole('textbox')).toHaveValue('')
+  await expect(page.getByRole('log')).not.toContainText('repeating the question')
   const { turns } = getExam('key', 2)
   for (const [i, turn] of turns.entries()) {
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(i + 1))
@@ -97,7 +103,7 @@ test('partner review works after microphone denial without any AI requests', asy
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError') }
   })
-  await open(page, 'preliminary?part=2&set=1')
+  await open(page, 'pet?part=2&set=1')
   await button(page, 'Check microphone').click()
   await expect(page.getByRole('alert').filter({ hasText: /allow microphone/i })).toBeVisible()
   await button(page, 'Practise with someone').click()
@@ -244,13 +250,14 @@ test('browser opt-in, live meter, interim and final speech, then private recover
   expect(calls).toEqual([])
 })
 
-test('B2 First mock changes timer for each picture and collaborative task phase', async ({ page }) => {
+test('FCE mock changes timer for each picture and collaborative task phase', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
   await open(page, 'fce?mode=exam')
   const sets = page.getByRole('combobox', { name: 'Choose a test set' })
   await expect(sets.getByRole('option')).toHaveCount(4)
   await sets.selectOption('4')
   await expect(sets).toHaveValue('4')
+  await expect(page).toHaveURL(/\/exam\/fce\?mode=exam&set=4$/)
   await button(page, 'Type').click()
   await button(page, 'Start exam').click()
   const phases = new Set<string>()
@@ -260,7 +267,7 @@ test('B2 First mock changes timer for each picture and collaborative task phase'
     if (turn.phase && !phases.has(turn.phase)) {
       phases.add(turn.phase)
       const timer = page.getByRole('timer')
-      const label = { comparison: 'Compare', response: 'Respond', discussion: 'Discuss', decision: 'Decide' }
+      const label: Record<string, string> = { comparison: 'Compare', response: 'Respond', discussion: 'Discuss', decision: 'Decide' }
       await expect(timer).toContainText(label[turn.phase])
       const time = (await timer.innerText()).match(/(\d+):(\d+)/)
       const remaining = Number(time?.[1]) * 60 + Number(time?.[2])
@@ -274,9 +281,9 @@ test('B2 First mock changes timer for each picture and collaborative task phase'
   await expect(button(page, 'Print report')).toBeVisible()
 })
 
-test('B2 First drill completes exactly one practice question and stores its reference', async ({ page }) => {
+test('FCE drill completes exactly one practice question and stores its reference', async ({ page }) => {
   const id = 'first-drill-1'
-  await open(page, 'first?drill=' + id)
+  await open(page, 'fce?drill=' + id)
   await expect(page.getByRole('combobox', { name: 'Choose a test set' })).toHaveCount(0)
   await button(page, 'Type').click()
   await button(page, 'Start practice').click()
@@ -290,4 +297,101 @@ test('B2 First drill completes exactly one practice question and stores its refe
   expect(session).toMatchObject({ level: 'first', mode: 'practice', variant: 'drill', drillId: id })
   expect(session.observations).toHaveLength(1)
   expect(session.observations[0].turnId).toBe(id)
+})
+
+for (const [level, expected] of [
+  ['advanced', ['comparison', 'response', 'discussion', 'decision']],
+  ['proficiency', ['reaction', 'discussion', 'longTurn', 'comment', 'response', 'followup']],
+] as const) {
+  const ruleset = rules[level]
+  test(ruleset.code + ' keeps exam handovers separate from the partner and candidate clocks', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await open(page, ruleset.slug + '?mode=exam&set=1')
+    await expect(page.getByText(ruleset.label, { exact: true })).toBeVisible()
+    const plan = page.locator('details.sp-plan')
+    await plan.locator('summary').click()
+    await expect(plan).toContainText(ruleset.pair + ' per pair')
+    await expect(plan).toContainText(ruleset.group)
+    await expect(plan.getByRole('listitem')).toHaveCount(ruleset.partNames.length)
+    await noOverflow(page)
+    await button(page, 'Type').click()
+    await button(page, 'Start exam').click()
+    const log = page.getByRole('log')
+    const phases = new Set<string>()
+    const { turns } = getExam(level, 1)
+    for (const [i, turn] of turns.entries()) {
+      await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(i + 1))
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(ruleset.partNames[turn.part - 1])
+      await expect(button(page, 'Help me start')).toHaveCount(0)
+      if (turn.part !== turns[i - 1]?.part) {
+        await expect(log).toContainText(ruleset.frames[turn.part - 1])
+      }
+      if (turn.partnerSpeech) {
+        const partner = log.locator('p').filter({ hasText: turn.partnerSpeech.slice(0, 30) })
+        await expect(partner).toContainText('Simulated partner')
+        await expect(button(page, 'Hear partner again')).toBeVisible()
+        await expect(log.locator('p').last()).toContainText(turn.prompt)
+      }
+      if (turn.phase && !phases.has(turn.phase)) {
+        phases.add(turn.phase)
+        const clock = (await page.getByRole('timer').innerText()).match(/(\d+):(\d+)/)
+        const remaining = Number(clock?.[1]) * 60 + Number(clock?.[2])
+        const limit = ruleset.phases[turn.phase]
+        expect(remaining).toBeLessThanOrEqual(limit)
+        expect(remaining).toBeGreaterThan(limit - 5)
+        await noOverflow(page)
+      }
+      if (turn.phase === 'comparison') {
+        await button(page, 'Picture 1').click()
+        await button(page, 'Picture 3').press('Enter')
+        await expect(page.getByText('Comparing pictures 1 and 3')).toBeVisible()
+      }
+      if (turn.phase === 'longTurn') await expect(button(page, 'Enlarge card')).toBeVisible()
+      await typeAnswer(page, turn.model)
+    }
+    expect([...phases]).toEqual(expected)
+    await expect(button(page, 'Print report')).toBeVisible()
+  })
+}
+
+test('CPE thinking time is separate and the time limit preserves an unfinished answer', async ({ page }) => {
+  // A caption-only run lets the clock move independently of audio playback.
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'AudioContext', { value: undefined })
+    Object.defineProperty(window, 'speechSynthesis', { value: undefined })
+  })
+  await page.clock.install()
+  await open(page, 'cpe?mode=exam&set=1')
+  await button(page, 'Type').click()
+  await button(page, 'Start exam').click()
+  for (const turn of getExam('proficiency', 1).turns.filter(turn => turn.part < 3))
+    await typeAnswer(page, turn.model)
+  const timer = page.getByRole('timer')
+  await expect(button(page, 'Start now')).toBeVisible()
+  await page.clock.fastForward(5000)
+  await expect(timer).toContainText('2:00')
+  await button(page, 'Start now').click()
+  const answer = page.getByRole('textbox')
+  const draft = 'My view is that we cannot make a fair decision without considering the consequences.'
+  await answer.fill(draft)
+  await page.clock.fastForward(121000)
+  await expect(timer).toContainText('Finish your turn')
+  await expect(answer).toHaveValue(draft)
+  await answer.press('Enter')
+  await expect(timer).toContainText('Comment')
+})
+
+test('PET long turn can wait through a pause for an explicit end to the recording', async ({ page }) => {
+  await microphone(page)
+  await open(page, 'pet?part=2&set=1')
+  await button(page, 'Check microphone').click()
+  await button(page, 'Start practice').click()
+  await page.getByRole('checkbox', { name: /Keep recording through pauses/ }).check()
+  await expect(button(page, 'I’m done')).toBeVisible({ timeout: 20000 })
+  await page.waitForTimeout(700)
+  await page.evaluate(() => { Reflect.get(document, 'micGain').value = 0 })
+  await page.waitForTimeout(2700)
+  await expect(button(page, 'I’m done')).toBeVisible()
+  await button(page, 'I’m done').click()
+  await expect(page.getByLabel('Listen to your recording')).toHaveAttribute('src', /^blob:/)
 })

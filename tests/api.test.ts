@@ -1,5 +1,7 @@
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
+import { getExam } from '../src/lib/exam'
+import { levels, rules } from '../src/lib/rules'
 import { GET, POST as realtime } from '../src/app/api/realtime/session/route'
 import { POST as stt } from '../src/app/api/stt/route'
 import { POST as tts } from '../src/app/api/tts/route'
@@ -241,8 +243,10 @@ test('B2 First drill answers use the advanced rubric and reject unrelated genera
   const response = await evaluate(request({ level: 'first', answers: [speech] }))
   assert.equal(response.status, 200)
   const report = await response.json()
-  assert.equal(report.criteria[3].name, 'Discourse Management')
-  assert.equal(report.criteria[1].score, null)
+  assert.equal(report.criteria[1].name, 'Discourse Management')
+  assert.equal(report.criteria[2].score, null)
+  assert.equal(report.criteria[4].score, null)
+  assert.equal(report.score, null)
   assert.deepEqual(report.upgrades, [])
   const body = JSON.parse(provider.mock.calls.at(-1)!.arguments[1]!.body as string)
   assert.match(body.messages[0].content, /B2 First for Schools/)
@@ -266,4 +270,58 @@ test('B2 photo feedback has the reviewed descriptions of both pictures', async t
   assert.equal(task.phase, 'comparison')
   assert.equal(task.scene.length, 2)
   assert.ok(task.scene.every((text: string) => text.length > 10))
+})
+
+test('all six assessment contracts enforce the official labels, rating order and evidence limits', async t => {
+  key(t, 'example')
+  const provider = t.mock.method(globalThis, 'fetch', async () => new Response(null))
+  for (const level of levels) {
+    const rule = rules[level]
+    const turns = getExam(level, 1).turns
+    const answers = turns.map(turn => ({ ...answer, part: turn.part, turnId: turn.id, text: turn.model }))
+    const content = JSON.stringify({
+      criteria: rule.criteria.map(name => ({ name, score: name === 'Global Achievement' ? 1 : 4, note: 'You linked your ideas.' })),
+      strengths: ['You gave a reason.'], tips: ['Give a second example.'],
+      parts: rule.partNames.map((_, index) => ({ part: index + 1, score: 4 })),
+      upgrades: [], vocabulary: [], suggestions: ['evidence', 'choice', 'reason'],
+    })
+    provider.mock.mockImplementationOnce(async () => Response.json({ choices: [{ message: { content } }] }))
+    const response = await evaluate(request({ level, answers }))
+    assert.equal(response.status, 200, level)
+    const report = await response.json()
+    assert.deepEqual(report.criteria.map((item: { name: string }) => item.name), rule.criteria)
+    assert.equal(report.criteria[rule.criteria.indexOf('Pronunciation')].score, null)
+    if (level !== 'flyers') assert.equal(report.criteria.at(-1).score, 1)
+    assert.equal(report.score, 4)
+    const body = JSON.parse(provider.mock.calls.at(-1)!.arguments[1]!.body as string)
+    assert.ok(body.messages[0].content.includes(rule.label))
+    assert.ok(body.messages[0].content.includes(rule.minScore + ' to ' + rule.maxScore))
+  }
+})
+
+test('CAE and CPE cues are bound to reviewed tasks, timers and the other speaker', async t => {
+  key(t, 'example')
+  const reply = { feedback: 'You linked two ideas.', requestedFact: false, retry: false }
+  const provider = t.mock.method(globalThis, 'fetch', async () => Response.json({
+    choices: [{ message: { content: JSON.stringify(reply) } }],
+  }))
+  for (const level of ['advanced', 'proficiency'] as const) {
+    const turns = getExam(level, 1).turns
+    for (const turn of turns.filter(item => ['comparison', 'response', 'longTurn'].includes(item.phase ?? ''))) {
+      const speech = { ...answer, turnId: turn.id, part: turn.part, text: turn.model }
+      const response = await examiner(request({ mode: 'practice', answer: speech }))
+      assert.equal(response.status, 200)
+      const messages = JSON.parse(provider.mock.calls.at(-1)!.arguments[1]!.body as string).messages
+      const context = JSON.parse(messages[1].content)
+      assert.ok(messages[0].content.includes(rules[level].label))
+      assert.ok(messages[0].content.includes(rules[level].frames[turn.part - 1]))
+      assert.equal(context.targetSeconds, rules[level].phases[turn.phase!])
+      assert.equal(context.partnerSpeech, turn.partnerSpeech)
+      assert.equal(context.response, turn.model)
+      assert.equal(context.prompt, turn.prompt)
+      if (turn.phase === 'comparison') assert.equal(context.scene.scenes.length, 3)
+      if (turn.phase === 'longTurn') assert.equal(context.scene.optionalPoints.length, 3)
+    }
+  }
+  assert.ok(provider.mock.callCount() >= 4)
 })

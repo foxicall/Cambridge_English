@@ -1,3 +1,4 @@
+import { levelFromSlug } from './rules'
 import { findDrill, type Drill } from './drills'
 import { partNames, setNumbers, type Level, type Mode } from './exam'
 
@@ -6,8 +7,8 @@ type ExamRoute = { level: Level; mode: Mode; set: number; part?: number; drill?:
 
 /** Accept familiar exam aliases on both Next and GitHub Pages. */
 export function examRoute(slug: string, query: Query): ExamRoute | undefined {
-  const level = slug === 'ket' ? 'key' : slug === 'pet' ? 'preliminary' : slug === 'fce' ? 'first' : slug
-  if (level !== 'flyers' && level !== 'key' && level !== 'preliminary' && level !== 'first') return
+  const level = levelFromSlug(slug)
+  if (!level) return
   if (query.drill !== undefined) {
     const drill = typeof query.drill === 'string' && findDrill(query.drill)
     if (!drill || drill.level !== level) return

@@ -8,6 +8,10 @@ export function retellPrompt(turn: Turn) {
       return 'Listen to this detail. ' + turn.expected + ' Tell me what is different. ' + prompt
     case 'comparison':
       return 'First picture. ' + visual.scenes[0].description + ' Second picture. ' + visual.scenes[1].description + ' ' + prompt
+    case 'selection':
+      return visual.scenes.map((item, i) => 'Picture ' + (i + 1) + '. ' + item.description).join(' ') + ' ' + prompt
+    case 'topic':
+      return visual.question + ' You could consider ' + visual.points.join(', ') + '. ' + prompt
     case 'photo':
       return visual.description + ' ' + prompt
     case 'story':

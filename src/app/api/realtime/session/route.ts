@@ -22,8 +22,11 @@ export const POST = endpoint(settings, async ({ mode, speed }, signal) => {
       instructions: `${boundaries}
 ${speakingStyle()}
 Wait for the app's turn. Read just the requested English practice line, then listen.
-Do not add new questions or feedback unless asked by the app. Never reveal a hidden answer before the child asks for it.`,
-      max_output_tokens: 300,
+The app cues each part, partner hand-off and timed long turn. Do not say the stage directions,
+invent a time limit, fill pauses or complete the learner’s answer. Do not speak for the assessor.
+Never add new questions or feedback. Never reveal a hidden answer before the learner asks for it.`,
+      // A two-minute partner contribution can exceed the short prompt allowance.
+      max_output_tokens: 2000,
       audio: {
         input: {
           transcription: {

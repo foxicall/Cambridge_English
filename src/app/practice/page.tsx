@@ -4,7 +4,8 @@ import {Suspense, useState} from 'react'
 import {useSearchParams} from 'next/navigation'
 import Link from 'next/link'
 import {ArrowLeft, ArrowRight, ChevronRight, Clock3, Layers, Mic, Zap} from 'lucide-react'
-import {levelNames, levels} from '@/lib/progress'
+import {levelFromSlug, levelNames, rules} from '@/lib/rules'
+import LevelSelect from '@/components/LevelSelect'
 import {getExam, partNames, setNumbers} from '@/lib/exam'
 import {drills, drillHref, nextDrill, selection, topics} from '@/lib/drills'
 import {useStore} from '@/lib/store'
@@ -21,21 +22,22 @@ function Parts({initial,drillMode}:{initial:Level;drillMode:boolean}) {
   const [topic,pickTopic] = useState('')
   const park = usePark()
   if (park.open) return <ParkLesson {...park}/>
+  const format = rules[level]
   const question = nextDrill(level,profile.seenDrills,topic)
   const pool = selection(level,topic)
   const fresh = pool.filter(q => !profile.seenDrills?.includes(q.id)).length
   return <main className="practice">
     <Link className="back-link" href="/"><ArrowLeft size={20}/>Choose a level</Link>
     <h1>Quick practice</h1>
-    <p>{single ? 'Try one question at a time. Give a reason or an example.' : 'Choose one part to try for 2–3 minutes.'}</p>
+    <p>{single ? 'Try one question at a time. Give a reason or an example.' : 'Choose one part to practise at your own pace.'}</p>
     <div role="group" aria-label="Practice type" className="practice-type">
       <button onClick={()=>toggle(false)} aria-pressed={!single}><Layers size={20}/>Exam parts</button>
       <button onClick={()=>toggle(true)} aria-pressed={single}><Zap size={20}/>Quick drills</button>
     </div>
     <div className="practice-options">
-      <label>Level<select value={level} onChange={e => {setLevel(e.target.value as Level);choose(1)}}>
-        {levels.map(l => <option key={l} value={l}>{levelNames[l]}</option>)}
-      </select></label>
+      <label>Level
+        <LevelSelect level={level} onChange={value => {setLevel(value); choose(1)}}/>
+      </label>
       {single ? <label>Topic<select value={topic} onChange={e=>pickTopic(e.target.value)}>
         <option value="">Mix all topics</option>
         {topics.map(t=><option key={t}>{t}</option>)}
@@ -51,6 +53,14 @@ function Parts({initial,drillMode}:{initial:Level;drillMode:boolean}) {
       <Link href={drillHref(question,topic)} className="primary"><Mic size={21}/>Try this question<ArrowRight size={20}/></Link>
       <p>{fresh ? fresh+' new '+(fresh===1?'question':'questions')+' left' : 'You’ve tried them all! Time for another round.'} · {drills.length} across all levels</p>
     </section> : <>
+      <details className="exam-format">
+        <summary>Exam timing and assessment</summary>
+        <h2>{format.label}</h2>
+        <p>{level === 'flyers' ? format.pair + ' for one candidate' : format.pair + ' per pair · ' + format.group + ' for three candidates'}</p>
+        <p>{format.examiners} · {level === 'flyers' ? 'Shields' : 'Bands'} {format.minScore}–{format.maxScore}</p>
+        <ul>{format.criteria.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>
+        <p>Practice reports are estimates. Only Cambridge English can award an exam result.</p>
+      </details>
       {level === 'flyers' && <div className="warm">
         <div><h2>Can you spot what changed?</h2>
           <p className="flex items-center gap-2 mt-2"><Clock3 size={18}/>Today’s 3-minute warm-up</p>
@@ -59,8 +69,11 @@ function Parts({initial,drillMode}:{initial:Level;drillMode:boolean}) {
         <div aria-hidden><ParkScene kite={!!profile.park}/></div>
       </div>}
       <div className="part-list">
-        {partNames[level].map((name,i) => <Link className="part-link" key={name} href={'/exam/'+level+'?part='+(i+1)+'&set='+set+'&mode=practice'}>
-          <span>Part {i+1}</span>{name}<ChevronRight className="ml-auto shrink-0"/>
+        {partNames[level].map((name,i) => <Link className="part-link" key={name} href={'/exam/'+format.slug+'?part='+(i+1)+'&set='+set+'&mode=practice'}>
+          <span>Part {i+1}</span>
+          <strong>{name}</strong>
+          {level !== 'flyers' && <small>{format.partTimes[i]}</small>}
+          <ChevronRight aria-hidden className="ml-auto shrink-0"/>
         </Link>)}
       </div>
     </>}
@@ -69,7 +82,7 @@ function Parts({initial,drillMode}:{initial:Level;drillMode:boolean}) {
 function Pick() {
   const query = useSearchParams()
   const {profile,ready} = useStore()
-  const initial = levels.find(l => l===query.get('level')) ?? profile.level
+  const initial = levelFromSlug(query.get('level') ?? '') ?? profile.level
   if (!ready) return <main role="status" className="p-8 text-center">Getting ready…</main>
   return <Parts key={profile.id+initial} initial={initial} drillMode={query.get('bank')==='drills'}/>
 }

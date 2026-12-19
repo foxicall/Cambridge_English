@@ -10,16 +10,24 @@ import {
 } from 'lucide-react'
 import { findDrill } from '@/lib/drills'
 import { setNumbers } from '@/lib/exam'
-import { levelNames } from '@/lib/progress'
+import { rules } from '@/lib/rules'
 import { supportsBrowserSpeech } from '@/lib/voice'
 import { useStore } from '@/lib/store'
 import { MicCheck } from '@/components/MicCheck'
 import { SettingsButton } from '@/components/Header'
 import ExamVisual from '@/components/illustrations'
-import { type ExamProps, type Input, SpeakingSession } from './session'
+import { closing, type ExamProps, type Input, SpeakingSession } from './session'
 import './stage.css'
 
-const phases = { comparison: 'Compare', response: 'Respond', discussion: 'Discuss', decision: 'Decide' }
+const phases = {
+  description: 'Describe', comparison: 'Compare', response: 'Respond', discussion: 'Discuss',
+  decision: 'Decide', reaction: 'React', longTurn: 'Long turn', comment: 'Comment', followup: 'Follow-up',
+}
+
+function clockTime(seconds: number) {
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+}
+
 const providers = {
   realtime: 'Live AI conversation',
   http: 'AI speech recognition',
@@ -65,6 +73,24 @@ function SpeedPicker() {
   )
 }
 
+function ExamPlan({ session }: Props) {
+  const { level } = session.props
+  const { pair, group, durations, partTimes } = rules[level]
+  return (
+    <details className="sp-plan">
+      <summary><Timer aria-hidden size={18} /> {session.names.length} parts · {pair}{level !== 'flyers' && ' per pair'} <ChevronDown aria-hidden size={18} /></summary>
+      <p>{level === 'flyers' ? 'One candidate and one examiner.' :
+        'You’ll practise with a simulated partner. A group of three has ' + group + ' in the exam.'}</p>
+      <ol>
+        {session.names.map((name, i) =>
+          <li key={name}><span>{i + 1}. {name}</span><strong>{level === 'flyers' ? clockTime(durations[i]) : partTimes[i]}</strong></li>
+        )}
+      </ol>
+      <p>{level === 'flyers' ? 'The part times are practice targets.' : 'Shorter timers show individual tasks.'} Finish your answer even if time runs out.</p>
+    </details>
+  )
+}
+
 function Preflight({ session }: Props) {
   const { preferences, online, setOnline, configured } = useStore()
   const router = useRouter()
@@ -87,7 +113,9 @@ function Preflight({ session }: Props) {
     <>
       <header className="sp-top">
         <Link href={session.returnPath} className="icon-btn" aria-label="Go back"><ArrowLeft /></Link>
-        <span>{levelNames[level]} <span aria-hidden>·</span> {drill ? 'Question drill' : part ? 'Quick practice' : mode === 'exam' ? 'Real exam mode' : 'Practice mode'}</span>
+        <span className="sp-heading"><strong>{rules[level].label}</strong>
+          <span>{drill ? 'Question drill' : part ? 'Quick practice' : mode === 'exam' ? 'Mock exam' : 'Practice mode'}</span>
+        </span>
         <SettingsButton />
       </header>
       <section className="sp-start sp-panel">
@@ -109,7 +137,7 @@ function Preflight({ session }: Props) {
           ) : (
             <label className="sp-set">
               <span className="sr-only">Choose a test set</span>
-              <select value={set} onChange={e => router.replace(`/exam/${level}?mode=${mode}&set=${e.target.value}`)}>
+              <select value={set} onChange={e => router.replace(`/exam/${rules[level].slug}?mode=${mode}&set=${e.target.value}`)}>
                 {setNumbers(level).map(n => <option key={n} value={n}>Test set {n}</option>)}
               </select>
             </label>
@@ -121,6 +149,7 @@ function Preflight({ session }: Props) {
             </label>
           )}
         </div>
+        {mode === 'exam' && <ExamPlan session={session} />}
         {configured && input !== 'partner' && (
           <label className="sp-opt-in">
             <input type="checkbox" checked={online} onChange={e => setOnline(e.target.checked)} />
@@ -196,7 +225,7 @@ function Speaker({ session }: Props) {
     : phase === 'grading' ? 'Making your report…'
     : phase === 'review' ? input === 'partner' ? 'Check together' : 'Listen to your answer'
     : thinking ? 'Thinking…'
-    : talking ? `${session.role} is speaking`
+    : talking ? `${session.speaker} is speaking`
     : phase === 'feedback' ? 'Your turn is complete'
     : recording ? 'Listening… Recording'
     : input === 'vad' ? 'Your turn · Listening' : 'Your turn'
@@ -211,31 +240,37 @@ function Speaker({ session }: Props) {
 }
 
 function Transcript({ session }: Props) {
-  const { history, recognised, spokenCaption, voice } = session.snapshot()
+  const { history, recognised, spokenCaption, speakingLine, voice } = session.snapshot()
   const box = useRef<HTMLDivElement>(null)
+  const followSpeech = Boolean(spokenCaption)
   useLayoutEffect(() => {
     const node = box.current!
-    const line = node.lastElementChild
-    // Keep the whole current prompt visible, even when it wraps after zoom
-    // or orientation changes. Earlier turns remain available by scrolling.
+    const line = node.querySelector('.sp-current') ?? node.lastElementChild
     function reveal() {
       node.style.setProperty('--current-line', (line?.clientHeight ?? 0) + 10 + 'px')
-      node.scrollTop = node.scrollHeight
+      if (!line) return
+      // A partner's long turn can run to several screens on a phone.
+      // Show its beginning in text mode, or follow the live words in voice mode.
+      const target = line.getBoundingClientRect()
+      const box = node.getBoundingClientRect()
+      node.scrollTop += !followSpeech && target.height > box.height - 8
+        ? target.top - box.top - 4 : target.bottom - box.bottom + 4
     }
     reveal()
     if (!line) return
     const observer = new ResizeObserver(reveal)
     observer.observe(line)
     return () => observer.disconnect()
-  }, [history, recognised])
+  }, [history, recognised, speakingLine, followSpeech])
   return (
     <div className="sp-transcript" role="log" aria-label="Live captions" aria-live="polite" ref={box} tabIndex={0}>
       {history.map(({ name, text }, i) => {
         if (i === recognised) return null
-        const current = i === history.length - 1
+        const reading = speakingLine === i && voice === 'speaking'
+        const current = i === (speakingLine ?? history.length - 1)
         return (
-          <p key={i} className={current ? 'sp-current' : undefined}>
-            <b>{name}</b> {current && spokenCaption && voice === 'speaking' ? spokenCaption : text}
+          <p key={i} className={current ? 'sp-current' : undefined} data-long={text.length > 230 || undefined}>
+            <b>{name}</b> {reading && spokenCaption ? spokenCaption : text}
           </p>
         )
       })}
@@ -283,7 +318,10 @@ function Review({ session }: Props) {
   const question = turn.visual?.kind === 'card' && turn.visual.asking ? 'Did you ask for the missing detail?'
     : turn.visual?.kind === 'difference' ? 'Did you explain what changed?'
     : turn.phase === 'comparison' ? 'Did you compare the two pictures?'
-    : turn.phase === 'decision' ? 'Did you agree on a choice together?'
+    : turn.phase === 'decision' ? 'Did you weigh the options and try to reach a decision?'
+    : turn.phase === 'longTurn' ? 'Did you develop your ideas and give reasons?'
+    : turn.phase === 'response' || turn.phase === 'comment' ? 'Did you respond to what your partner said?'
+    : turn.phase === 'discussion' || turn.phase === 'reaction' ? 'Did you share an idea and invite your partner in?'
     : turn.visual?.kind === 'story' ? 'Did you tell this part of the story?'
     : 'Was your answer clear to the listener?'
   return (
@@ -363,13 +401,19 @@ function VoiceInput({ session }: Props) {
 }
 
 function Controls({ session }: Props) {
-  const { phase, turn, retry, input, voice, hints, captions, index, provider } = session.snapshot()
+  const { phase, turn, retry, input, voice, hints, captions, index, provider, manualFinish, preview } = session.snapshot()
   const { preferences } = useStore()
   const isFinal = index === session.turns.length - 1
   const canAnswer = phase === 'turn' || phase === 'review'
   return (
     <div className="sp-controls">
       <Speaker session={session} />
+      {phase === 'turn' && preview > 0 && voice !== 'speaking' && (
+        <div className="sp-row sp-preview">
+          <strong>{turn.phase === 'longTurn' ? 'Thinking time' : 'Look at the ideas'} · {clockTime(preview)}</strong>
+          <button className="secondary" onClick={() => session.startNow()}>Start now</button>
+        </div>
+      )}
       {(input === 'vad' || input === 'ptt') && (
         <div className="sp-source">
           <span role="status">{providers[provider]}</span>
@@ -377,6 +421,9 @@ function Controls({ session }: Props) {
         </div>
       )}
       {captions && <Transcript session={session} />}
+      {session.introducing && (
+        <button className="sp-quiet" onClick={() => session.skipIntroduction()}>Skip to question <ArrowRight size={17} /></button>
+      )}
       <SpokenAnswer session={session} />
       {canAnswer && (hints || session.cue) && (
         <div role="status" className="sp-help">
@@ -394,6 +441,12 @@ function Controls({ session }: Props) {
         input === 'partner' ? <button className="primary" onClick={() => session.partnerDone()}>I’m done <Check size={20} /></button> :
         input === 'text' ? <AnswerBox session={session} /> : <VoiceInput session={session} />
       )}
+      {phase === 'turn' && session.canWaitForDone && (
+        <label className="sp-extra">
+          <input type="checkbox" checked={manualFinish} onChange={event => session.waitForDone(event.target.checked)} />
+          Keep recording through pauses until I tap “I’m done”
+        </label>
+      )}
       {phase === 'feedback' && (
         <div className="sp-row">
           {retry && <button className="primary" onClick={() => session.retry()}><RotateCcw size={19} /> Try again</button>}
@@ -406,6 +459,11 @@ function Controls({ session }: Props) {
         {phase === 'turn' && (
           <button onClick={() => session.replay()} disabled={voice === 'recording' || voice === 'thinking'} aria-keyshortcuts="R">
             <RotateCcw size={19} /> Say that again
+          </button>
+        )}
+        {phase === 'turn' && session.partnerLine && (
+          <button onClick={() => session.replay(true)} disabled={voice === 'recording' || voice === 'thinking'}>
+            <Users size={19} /> Hear partner again
           </button>
         )}
         {canAnswer && session.props.mode === 'practice' && (
@@ -435,15 +493,15 @@ function Stage({ session }: Props) {
     <>
       <header className="sp-top">
         <span className="sp-part">
-          {session.props.drill ? levelNames[session.props.level] : <>Part {turn.part} of {session.names.length}</>}
+          {session.props.drill ? rules[session.props.level].label : <>Part {turn.part} of {session.names.length}</>}
           {celebrate && <span role="status" className="sp-celebrate">
             <Sparkles size={18} aria-hidden />
             <span className="sr-only">Part {turn.part - 1} complete!</span>
           </span>}
         </span>
         {timed && <span className="sp-clock" role="timer"><Timer size={18} />
-          {turn.phase && <span>{phases[turn.phase]}</span>}
-          {seconds ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : 'Finish your turn'}
+          <span>{turn.phase ? phases[turn.phase] : 'Part'}</span>
+          {seconds ? clockTime(seconds) : 'Finish your turn'}
         </span>}
         <button className="icon-btn" onClick={session.pause} aria-keyshortcuts="Escape" aria-label="Pause or end session">
           <Pause size={23} />
@@ -451,6 +509,7 @@ function Stage({ session }: Props) {
       </header>
       {ready ? (
         <section className="sp-board">
+          {!session.props.drill && <p className="sp-exam-name">{rules[session.props.level].label}</p>}
           <h1>{title}</h1>
           {topic && <p className="sp-topic">{topic}</p>}
           {session.snapshot().retell && <p>Listen and retell · Audio descriptions</p>}
@@ -464,7 +523,7 @@ function Stage({ session }: Props) {
           {notice && <p role="status" className="sp-note">{notice}</p>}
         </section>
       ) : (
-        <section className="sp-busy sp-panel"><h1>{phase === 'grading' ? 'Well done!' : 'Let’s begin'}</h1><Speaker session={session} /><SpokenAnswer session={session} /></section>
+        <section className="sp-busy sp-panel"><h1>{phase === 'grading' ? mode === 'exam' ? closing : 'Well done!' : 'Let’s begin'}</h1><Speaker session={session} /><SpokenAnswer session={session} /></section>
       )}
       {paused && <BreakDialog session={session} />}
     </>

@@ -298,10 +298,10 @@
       "set": 1,
       "cefr": "B1",
       "partSeconds": [
-        120,
-        60,
-        225,
-        255
+        150,
+        150,
+        180,
+        180
       ],
       "targetVocabulary": [
         "subject",
@@ -655,10 +655,10 @@
       "set": 2,
       "cefr": "B1",
       "partSeconds": [
-        120,
-        60,
-        225,
-        255
+        150,
+        150,
+        180,
+        180
       ],
       "targetVocabulary": [
         "relax",
@@ -1010,10 +1010,10 @@
       "set": 3,
       "cefr": "B1",
       "partSeconds": [
-        120,
-        60,
-        225,
-        255
+        150,
+        150,
+        180,
+        180
       ],
       "targetVocabulary": [
         "activity",
@@ -1365,10 +1365,10 @@
       "set": 4,
       "cefr": "B1",
       "partSeconds": [
-        120,
-        60,
-        225,
-        255
+        150,
+        150,
+        180,
+        180
       ],
       "targetVocabulary": [
         "filling",
@@ -1719,10 +1719,10 @@
       "set": 5,
       "cefr": "B1",
       "partSeconds": [
-        120,
-        60,
-        225,
-        255
+        150,
+        150,
+        180,
+        180
       ],
       "targetVocabulary": [
         "discover",
@@ -2074,10 +2074,10 @@
       "set": 6,
       "cefr": "B1",
       "partSeconds": [
-        120,
-        60,
-        225,
-        255
+        150,
+        150,
+        180,
+        180
       ],
       "targetVocabulary": [
         "relax",

@@ -13,7 +13,12 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "build:static": "tsx --test tests/exam.test.ts tests/drills.test.ts && vite build"
+    "build:static": "tsx --test tests/exam.test.ts tests/drills.test.ts && vite build",
+    "rules:sync": "node scripts/sync-rules.mjs",
+    "prebuild": "npm run rules:sync",
+    "prebuild:static": "npm run rules:sync",
+    "predev": "npm run rules:sync",
+    "pretest": "node scripts/sync-rules.mjs --check"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

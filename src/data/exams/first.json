@@ -140,8 +140,8 @@
         "rephrase": "Try a question about long-term care or practical results."
       },
       {
-        "prompt": "For me, a garden teaches responsibility. Now let’s decide which two projects would develop the widest range of skills.",
-        "role": "partner",
+        "prompt": "Thank you. Now you have about a minute to decide which two projects would develop the widest range of skills.",
+        "role": "examiner",
         "model": "I’d combine the garden with a play because that would balance long-term responsibility with communication. Would you agree?",
         "words": [
           "balance",
@@ -153,7 +153,8 @@
           "What do you …"
         ],
         "choice": "Would you like to start with long-term projects or performance?",
-        "rephrase": "Tell me about long-term projects or performance."
+        "rephrase": "Tell me about long-term projects or performance.",
+        "partnerSpeech": "For me, a garden teaches responsibility."
       },
       {
         "prompt": "I’m concerned about the cost of a play. How can we settle on two realistic choices?",
@@ -290,7 +291,8 @@
           "choice": "Would you like to start with the size of the task or the space available?",
           "rephrase": "Tell me about the size of the task or the space available."
         }
-      ]
+      ],
+      "partnerSpeech": "Both groups are making something, but they seem to be solving very different problems. In the first photo the children are fitting small parts together. One of them might be checking the wheels while the other follows the wires. If they don’t explain what they’re doing, the robot might never move. The painters have more room to work, so they can probably stand further apart. Even so, they need to agree where the branches will go or the trees won’t join up. I think sharing ideas matters as much as sharing the work, particularly when nobody knows quite how the finished thing will look."
     },
     "metadata": {
       "id": "first-1",
@@ -299,8 +301,8 @@
       "cefr": "B2",
       "partSeconds": [
         120,
-        90,
-        180,
+        240,
+        240,
         240
       ],
       "targetVocabulary": [
@@ -344,7 +346,10 @@
         "design",
         "precision",
         "background",
-        "concentrate"
+        "concentrate",
+        "lasting",
+        "effect",
+        "compare"
       ]
     }
   },
@@ -489,8 +494,8 @@
         "rephrase": "Try a question about recording waste or comparing weeks."
       },
       {
-        "prompt": "We could weigh leftovers. Now which two ideas would have the greatest lasting effect?",
-        "role": "partner",
+        "prompt": "Thank you. Now you have about a minute to decide which two ideas would have the greatest lasting effect.",
+        "role": "examiner",
         "model": "I’d choose growing vegetables and measuring waste because they connect effort with results. What do you think?",
         "words": [
           "lasting",
@@ -502,7 +507,8 @@
           "What do you …"
         ],
         "choice": "Would you like to start with awareness or practical action?",
-        "rephrase": "Tell me about awareness or practical action."
+        "rephrase": "Tell me about awareness or practical action.",
+        "partnerSpeech": "We could weigh leftovers."
       },
       {
         "prompt": "I’d rather involve families too. Can we agree on two ideas that work at home as well?",
@@ -639,7 +645,8 @@
           "choice": "Would you like to start with lasting habits or daily shopping?",
           "rephrase": "Tell me about lasting habits or daily shopping."
         }
-      ]
+      ],
+      "partnerSpeech": "Both pictures are about finding out where food comes from. The children at the market can see several kinds of fruit in one place. They might be comparing prices or asking the seller which fruit is ready to eat. The pupils in the garden are working at a much earlier stage. They’re looking after tiny plants and they probably have to wait weeks before they can eat anything. I imagine the first experience would help someone plan a meal straight away, whereas the second could teach them to appreciate the effort involved in producing it. Both seem more memorable than simply reading a recipe."
     },
     "metadata": {
       "id": "first-2",
@@ -648,8 +655,8 @@
       "cefr": "B2",
       "partSeconds": [
         120,
-        90,
-        180,
+        240,
+        240,
         240
       ],
       "targetVocabulary": [
@@ -694,7 +701,10 @@
         "produce",
         "whereas",
         "appreciate",
-        "effect"
+        "effect",
+        "recommend",
+        "awkward",
+        "arrange"
       ]
     }
   },
@@ -839,8 +849,8 @@
         "rephrase": "Try a question about travel times or access."
       },
       {
-        "prompt": "Even excellent facilities are useless if nobody can reach them. Which two changes should take priority?",
-        "role": "partner",
+        "prompt": "Thank you. Now you have about a minute to decide which two changes should take priority.",
+        "role": "examiner",
         "model": "I’d put transport first and then improve the library. Would that give the widest range of people something useful?",
         "words": [
           "priority",
@@ -852,7 +862,8 @@
           "What do you …"
         ],
         "choice": "Would you like to start with access or variety?",
-        "rephrase": "Tell me about access or variety."
+        "rephrase": "Tell me about access or variety.",
+        "partnerSpeech": "Even excellent facilities are useless if nobody can reach them."
       },
       {
         "prompt": "What about people who hate reading? Let’s agree on two changes that include them too.",
@@ -989,7 +1000,8 @@
           "choice": "Would you like to start with meeting people or feeling comfortable?",
           "rephrase": "Tell me about meeting people or feeling comfortable."
         }
-      ]
+      ],
+      "partnerSpeech": "It looks as if all four people have some free time. The pair in the library can follow their own interests, even if one likes science and the other prefers stories. They can share an interesting discovery without having to talk all the time. The friends beside the river, on the other hand, have probably chosen that spot because they want a chance to catch up. They’ve brought food, so I doubt they’re in a hurry. I think the best thing about both places is that you can slow down, though a sudden shower might make the library seem much more attractive."
     },
     "metadata": {
       "id": "first-3",
@@ -998,8 +1010,8 @@
       "cefr": "B2",
       "partSeconds": [
         120,
-        90,
-        180,
+        240,
+        240,
         240
       ],
       "targetVocabulary": [
@@ -1046,7 +1058,10 @@
         "company",
         "pressure",
         "recommend",
-        "awkward"
+        "awkward",
+        "recover",
+        "permanently",
+        "depend"
       ]
     }
   },
@@ -1191,8 +1206,8 @@
         "rephrase": "Try a question about fresh air or a change of routine."
       },
       {
-        "prompt": "It gives people a break from worrying. Which two ideas would you recommend for our school?",
-        "role": "partner",
+        "prompt": "Thank you. Now you have about a minute to decide which two ideas you would recommend for your school.",
+        "role": "examiner",
         "model": "I’d combine time outdoors with peer coaching so pupils get both a break and practical support. Would you agree?",
         "words": [
           "support",
@@ -1204,7 +1219,8 @@
           "What do you …"
         ],
         "choice": "Would you like to start with relaxation or practical help?",
-        "rephrase": "Tell me about relaxation or practical help."
+        "rephrase": "Tell me about relaxation or practical help.",
+        "partnerSpeech": "It gives people a break from worrying."
       },
       {
         "prompt": "Coaching needs volunteers. Let’s decide on two options we could start next week.",
@@ -1341,7 +1357,8 @@
           "choice": "Would you like to start with the final result or the audience?",
           "rephrase": "Tell me about the final result or the audience."
         }
-      ]
+      ],
+      "partnerSpeech": "In both situations a lot depends on timing. The goalkeeper has almost no time to decide which way to dive and has to watch the player’s feet closely. The two musicians can plan their performance beforehand, but once the song starts they have to listen to each other. If the singer changes the speed, the guitarist will have to adjust. Another difference is the crowd. Shouting might encourage the players, whereas the musicians probably need a quieter audience so that they can hear one another. I’d find it difficult to concentrate in either situation, especially with friends watching me."
     },
     "metadata": {
       "id": "first-4",
@@ -1350,8 +1367,8 @@
       "cefr": "B2",
       "partSeconds": [
         120,
-        90,
-        180,
+        240,
+        240,
         240
       ],
       "targetVocabulary": [
@@ -1400,7 +1417,10 @@
         "adjust",
         "recover",
         "permanently",
-        "depend"
+        "depend",
+        "background",
+        "whereas",
+        "concentrate"
       ]
     }
   }

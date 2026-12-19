@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Suspense, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, ChevronRight, Download, Flame, Mic, NotebookTabs, Shield, Star, Trash2, Upload } from 'lucide-react'
+import { rules, levels as examLevels } from '@/lib/rules'
 import { findDrill } from '@/lib/drills'
 import { getExam, partNames, setCounts } from '@/lib/exam'
 import { useSearchParams } from 'next/navigation'
@@ -91,7 +92,7 @@ function Stats({ sessions }: { sessions: Session[] }) {
 }
 
 function ProgressForLevel({ profile, sessions }: { profile: Profile; sessions: Session[] }) {
-  const levels = [...new Set([profile.level, ...sessions.map(s => s.level)])]
+  const levels = examLevels.filter(level => level === profile.level || sessions.some(s => s.level === level))
   const [selection, setLevel] = useState(profile.level)
   const level = levels.includes(selection) ? selection : profile.level
   const history = sessions.filter(s => s.level === level && s.variant !== 'retell' && s.variant !== 'drill')
@@ -113,11 +114,11 @@ function ProgressForLevel({ profile, sessions }: { profile: Profile; sessions: S
       <section className={css.panel + ' ' + css.warmup}>
         <div>
           <div className={css.kicker}>{labels[level]} · Part {part}</div>
-          <h2>Today’s 3-minute warm-up</h2>
+          <h2>Today’s warm-up</h2>
           <p>{partNames[level][part - 1]} · {getExam(level, set).title}</p>
           {next && <p>Try this part again. It had the lowest recent average, using up to five tries per part.</p>}
         </div>
-        <Link className="primary" href={'/exam/' + level + '?mode=practice&part=' + part + '&set=' + set}>
+        <Link className="primary" href={'/exam/' + rules[level].slug + '?mode=practice&part=' + part + '&set=' + set}>
           Start warm-up<ArrowRight aria-hidden size={21} />
         </Link>
       </section>

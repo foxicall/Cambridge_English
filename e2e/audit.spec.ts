@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { photographs } from '../src/components/illustrations/assets'
 import { getExam, mockTurns, setNumbers } from '../src/lib/exam'
+import { levels, rules } from '../src/lib/rules'
 import { storageKey } from '../src/lib/progress'
 
 function errors(page:Page) {
@@ -21,7 +22,7 @@ async function images(page:Page) {
 test('production routes, English UI, assets, contrast and keyboard settings', async ({page,request})=>{
   test.setTimeout(120000)
   const issues = errors(page)
-  for(const path of ['/','/practice','/exam/flyers','/exam/ket','/exam/pet','/exam/fce','/exam/first','/practice?bank=drills','/progress','/vocabulary']) {
+  for(const path of ['/','/practice','/exam/flyers','/exam/ket','/exam/pet','/exam/fce','/exam/cae','/exam/cpe','/exam/first','/practice?bank=drills','/progress','/vocabulary']) {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
     await expect(page.getByRole('heading',{level:1}).first()).toBeVisible()
@@ -78,10 +79,10 @@ test('rainy park, retry, resume and independent transfer with no API or stored t
   expect(issues).toEqual([])
 })
 
-for (const level of ['flyers','key','preliminary','first'] as const) {
+for (const level of levels) {
   for (const set of setNumbers(level)) test('complete mock and visual checks '+level+' '+set,async({page})=>{
     const issues=errors(page)
-    const slug = {flyers:'flyers',key:'ket',preliminary:'pet',first:'fce'}[level]
+    const slug = rules[level].slug
     await page.goto('/exam/'+slug+'?mode=exam&set='+set)
     await page.getByRole('button',{name:'Type',exact:true}).click()
     await page.getByRole('button',{name:'Start exam'}).click()
@@ -92,7 +93,13 @@ for (const level of ['flyers','key','preliminary','first'] as const) {
           await expect(page.locator('.sp-visual img').first()).toBeVisible()
           await images(page)
         }
-        else await expect(page.locator('.sp-visual svg').first()).toBeVisible()
+        else if (turn.visual.kind === 'topic' || (turn.visual.kind === 'discussion' && turn.visual.question)) {
+          await expect(page.locator('.sp-visual')).toContainText(turn.visual.question!)
+          for (const option of turn.visual.kind === 'topic' ? turn.visual.points : turn.visual.items)
+            await expect(page.locator('.sp-visual')).toContainText(option)
+        } else if (turn.visual.kind === 'selection') {
+          await expect(page.locator('.sp-visual svg[role=img]')).toHaveCount(turn.visual.scenes.length)
+        } else await expect(page.locator('.sp-visual svg').first()).toBeVisible()
       }
       const input = page.getByRole('textbox',{name:'Type your answer'})
       await input.fill(turn.model)
@@ -107,6 +114,7 @@ for (const level of ['flyers','key','preliminary','first'] as const) {
     const first = await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).profiles[0].sessions[0],storageKey)
     expect(first).toMatchObject({level,set,mode:'exam'})
     expect(first.evaluation.upgrades).toEqual([])
+    expect(first.evaluation.criteria.map((c:{name:string}) => c.name)).toEqual(rules[level].criteria)
     expect(issues).toEqual([])
   })
 }

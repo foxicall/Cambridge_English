@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, Printer, Shield, Sparkles, Star } from 'lucide-react'
 import { drillHref, findDrill, nextDrill } from '@/lib/drills'
 import { getExam, mockTurns, partNames, quickTurns } from '@/lib/exam'
+import { rules } from '@/lib/rules'
 import { useStore } from '@/lib/store'
 import type { Session } from '@/lib/types'
 import { dateLabel, duration, labels, scoreLabel, sessionLabel } from './history'
@@ -204,7 +205,7 @@ export default function Report({ session, recordings = {}, online, topic, archiv
       <div className={css.actions + ' ' + css.noPrint}>
         {drill && !archived && <Link className="primary" href={drillHref(nextDrill(level, profile.seenDrills, topic),topic)}>Next question <ArrowRight size={20}/></Link>}
         <Link className={drill && !archived ? 'secondary' : 'primary'} href={archived ? '/progress' : '/'}>{archived ? 'Back to progress' : 'Finish'}</Link>
-        <Link className="secondary" href={archived ? '/practice' : '/progress'}>{archived ? 'Quick practice' : 'My progress'}</Link>
+        <Link className="secondary" href={archived ? '/practice?level=' + rules[level].slug : '/progress'}>{archived ? 'Quick practice' : 'My progress'}</Link>
       </div>
     </main>
   )

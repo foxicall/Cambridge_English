@@ -1,0 +1,1268 @@
+[
+  {
+    "title": "The making of an expert",
+    "metadata": {
+      "id": "proficiency-1",
+      "level": "proficiency",
+      "set": 1,
+      "cefr": "C2",
+      "partSeconds": [
+        120,
+        240,
+        600
+      ],
+      "targetVocabulary": [
+        "novelty",
+        "intrigued",
+        "emphasis",
+        "reluctant",
+        "reasoning",
+        "defeat",
+        "performance",
+        "recollection",
+        "recording",
+        "engineer",
+        "balanced",
+        "discarded",
+        "anticipate",
+        "phrasing",
+        "improvisation",
+        "consequences",
+        "cue",
+        "risk",
+        "juxtapose",
+        "polished",
+        "progress",
+        "caption",
+        "rehearsal",
+        "contrast",
+        "discovery",
+        "solitary",
+        "pursuit",
+        "repetition",
+        "willingness",
+        "reconsider",
+        "coherent",
+        "revision",
+        "outcome",
+        "effortless",
+        "ensemble",
+        "uncertainty",
+        "judgements",
+        "observers",
+        "strengths",
+        "illusion",
+        "intervene",
+        "technique",
+        "scholarship",
+        "applicant",
+        "potential",
+        "prediction",
+        "investment",
+        "tuition",
+        "collaboration",
+        "setbacks",
+        "maintaining",
+        "acknowledged",
+        "specific",
+        "devised",
+        "assessment",
+        "persist",
+        "satisfying"
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What tends to keep you interested in something once the novelty has worn off?",
+        "role": "examiner",
+        "model": "A problem just beyond my reach is usually enough. Once I could play a tune on the piano, for instance, I became intrigued by how much difference a slight change in emphasis could make.",
+        "words": [
+          "novelty",
+          "intrigued",
+          "emphasis"
+        ],
+        "rephrase": "What draws you back to a skill after the initial excitement fades?",
+        "choice": "Would you start with small discoveries or a demanding goal?",
+        "starters": [
+          "Once the initial attraction fades, I …",
+          "What keeps drawing me back is …"
+        ]
+      },
+      {
+        "prompt": "In what circumstances do you find it difficult to accept help?",
+        "role": "examiner",
+        "model": "If I’ve publicly committed myself to solving a problem, I can be absurdly reluctant to admit I’m stuck. Asking someone to challenge my reasoning feels a little less like conceding defeat.",
+        "words": [
+          "reluctant",
+          "reasoning",
+          "defeat"
+        ],
+        "rephrase": "Explain what sometimes prevents you accepting support.",
+        "choice": "Would you start with personal pride or other people’s expectations?",
+        "starters": [
+          "I’m particularly reluctant to accept help when …",
+          "I find it less awkward to …"
+        ]
+      },
+      {
+        "prompt": "What has experience taught you about judging your own abilities?",
+        "role": "examiner",
+        "model": "I’m a poor judge immediately after a performance. An awkward moment tends to colour my recollection, so I’ve learnt to leave it a day before listening to a recording.",
+        "words": [
+          "performance",
+          "recollection",
+          "recording"
+        ],
+        "rephrase": "How do you decide whether your own work has been successful?",
+        "choice": "Would you start with your first impression or a later review?",
+        "starters": [
+          "I’ve learnt to be wary of …",
+          "What I find revealing in retrospect is …"
+        ]
+      },
+      {
+        "prompt": "If you could observe an expert at work for a day, whom would you choose?",
+        "role": "examiner",
+        "model": "I’d shadow a sound engineer. A beautifully balanced recording gives so little away about the decisions behind it that I’d love to hear what was discarded along the way.",
+        "words": [
+          "engineer",
+          "balanced",
+          "discarded"
+        ],
+        "rephrase": "Describe a specialist whose working methods intrigue you.",
+        "choice": "Would you start with a technical skill or an artistic process?",
+        "starters": [
+          "I’d be fascinated to observe …",
+          "What I’d hope to discover is …"
+        ]
+      }
+    ],
+    "collaboration": [
+      {
+        "prompt": "First, look at these two pictures. Talk together about what suggests that the people depend on one another.",
+        "role": "examiner",
+        "model": "The musicians may be following the same score, but even so they have to anticipate each other’s phrasing. I wonder whether the sailors have quite as much scope for improvisation. What’s your impression?",
+        "words": [
+          "anticipate",
+          "phrasing",
+          "improvisation"
+        ],
+        "rephrase": "Compare the signs of cooperation in the two scenes.",
+        "choice": "Would you start with timing or shared responsibility?",
+        "starters": [
+          "Judging by the way they …",
+          "How much freedom do you think …"
+        ]
+      },
+      {
+        "prompt": "The sailors seem much more dependent on one another. Would you go along with that?",
+        "role": "partner",
+        "model": "If we’re judging by the consequences of a mistake, probably. Yet an audience might instantly notice a missed cue, while someone on deck could quietly correct a slip. I’d distinguish dependence from risk.",
+        "words": [
+          "consequences",
+          "cue",
+          "risk"
+        ],
+        "rephrase": "Respond to your partner’s view about which group depends more on teamwork.",
+        "choice": "Would you start with what is at stake or how quickly mistakes are noticed?",
+        "starters": [
+          "That depends on whether we mean …",
+          "I’d distinguish between …"
+        ]
+      },
+      {
+        "prompt": "Thank you. Now look at all the pictures. Choose two for an exhibition about talent and effort and suggest one more image.",
+        "role": "examiner",
+        "model": "I’d juxtapose the outdoor concert with the pupils building a robot. We’re looking at a polished performance alongside a work in progress. Would that help visitors question what they mean by talent?",
+        "words": [
+          "juxtapose",
+          "polished",
+          "progress"
+        ],
+        "rephrase": "Select two pictures that reveal something about how skills develop.",
+        "choice": "Would you start with public performance or behind-the-scenes work?",
+        "starters": [
+          "I’d be inclined to put these two together because …",
+          "What might a visitor infer from …"
+        ]
+      },
+      {
+        "prompt": "I’m concerned that visitors might simply assume the musicians were born gifted. How could we challenge that?",
+        "role": "partner",
+        "model": "A caption quoting a diary entry from their first rehearsal might do it. Alternatively, the sailors make the physical effort involved so apparent that the contrast would need less explanation.",
+        "words": [
+          "caption",
+          "rehearsal",
+          "contrast"
+        ],
+        "rephrase": "Suggest how to show the effort behind an accomplished performance.",
+        "choice": "Would you start with additional information or a different pairing?",
+        "starters": [
+          "We could challenge that assumption by …",
+          "Another way of making the effort visible would be …"
+        ]
+      },
+      {
+        "prompt": "What about the student with the microscope? Scientific work is often left out of exhibitions like this.",
+        "role": "partner",
+        "model": "Good point. I’d be wary of implying that scientific discovery is a solitary pursuit, though. Pairing the student with the robot builders could counter that impression.",
+        "words": [
+          "discovery",
+          "solitary",
+          "pursuit"
+        ],
+        "rephrase": "Weigh the case for including science in the exhibition.",
+        "choice": "Would you start with individual concentration or joint investigation?",
+        "starters": [
+          "That’s an aspect we’ve overlooked …",
+          "My only reservation about that image is …"
+        ]
+      },
+      {
+        "prompt": "Perhaps our extra image should show somebody getting something wrong. What would you suggest?",
+        "role": "partner",
+        "model": "How about a dancer pausing to watch a recording of a missed step? That would capture a much more interesting aspect of effort than sheer repetition, namely the willingness to reconsider a technique.",
+        "words": [
+          "repetition",
+          "willingness",
+          "reconsider"
+        ],
+        "rephrase": "Propose a new image that shows how someone responds to difficulty.",
+        "choice": "Would you start with a failed attempt or a thoughtful correction?",
+        "starters": [
+          "One way to convey the value of mistakes would be …",
+          "Could we show someone …"
+        ]
+      },
+      {
+        "prompt": "We need a coherent selection. Which two originals would work best with the extra image?",
+        "role": "partner",
+        "model": "Let’s keep the musicians and the robot builders. With the dancer in between, visitors could move from the finished performance to the process of revision and finally to an experiment whose outcome is still open.",
+        "words": [
+          "coherent",
+          "revision",
+          "outcome"
+        ],
+        "rephrase": "Agree on two original images and explain how the new one connects them.",
+        "choice": "Would you start with a sequence of events or a striking contrast?",
+        "starters": [
+          "I’d retain these two pictures on the grounds that …",
+          "Taken together, the three images would …"
+        ]
+      }
+    ],
+    "longTurns": [
+      {
+        "prompt": "I’d like you to talk for about two minutes. Here is your question. To what extent does exceptional achievement depend on natural ability? There are some ideas on the card which you can use if you like.",
+        "role": "examiner",
+        "model": "We’re remarkably quick to call someone a natural, particularly when what they do looks effortless. I suspect that tells us as much about what we’ve been allowed to see as it does about the person. Take a musician who can pick up a melody after hearing it once. An unusually good ear may well give them a head start. What we can’t tell from that performance is how many evenings they’ve spent trying to reproduce a tune and getting it slightly wrong. There’s also a more subtle advantage to showing promise early. The child who plays well gets invited into an ensemble, receives more demanding music and spends time with people who can point out precisely what needs work. A small initial difference can become an enormous one. That said, I’d hesitate to tell anyone that enough practice will guarantee an outstanding career. In some sports a physical advantage genuinely matters, and even the most dedicated performer needs a measure of luck. The practical question, to my mind, is what we do with that uncertainty. If we reserve expert teaching for those who already look exceptional, we may never find out what the others could have achieved. I’d therefore give beginners more than one chance to show what they can do, and pay close attention to how they respond to guidance.",
+        "words": [
+          "effortless",
+          "ensemble",
+          "uncertainty"
+        ],
+        "rephrase": "Consider an apparent gift, the work behind it and who has the opportunity to develop it.",
+        "choice": "Would you start with an early advantage or a skill acquired over time?",
+        "starters": [
+          "We tend to attribute exceptional performance to …",
+          "A small initial advantage could …"
+        ]
+      },
+      {
+        "prompt": "Thank you. How far does that point affect your own view?",
+        "role": "examiner",
+        "model": "It reinforces my doubts about selecting people too early. If judgements vary even among experienced observers, it makes sense to let beginners try several roles before deciding where their strengths lie.",
+        "words": [
+          "judgements",
+          "observers",
+          "strengths"
+        ],
+        "rephrase": "Relate the different views of talent to your argument.",
+        "choice": "Would you start with how talent is defined or who identifies it?",
+        "starters": [
+          "That observation reinforces my view that …",
+          "I’d qualify what I said about …"
+        ],
+        "partnerSpeech": "I’d add that what counts as talent depends on who’s looking. A coach might value speed, while a teammate notices who can anticipate a difficult pass."
+      },
+      {
+        "prompt": "Thank you. Which aspect of your partner’s argument would you find most useful as a learner?",
+        "role": "examiner",
+        "model": "The idea of being asked to identify a change for myself really struck a chord. A convincing explanation can give me the illusion that I’ve mastered a skill. Having to describe what I actually did differently would reveal whether I’d understood it. I would still want an expert to intervene promptly if I was developing a habit that might be difficult to undo, particularly in a sport where a poor technique could lead to injury.",
+        "words": [
+          "illusion",
+          "intervene",
+          "technique"
+        ],
+        "rephrase": "Select one argument from the talk, explain its value and qualify your answer.",
+        "choice": "Would you start with a memorable explanation or learning to correct yourself?",
+        "starters": [
+          "What struck me most about the talk was …",
+          "As a learner, I’d benefit from …"
+        ],
+        "partnerSpeech": "The most instructive swimming lesson I ever had took place on dry land. My teacher noticed that I was holding my breath for far too long and asked me to imagine blowing out a row of candles, one at a time. It was a tiny adjustment, but suddenly I could swim a length without having to stop. What impressed me in retrospect was the amount of knowledge behind that very simple suggestion. A less experienced teacher might have drawn attention to every fault in my stroke. This one could distinguish the underlying problem from the rather dramatic symptoms. I think that ability to diagnose a difficulty matters more than being able to perform the skill brilliantly yourself. In fact, someone who has never struggled may find it quite hard to imagine what a beginner is experiencing. There is a danger, though, in making instruction too easy to follow. Eventually the learner has to notice and correct mistakes without an expert standing by. A good teacher gradually hands that responsibility over. They might ask what felt different on the second attempt, or how you would explain the movement to somebody else. For me, the real test is whether you know what to try next when the teacher is no longer there."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "How much weight should be given to potential when awarding a scholarship?",
+        "role": "examiner",
+        "model": "Potential merits considerable weight, provided the panel knows what opportunities each applicant has already had. Otherwise polished performances may be mistaken for evidence of greater promise.",
+        "words": [
+          "scholarship",
+          "applicant",
+          "potential"
+        ],
+        "rephrase": "Discuss the fairness of judging future ability from current work.",
+        "choice": "Would you start with a performance so far or progress under similar conditions?",
+        "starters": [
+          "Assessing potential is difficult because …",
+          "I’d want the panel to take account of …"
+        ]
+      },
+      {
+        "prompt": "I’d be reluctant to fund someone on the strength of a prediction. Isn’t that unfair to someone with a proven record?",
+        "role": "partner",
+        "model": "That objection carries weight if the award is intended as a prize. If it’s an investment in future development, though, the person who stands to gain most from tuition may have the stronger claim.",
+        "words": [
+          "prediction",
+          "investment",
+          "tuition"
+        ],
+        "rephrase": "Distinguish rewarding achievement from investing in growth.",
+        "choice": "Would you start with a prize for past work or support for future progress?",
+        "starters": [
+          "That argument is persuasive if …",
+          "I’d draw a distinction between a prize and …"
+        ]
+      },
+      {
+        "prompt": "Why do societies tend to celebrate individual success in fields that rely heavily on collaboration?",
+        "role": "examiner",
+        "model": "An individual gives us a story we can follow, complete with setbacks and a recognisable face. The drawback is that vital work such as maintaining a laboratory scarcely features in that account.",
+        "words": [
+          "collaboration",
+          "setbacks",
+          "maintaining"
+        ],
+        "rephrase": "Explain why a single person often receives credit for collective work.",
+        "choice": "Would you start with a memorable story or the visibility of different jobs?",
+        "starters": [
+          "An individual story can …",
+          "The people we rarely hear about are …"
+        ]
+      },
+      {
+        "prompt": "Perhaps giving everyone credit would make it meaningless. Where would you draw the line?",
+        "role": "partner",
+        "model": "I’d avoid a single undifferentiated list. If people were acknowledged for specific contributions, readers could distinguish the person who devised the experiment from those who made it possible.",
+        "words": [
+          "acknowledged",
+          "specific",
+          "devised"
+        ],
+        "rephrase": "Suggest a fair way to divide credit without losing useful distinctions.",
+        "choice": "Would you start with naming contributions or sharing a single award?",
+        "starters": [
+          "One way of acknowledging the difference would be …",
+          "Credit would be more meaningful if …"
+        ]
+      },
+      {
+        "prompt": "What might be lost if every enjoyable activity became an opportunity for assessment?",
+        "role": "examiner",
+        "model": "We might become unwilling to persist at things we do badly yet find deeply satisfying. There’s a certain freedom in playing music for an evening without asking whether it represents progress.",
+        "words": [
+          "assessment",
+          "persist",
+          "satisfying"
+        ],
+        "rephrase": "Consider how constant evaluation changes the experience of a hobby.",
+        "choice": "Would you start with the pleasure of trying or the pressure to improve?",
+        "starters": [
+          "The freedom to do something badly can …",
+          "If every attempt were judged …"
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "scene": "orchestra",
+        "description": "Two musicians give an outdoor performance."
+      },
+      {
+        "scene": "crew",
+        "description": "A crew works together to raise a sail on a boat."
+      },
+      {
+        "scene": "robot",
+        "description": "Two people assemble a robot together."
+      },
+      {
+        "scene": "lab",
+        "description": "A student examines a slide under a microscope in a laboratory."
+      }
+    ],
+    "reaction": "What suggests that the people in these two pictures depend on one another?",
+    "task": "Choose two images for an exhibition about talent and effort. Suggest one more image.",
+    "topic": {
+      "question": "To what extent does exceptional achievement depend on natural ability?",
+      "points": [
+        "Early promise",
+        "Deliberate practice",
+        "Access to opportunities"
+      ]
+    },
+    "peerTopic": {
+      "question": "What makes someone an effective teacher of a practical skill?",
+      "points": [
+        "Expert knowledge",
+        "Communication",
+        "Patience"
+      ]
+    }
+  },
+  {
+    "title": "Enquiry without walls",
+    "metadata": {
+      "id": "proficiency-2",
+      "level": "proficiency",
+      "set": 2,
+      "cefr": "C2",
+      "partSeconds": [
+        120,
+        240,
+        600
+      ],
+      "targetVocabulary": [
+        "outline",
+        "railway",
+        "arch",
+        "resurfacing",
+        "wondering",
+        "sustained",
+        "coastline",
+        "assumed",
+        "intended",
+        "occasions",
+        "tangible",
+        "regret",
+        "investigate",
+        "intriguing",
+        "exhibit",
+        "principle",
+        "resolve",
+        "complications",
+        "harvest",
+        "soil",
+        "rainfall",
+        "ambiguity",
+        "erosion",
+        "landscape",
+        "archive",
+        "evidence",
+        "narrow",
+        "overlooked",
+        "grandparent",
+        "assumptions",
+        "distinct",
+        "enquiry",
+        "exchange",
+        "prevailed",
+        "unfamiliarity",
+        "provoke",
+        "advance",
+        "consequence",
+        "precision",
+        "misleading",
+        "preserved",
+        "represented",
+        "absent",
+        "digital",
+        "researcher",
+        "exhibition",
+        "succession",
+        "neglect",
+        "cataloguing",
+        "reservation",
+        "uncertainty",
+        "inevitable",
+        "informally",
+        "demonstration",
+        "candidates"
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What is the most surprising thing you’ve learnt in an everyday setting?",
+        "role": "examiner",
+        "model": "Waiting at a bus stop once taught me quite a bit about local history. A fellow passenger pointed out the outline of a railway arch in what I’d always taken to be a garden wall.",
+        "words": [
+          "outline",
+          "railway",
+          "arch"
+        ],
+        "rephrase": "Describe a discovery you made while going about your usual routine.",
+        "choice": "Would you start with something you noticed or a conversation?",
+        "starters": [
+          "I stumbled across an explanation for …",
+          "What surprised me about the encounter was …"
+        ]
+      },
+      {
+        "prompt": "How do you decide which of your many interests to pursue in depth?",
+        "role": "examiner",
+        "model": "I notice which questions keep resurfacing when I’m supposed to be thinking about something else. If I’m still wondering about an idea a month later, it probably deserves some sustained attention.",
+        "words": [
+          "resurfacing",
+          "wondering",
+          "sustained"
+        ],
+        "rephrase": "Explain what makes an interest worth a serious commitment.",
+        "choice": "Would you start with persistent curiosity or a useful outcome?",
+        "starters": [
+          "I tend to pursue questions that …",
+          "A good indication of lasting interest is …"
+        ]
+      },
+      {
+        "prompt": "When did you last have cause to question something you’d taken for granted?",
+        "role": "examiner",
+        "model": "I’d assumed that a map simply showed what was there. Seeing two maps of the same coastline, one intended for sailors and the other for walkers, made me realise how much the designer leaves out.",
+        "words": [
+          "coastline",
+          "assumed",
+          "intended"
+        ],
+        "rephrase": "Describe an experience that disturbed a long-held assumption.",
+        "choice": "Would you start with a new perspective or an unexpected discovery?",
+        "starters": [
+          "I’d always taken it for granted that …",
+          "What challenged that assumption was …"
+        ]
+      },
+      {
+        "prompt": "Which day-to-day activity would you most regret having to give up?",
+        "role": "examiner",
+        "model": "I’d miss walking to school. It’s one of the few occasions when I’m free to follow a thought wherever it leads, without feeling I should be producing something tangible.",
+        "words": [
+          "occasions",
+          "tangible",
+          "regret"
+        ],
+        "rephrase": "Explain the hidden value of an ordinary part of your routine.",
+        "choice": "Would you start with a private moment or a shared activity?",
+        "starters": [
+          "I’d be particularly reluctant to give up …",
+          "The value of that routine lies in …"
+        ]
+      }
+    ],
+    "collaboration": [
+      {
+        "prompt": "Look at these two pictures first. Talk together about what might have prompted these people to investigate something for themselves.",
+        "role": "examiner",
+        "model": "The person handling the letters may be trying to piece together a family history, whereas the museum visitor could simply have stumbled across an intriguing exhibit. Do you get the sense that either set out with a specific question?",
+        "words": [
+          "investigate",
+          "intriguing",
+          "exhibit"
+        ],
+        "rephrase": "Discuss what might have sparked each person’s curiosity.",
+        "choice": "Would you start with a personal connection or a chance encounter?",
+        "starters": [
+          "The evidence in the first picture suggests …",
+          "What might have drawn the visitor to …"
+        ]
+      },
+      {
+        "prompt": "I wonder whether the visitor is trying to settle an argument about how something works. Is that plausible?",
+        "role": "partner",
+        "model": "Certainly. Seeing a principle in action can resolve a disagreement very quickly, although an exhibit can be so carefully staged that it conceals some of the complications you’d encounter outside the museum.",
+        "words": [
+          "principle",
+          "resolve",
+          "complications"
+        ],
+        "rephrase": "Respond to the suggested motive and consider a limitation of the display.",
+        "choice": "Would you start with checking a claim or seeing a demonstration?",
+        "starters": [
+          "It’s plausible, particularly if …",
+          "I wonder whether the exhibit alone could …"
+        ]
+      },
+      {
+        "prompt": "Thank you. Now look at all four pictures. Choose two for a feature on learning beyond the classroom and suggest a further image.",
+        "role": "examiner",
+        "model": "I’d be drawn to the gardeners. A disappointing harvest can teach you a good deal about soil and rainfall, even if you didn’t set out to study either. Which picture would give us a contrasting example?",
+        "words": [
+          "harvest",
+          "soil",
+          "rainfall"
+        ],
+        "rephrase": "Consider which pictures best illustrate informal learning.",
+        "choice": "Would you start with a practical task or a deliberate investigation?",
+        "starters": [
+          "I’d like to draw attention to …",
+          "Which picture would give us a contrasting example of …"
+        ]
+      },
+      {
+        "prompt": "Perhaps the walker is the most intriguing choice precisely because there’s no obvious lesson. What do you think?",
+        "role": "partner",
+        "model": "I like the ambiguity. They might be studying erosion or merely admiring the view. We could invite readers to suggest what the landscape might tell us about the past.",
+        "words": [
+          "ambiguity",
+          "erosion",
+          "landscape"
+        ],
+        "rephrase": "Discuss whether an image with several possible meanings suits the feature.",
+        "choice": "Would you start with a clear message or an open question?",
+        "starters": [
+          "What appeals to me about the ambiguity is …",
+          "A reader might wonder whether …"
+        ]
+      },
+      {
+        "prompt": "Would two outdoor pictures make the feature seem too narrow?",
+        "role": "partner",
+        "model": "They might. An archive would bring us indoors and introduce another way of reading evidence. A missing page in a letter can be as intriguing as a gap in a cliff face.",
+        "words": [
+          "archive",
+          "evidence",
+          "narrow"
+        ],
+        "rephrase": "Suggest how to broaden the selection while preserving a connection.",
+        "choice": "Would you start with different settings or different forms of evidence?",
+        "starters": [
+          "We could broaden the selection by …",
+          "One way of linking the two settings would be …"
+        ]
+      },
+      {
+        "prompt": "Which experience of learning have we overlooked so far?",
+        "role": "partner",
+        "model": "We’ve concentrated on people finding things out for themselves. I’d add an image of a child teaching a grandparent how to edit a photograph. It would challenge assumptions about who learns from whom.",
+        "words": [
+          "overlooked",
+          "grandparent",
+          "assumptions"
+        ],
+        "rephrase": "Propose an extra scene that changes how we see learning.",
+        "choice": "Would you start with a new generation or a different skill?",
+        "starters": [
+          "There’s one form of learning we haven’t considered …",
+          "What if the additional image showed …"
+        ]
+      },
+      {
+        "prompt": "I’d keep the garden, but I’m torn between the coast and the archive. Shall we decide?",
+        "role": "partner",
+        "model": "Let’s take the archive. With the garden and the photograph lesson, that gives us three distinct ways of learning, through enquiry, trial and error, and an exchange between generations.",
+        "words": [
+          "distinct",
+          "enquiry",
+          "exchange"
+        ],
+        "rephrase": "Settle on two originals and explain the contribution of your new image.",
+        "choice": "Would you start with variety or a common theme?",
+        "starters": [
+          "On balance I’d favour …",
+          "Our three images would then illustrate …"
+        ]
+      }
+    ],
+    "longTurns": [
+      {
+        "prompt": "I’d like you to talk for about two minutes. Here is your question. How far should education be shaped by the questions learners ask? There are some ideas on the card which you can use if you like.",
+        "role": "examiner",
+        "model": "When a classmate asked why our town had two railway stations but hardly any trains, we ended up studying a century of industrial change. I can still remember the outlines of the old factories on the map. Had we begun with a list of dates, I doubt I’d recall a single one. That experience makes a strong case for allowing learners to set the direction of a lesson. A genuine question creates a reason to sift through evidence and, just as importantly, to recognise when an answer is unsatisfactory. Yet there’s a catch. To wonder about those stations, my classmate had to know that our town had once been an important manufacturing centre. Some prior knowledge made the question possible in the first place. I’d also worry about whose curiosity prevailed. If the most confident pupil were always allowed to steer the discussion, quieter interests could be crowded out. A teacher might collect questions privately, look for a common thread and then introduce a source that unsettles everyone’s assumptions. That way the class shares enough ground to argue fruitfully while still having some say in where the argument leads. For me, the mark of a successful lesson is that we leave it able to ask a more searching question than the one we came in with.",
+        "words": [
+          "evidence",
+          "prevailed",
+          "assumptions"
+        ],
+        "rephrase": "Weigh the value of curiosity against what a class needs to learn in common.",
+        "choice": "Would you start with an unexpected discovery or a shared foundation?",
+        "starters": [
+          "A genuine question can give learners …",
+          "There’s a difficulty with letting curiosity alone …"
+        ]
+      },
+      {
+        "prompt": "Thank you. How would you make room for subjects that nobody thinks to ask about?",
+        "role": "examiner",
+        "model": "I’d set aside time for teachers to introduce an object or a piece of music without saying where it came from. The unfamiliarity itself might provoke questions that no one would have thought to ask in advance.",
+        "words": [
+          "unfamiliarity",
+          "provoke",
+          "advance"
+        ],
+        "rephrase": "Address your partner’s worry about gaps in what people learn.",
+        "choice": "Would you start with a surprising object or an unfamiliar subject?",
+        "starters": [
+          "That’s a risk I’d address by …",
+          "A teacher could deliberately introduce …"
+        ],
+        "partnerSpeech": "I worry that if everything starts with questions we already have, we’ll never encounter anything truly unfamiliar."
+      },
+      {
+        "prompt": "Thank you. How convincing did you find your partner’s case for using models?",
+        "role": "examiner",
+        "model": "The example worked because the model allowed a harmless mistake to have a visible consequence. I’d qualify the argument slightly, though. Someone has decided which features of a crossing to reproduce and which to leave out. I’d want visitors to be told where the comparison with a real railway breaks down, otherwise the apparent precision of the model could be misleading.",
+        "words": [
+          "consequence",
+          "precision",
+          "misleading"
+        ],
+        "rephrase": "Identify a strength of your partner’s example and a possible limitation.",
+        "choice": "Would you start with a safe experiment or what the model leaves out?",
+        "starters": [
+          "The most persuasive aspect of that example was …",
+          "Where the comparison might break down is …"
+        ],
+        "partnerSpeech": "The place where I learnt most about engineering was a very small railway museum. I spent an entire afternoon trying to work out why a level crossing had to close so long before a train appeared. What made the experience memorable was the fact that I could operate a model myself. I kept shortening the delay until a particularly slow vehicle on the crossing proved me wrong. That was a more persuasive lesson than any warning sign could have been. People often argue that what gives a museum its value is the presence of the genuine article. I understand the attraction of standing beside a locomotive that actually carried passengers a century ago. Yet its sheer size can distract you from the ingenuity of the mechanisms inside it. A good model lets you see things that are usually hidden, and a knowledgeable guide can help you interpret what you see. In the end, I suspect the value of a place depends on whether it changes what you notice afterwards. These days, whenever I’m kept waiting at a crossing, I find myself looking down the road to see what might be coming the other way."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "How might a community decide which parts of its history deserve to be preserved?",
+        "role": "examiner",
+        "model": "I’d begin by asking whose experiences are already well represented. An ordinary workshop might document a way of life almost entirely absent from the grander buildings that tend to attract funding.",
+        "words": [
+          "preserved",
+          "represented",
+          "absent"
+        ],
+        "rephrase": "Explain how to identify a gap in a community’s historical record.",
+        "choice": "Would you start with everyday life or major events?",
+        "starters": [
+          "I’d first establish whose experiences …",
+          "An apparently ordinary building may …"
+        ]
+      },
+      {
+        "prompt": "Surely a digital copy gives more people access to a historical document than an exhibition ever could?",
+        "role": "partner",
+        "model": "It almost certainly does, provided the document can be found. An exhibition can bring together items a researcher would never have thought to search for, which is a different kind of access.",
+        "words": [
+          "digital",
+          "researcher",
+          "exhibition"
+        ],
+        "rephrase": "Respond to the distinction between reaching many readers and helping them discover something.",
+        "choice": "Would you start with convenience or unexpected connections?",
+        "starters": [
+          "I agree about the potential audience, but …",
+          "There’s a difference between finding and …"
+        ]
+      },
+      {
+        "prompt": "What are the consequences of making all cultural institutions justify their existence through visitor numbers?",
+        "role": "examiner",
+        "model": "They may invest in a succession of spectacular events while neglecting the patient work of cataloguing a collection. The consequences of that neglect may only become apparent decades later.",
+        "words": [
+          "succession",
+          "neglect",
+          "cataloguing"
+        ],
+        "rephrase": "Consider how counting visitors affects less visible work.",
+        "choice": "Would you start with popular events or long-term conservation?",
+        "starters": [
+          "Institutions might feel under pressure to …",
+          "Less visible work such as …"
+        ]
+      },
+      {
+        "prompt": "I think experts sometimes put people off by refusing to simplify complex ideas. Would you agree?",
+        "role": "partner",
+        "model": "In some cases, yes. My reservation is that an explanation stripped of all uncertainty can suggest a discovery was inevitable. It’s often the false leads that help a newcomer grasp the real difficulty.",
+        "words": [
+          "reservation",
+          "uncertainty",
+          "inevitable"
+        ],
+        "rephrase": "Discuss what a simplified explanation might lose.",
+        "choice": "Would you start with technical detail or the process of discovery?",
+        "starters": [
+          "An explanation can be accessible without …",
+          "What risks being lost in a simpler account is …"
+        ]
+      },
+      {
+        "prompt": "To what extent should knowledge acquired informally count towards a qualification?",
+        "role": "examiner",
+        "model": "A practical demonstration can be as demanding as a written examination. I’d be happy to recognise knowledge acquired informally if candidates could also explain why their approach worked and where it might fail.",
+        "words": [
+          "informally",
+          "demonstration",
+          "candidates"
+        ],
+        "rephrase": "Suggest how an institution could judge a skill learnt outside school.",
+        "choice": "Would you start with a practical test or a portfolio of work?",
+        "starters": [
+          "The crucial issue is whether candidates can …",
+          "I’d recognise experience acquired outside school if …"
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "scene": "archive",
+        "description": "A reader studies old letters from boxes in an archive."
+      },
+      {
+        "scene": "museum",
+        "description": "A visitor looks at a science exhibit in a museum."
+      },
+      {
+        "scene": "coast",
+        "description": "A walker stands alone on a cliff overlooking the sea."
+      },
+      {
+        "scene": "garden",
+        "description": "Two gardeners work together on raised beds outdoors."
+      }
+    ],
+    "reaction": "What might have prompted these people to investigate something for themselves?",
+    "task": "Choose two pictures for a feature on learning beyond the classroom. Suggest a further image.",
+    "topic": {
+      "question": "How far should education be shaped by the questions learners ask?",
+      "points": [
+        "Curiosity",
+        "Shared knowledge",
+        "Unexpected discoveries"
+      ]
+    },
+    "peerTopic": {
+      "question": "What gives a place lasting educational value?",
+      "points": [
+        "Authenticity",
+        "Access to expertise",
+        "Personal involvement"
+      ]
+    }
+  },
+  {
+    "title": "Who owns a city?",
+    "metadata": {
+      "id": "proficiency-3",
+      "level": "proficiency",
+      "set": 3,
+      "cefr": "C2",
+      "partSeconds": [
+        120,
+        240,
+        600
+      ],
+      "targetVocabulary": [
+        "steep",
+        "solitary",
+        "occasion",
+        "susceptible",
+        "irresistible",
+        "infectious",
+        "handwritten",
+        "intimate",
+        "glimpse",
+        "exchange",
+        "inscriptions",
+        "engaging",
+        "linger",
+        "sculptor",
+        "interrupt",
+        "carving",
+        "subject",
+        "guesses",
+        "convey",
+        "range",
+        "focused",
+        "interpretation",
+        "preparing",
+        "photographer",
+        "contribute",
+        "residents",
+        "neighbours",
+        "distance",
+        "visible",
+        "consistent",
+        "spectacle",
+        "contest",
+        "inaccessible",
+        "entrench",
+        "upkeep",
+        "safeguards",
+        "renewal",
+        "indefinitely",
+        "distinction",
+        "intentions",
+        "tolerate",
+        "perpetually",
+        "programme",
+        "calendar",
+        "landmarks",
+        "warehouses",
+        "preserving",
+        "expectation",
+        "encounters",
+        "sustain",
+        "specialised",
+        "reproduce",
+        "initially",
+        "affordable",
+        "meaningful",
+        "neighbourhood"
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "Which small change to a familiar place has made the greatest difference to you?",
+        "role": "examiner",
+        "model": "A bench appeared halfway up a steep hill near us. What had been a fairly solitary climb suddenly became an occasion to stop and chat, especially for people carrying shopping.",
+        "words": [
+          "steep",
+          "solitary",
+          "occasion"
+        ],
+        "rephrase": "Describe a modest change that altered the way you use a place.",
+        "choice": "Would you start with a place to sit or a safer route?",
+        "starters": [
+          "A seemingly insignificant change that …",
+          "It altered the way I …"
+        ]
+      },
+      {
+        "prompt": "How far does your enjoyment of an event depend on the people around you?",
+        "role": "examiner",
+        "model": "I’m surprisingly susceptible to the mood of a crowd. A joke I’d barely smile at on my own can seem irresistible in a theatre, although I find other people’s enthusiasm less infectious in a gallery.",
+        "words": [
+          "susceptible",
+          "irresistible",
+          "infectious"
+        ],
+        "rephrase": "Compare two occasions when company affects your enjoyment differently.",
+        "choice": "Would you start with a lively audience or a quiet audience?",
+        "starters": [
+          "I’m more affected by the audience when …",
+          "In contrast, I find it difficult to …"
+        ]
+      },
+      {
+        "prompt": "When you visit somewhere unfamiliar, what catches your eye first?",
+        "role": "examiner",
+        "model": "I tend to notice the handwritten signs in shop windows. They give you a remarkably intimate glimpse of what people are looking for, lending out or trying to organise.",
+        "words": [
+          "handwritten",
+          "intimate",
+          "glimpse"
+        ],
+        "rephrase": "Explain which details help you get a feel for a new place.",
+        "choice": "Would you start with signs of daily life or distinctive architecture?",
+        "starters": [
+          "I find myself looking for …",
+          "The smallest details can reveal …"
+        ]
+      },
+      {
+        "prompt": "What would you find most rewarding about organising a public event?",
+        "role": "examiner",
+        "model": "I’d enjoy watching people make the event their own. At a book exchange I helped with, the conversations about inscriptions inside second-hand books were far more engaging than anything we’d planned.",
+        "words": [
+          "exchange",
+          "inscriptions",
+          "engaging"
+        ],
+        "rephrase": "Describe the aspect of a public event you would most enjoy bringing about.",
+        "choice": "Would you start with a carefully planned activity or an unexpected encounter?",
+        "starters": [
+          "What appeals to me about organising an event is …",
+          "It would be particularly rewarding to see …"
+        ]
+      }
+    ],
+    "collaboration": [
+      {
+        "prompt": "First, look at these two pictures. How might these activities change the way people experience an ordinary street?",
+        "role": "examiner",
+        "model": "A food truck gives passers-by a practical reason to linger, whereas a sculptor at work might interrupt a familiar journey quite unexpectedly. Which do you think is more likely to get strangers talking?",
+        "words": [
+          "linger",
+          "sculptor",
+          "interrupt"
+        ],
+        "rephrase": "Consider how a food stall and a work of art might affect passers-by.",
+        "choice": "Would you start with a new meeting place or a surprise on a familiar route?",
+        "starters": [
+          "The first scene suggests a reason to …",
+          "Which do you think would be more likely to …"
+        ]
+      },
+      {
+        "prompt": "I’d expect the sculptor to draw a crowd, but would anyone stay for long?",
+        "role": "partner",
+        "model": "Perhaps longer than you’d imagine. When the subject of a carving isn’t immediately obvious, people start comparing guesses. Once it’s finished there might be rather less to talk about.",
+        "words": [
+          "carving",
+          "subject",
+          "guesses"
+        ],
+        "rephrase": "Respond to the suggestion that public curiosity would soon fade.",
+        "choice": "Would you start with a work in progress or a finished object?",
+        "starters": [
+          "I suspect people might linger if …",
+          "Once the work is complete …"
+        ]
+      },
+      {
+        "prompt": "Thank you. Now consider all four pictures. Choose two for a campaign about city life and suggest a third that shows what is missing.",
+        "role": "examiner",
+        "model": "The dancers convey a sense of occasion that would make a striking opening image. I’d balance that with something completely ordinary, perhaps the food truck. Would that range persuade you to look more closely?",
+        "words": [
+          "convey",
+          "occasion",
+          "range"
+        ],
+        "rephrase": "Choose two images that give a varied impression of a city.",
+        "choice": "Would you start with everyday routines or public celebrations?",
+        "starters": [
+          "A campaign might open with …",
+          "How would that image work alongside …"
+        ]
+      },
+      {
+        "prompt": "Is there a danger of making the city look like a place where everyone is on holiday?",
+        "role": "partner",
+        "model": "Quite possibly. If we focused on the person preparing the food, we could bring out the work that makes these experiences possible. The sculptor would fit that interpretation too.",
+        "words": [
+          "focused",
+          "interpretation",
+          "preparing"
+        ],
+        "rephrase": "Explain how to show the effort behind an enjoyable city experience.",
+        "choice": "Would you start with earning a living or working in public?",
+        "starters": [
+          "I take your point about the impression we’re giving …",
+          "We might focus instead on …"
+        ]
+      },
+      {
+        "prompt": "I’m intrigued by the photographer. Could that picture encourage residents to look again at familiar buildings?",
+        "role": "partner",
+        "model": "Yes, and it might prompt them to contribute photographs of their own. I’d be inclined to pair it with the dancers, who are also inviting us to see the city through someone else’s eyes.",
+        "words": [
+          "photographer",
+          "contribute",
+          "residents"
+        ],
+        "rephrase": "Respond to the possibility of involving residents in the campaign.",
+        "choice": "Would you start with a fresh viewpoint or active participation?",
+        "starters": [
+          "That could prompt residents to …",
+          "The photograph might sit well alongside …"
+        ]
+      },
+      {
+        "prompt": "What’s missing from our pictures, and how could we show it?",
+        "role": "partner",
+        "model": "We haven’t shown anyone simply spending time with someone else. I’d include two neighbours playing chess on a park bench, with the buildings in the distance barely visible.",
+        "words": [
+          "neighbours",
+          "distance",
+          "visible"
+        ],
+        "rephrase": "Suggest an extra picture that shows a neglected aspect of life in a city.",
+        "choice": "Would you start with a private conversation or a shared pastime?",
+        "starters": [
+          "One aspect of city life we’ve neglected is …",
+          "I’d like to see an image of …"
+        ]
+      },
+      {
+        "prompt": "Should we prioritise variety or a consistent message when we make the final choice?",
+        "role": "partner",
+        "model": "Let’s keep the photographer and the dancers, then add the chess players. They all show people paying close attention to something, yet the experiences range from a public spectacle to a quiet contest.",
+        "words": [
+          "consistent",
+          "spectacle",
+          "contest"
+        ],
+        "rephrase": "Summarise your choices and identify the idea that unites them.",
+        "choice": "Would you start with contrasting experiences or a shared theme?",
+        "starters": [
+          "I think we can achieve both by …",
+          "What unites our final choices is …"
+        ]
+      }
+    ],
+    "longTurns": [
+      {
+        "prompt": "I’d like you to talk for about two minutes. Here is your question. Whose interests should take priority when public spaces are redesigned? There are some ideas on the card which you can use if you like.",
+        "role": "examiner",
+        "model": "There’s an obvious temptation to say that the people who use a place most often should have the loudest voice. After all, the person who crosses a square twice a day knows exactly where the paving is uneven and where a queue regularly blocks the pavement. I’d certainly start by listening to them. The difficulty is that a survey of current users will, by definition, exclude people who find the square inaccessible or unwelcoming. A parent pushing a buggy may already be taking a lengthy detour to avoid a flight of steps. Unless we make a point of seeking out those experiences, a redesign could easily entrench the very problems it’s supposed to solve. Money complicates matters further. A café paying rent might finance the upkeep of a garden, yet every additional table takes away a little space where someone could sit without buying anything. I’d be inclined to protect a minimum amount of genuinely public seating and experiment with the rest. Temporary arrangements would allow people to discover what works in winter as well as in summer. They would also leave future residents some freedom to change their minds. So I’d give particular weight to those who currently have the fewest alternatives, while keeping the design open to revision.",
+        "words": [
+          "inaccessible",
+          "entrench",
+          "upkeep"
+        ],
+        "rephrase": "Consider current users, people who stay away and the effect of today’s decisions on future residents.",
+        "choice": "Would you start with the needs of regular users or the barriers others face?",
+        "starters": [
+          "It’s tempting to give priority to …",
+          "What a survey of existing users might miss is …"
+        ]
+      },
+      {
+        "prompt": "Thank you. What safeguards would you put in place to address that concern?",
+        "role": "examiner",
+        "model": "I’d set a review date before granting permission and publish the conditions for renewal. That would give the café a fair chance to plan while making it clear that residents hadn’t surrendered the space indefinitely.",
+        "words": [
+          "safeguards",
+          "renewal",
+          "indefinitely"
+        ],
+        "rephrase": "Explain how to keep a temporary arrangement genuinely open to review.",
+        "choice": "Would you start with a time limit or a public consultation?",
+        "starters": [
+          "To make the arrangement genuinely temporary, I’d …",
+          "The decision could be reviewed if …"
+        ],
+        "partnerSpeech": "I’d be cautious about temporary changes. If a popular café has already opened, it can be politically difficult to take that space back."
+      },
+      {
+        "prompt": "Thank you. Where would you draw the line between practical and artistic decisions in your partner’s proposal?",
+        "role": "examiner",
+        "model": "I doubt the distinction is quite as clear as the bridge example suggests. The brightness of a light installation, for instance, might be central to the artist’s intentions and still prevent people living nearby from sleeping. I’d favour an agreement that allows residents to specify the impact they can reasonably tolerate while leaving the artist free to decide how to achieve it.",
+        "words": [
+          "distinction",
+          "intentions",
+          "tolerate"
+        ],
+        "rephrase": "Test the proposed distinction with an example that affects local people.",
+        "choice": "Would you start with the scale of a sculpture or the brightness of a display?",
+        "starters": [
+          "That distinction becomes less clear when …",
+          "A practical constraint might affect …"
+        ],
+        "partnerSpeech": "When a railway bridge near my home was painted bright blue, the first reaction was almost unanimous disapproval. A few years later, when the paint began to peel, the same people campaigned to have it restored. I think that reversal illustrates the difficulty of asking a community to approve a work of art it has yet to live with. A drawing on a piece of paper tells you remarkably little about how a colour will look on a wet evening or how it might change the way you give directions to a stranger. I’d therefore be inclined to give artists considerable freedom, particularly where the work can be removed without damaging anything. That freedom comes with a responsibility to understand how the space is used. A sculpture that makes a narrow pavement impassable is a failure, however interesting it looks from across the road. I’d ask residents to help define the practical constraints and leave the artistic decisions to the person commissioned to do the work. Once the piece had been in place for a while, there ought to be an opportunity to reconsider it. We might even find that the people who objected most strongly had become its most persuasive defenders."
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "How does the way a city presents itself to visitors influence the lives of its residents?",
+        "role": "examiner",
+        "model": "If a city markets itself as perpetually lively, it may feel obliged to programme events throughout the year. Residents then gain a rich cultural calendar at the expense of the occasional quiet weekend.",
+        "words": [
+          "perpetually",
+          "programme",
+          "calendar"
+        ],
+        "rephrase": "Explore how advertising can shape local decisions.",
+        "choice": "Would you start with a city’s reputation or residents’ daily routines?",
+        "starters": [
+          "A city that presents itself as …",
+          "Residents might find themselves …"
+        ]
+      },
+      {
+        "prompt": "I think a city should concentrate on preserving its landmarks, even if that means allowing ordinary streets to change beyond recognition. What do you think?",
+        "role": "partner",
+        "model": "I’d hesitate to separate the two. A market hall makes much more sense when the streets around it still contain the workshops and warehouses that explain why it was built there.",
+        "words": [
+          "landmarks",
+          "warehouses",
+          "preserving"
+        ],
+        "rephrase": "Respond to the idea that only famous buildings deserve protection.",
+        "choice": "Would you start with an individual monument or its surroundings?",
+        "starters": [
+          "I’d question whether we can separate …",
+          "The surroundings of a landmark often …"
+        ]
+      },
+      {
+        "prompt": "What might be the long-term consequences of relying on private businesses to provide places to meet?",
+        "role": "examiner",
+        "model": "The expectation that everyone will buy something can become so familiar that we hardly notice who is missing. Over time, people with little money may lose opportunities for the casual encounters that sustain a community.",
+        "words": [
+          "expectation",
+          "encounters",
+          "sustain"
+        ],
+        "rephrase": "Consider who can take part when meeting places depend on spending money.",
+        "choice": "Would you start with affordability or a sense of belonging?",
+        "starters": [
+          "Over time, an expectation that …",
+          "The people most likely to be excluded are …"
+        ]
+      },
+      {
+        "prompt": "Could online communities compensate for a shortage of shared physical spaces?",
+        "role": "partner",
+        "model": "They can bring together people with very specialised interests. What they’re less likely to reproduce is the experience of regularly bumping into someone with whom you initially appear to have nothing in common.",
+        "words": [
+          "specialised",
+          "reproduce",
+          "initially"
+        ],
+        "rephrase": "Compare meeting people by choice with meeting them by chance.",
+        "choice": "Would you start with shared interests or unexpected friendships?",
+        "starters": [
+          "Online groups are particularly good at …",
+          "A chance encounter in person can …"
+        ]
+      },
+      {
+        "prompt": "How should the success of a city be judged by the next generation?",
+        "role": "examiner",
+        "model": "I’d ask whether a young person growing up there could still imagine a future in the city. Affordable homes, meaningful work and the freedom to shape a neighbourhood would all weigh heavily in that judgement.",
+        "words": [
+          "affordable",
+          "meaningful",
+          "neighbourhood"
+        ],
+        "rephrase": "Propose a measure of success that takes a long view.",
+        "choice": "Would you start with opportunities to stay or freedom to shape change?",
+        "starters": [
+          "I’d judge a city by the extent to which …",
+          "A young person growing up there should …"
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "scene": "streetfood",
+        "description": "A vendor sells food from a truck on a city street."
+      },
+      {
+        "scene": "sculpture",
+        "description": "An artist carves a sculpture in a public square."
+      },
+      {
+        "scene": "dance",
+        "description": "A group of dancers performs on a stage."
+      },
+      {
+        "scene": "camera",
+        "description": "A photographer aims a long lens at the buildings in a city."
+      }
+    ],
+    "reaction": "How might these activities change the way people experience an ordinary street?",
+    "task": "Choose two pictures for a campaign about city life. Suggest a third that shows what is missing.",
+    "topic": {
+      "question": "Whose interests should take priority when public spaces are redesigned?",
+      "points": [
+        "Daily use",
+        "Economic pressures",
+        "Future generations"
+      ]
+    },
+    "peerTopic": {
+      "question": "How much freedom should artists have to alter a shared environment?",
+      "points": [
+        "Creative expression",
+        "Public consent",
+        "Permanence"
+      ]
+    }
+  }
+]

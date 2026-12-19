@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { flyersProfile, getExam } from '@/lib/exam'
-import { levels, levelNames } from '@/lib/progress'
+import { levels, levelNames, rules } from '@/lib/rules'
 import sources from './sources.json'
 import css from './insights.module.css'
 
@@ -42,7 +42,7 @@ export default function Resources() {
                 <p>{s.practise} {s.transfer}</p>
                 <div className={css.actions}>
                   {[1, 2].map(set => (
-                    <Link key={set} className="secondary" href={'/exam/' + level + '?mode=practice&part=' + s.part + '&set=' + set}>
+                    <Link key={set} className="secondary" href={'/exam/' + rules[level].slug + '?mode=practice&part=' + s.part + '&set=' + set}>
                       {getExam(level, set).title}
                     </Link>
                   ))}
@@ -53,7 +53,7 @@ export default function Resources() {
           <section className={css.source}>
             <h2>Exam formats</h2>
             <p>
-              Our Flyers mock follows the 2024 paper handbook with {flyersProfile.differences} differences and {flyersProfile.storyPanels} story pictures.
+              Our A2 Flyers mock follows the 2024 paper handbook with {flyersProfile.differences} differences and {flyersProfile.storyPanels} story pictures.
               The public format page describes four of each. Check which version your school uses.
             </p>
             <div className={css.actions}>

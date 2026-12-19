@@ -1,3 +1,4 @@
+import {levels, rules} from '../src/lib/rules'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {getExam, quickTurns} from '../src/lib/exam'
@@ -62,7 +63,7 @@ test('the challenge appears only after four of the last five new prompts across 
 })
 
 test('each parent override leads to an existing drill that exercises its habit', () => {
-  for (const level of ['flyers','key','preliminary'] as const) {
+  for (const level of levels) {
     for (const row of skillHistory(level,[]).rows) {
       const turns = quickTurns(getExam(level, row.set), row.part)
       const result = skillHistory(level, [{
@@ -70,7 +71,7 @@ test('each parent override leads to an existing drill that exercises its habit',
         observations: turns.map(t => ({...observation(t.part,1,'Independent',row.id === 'repair'),turnId:t.id})),
       }])
       assert.ok(result.rows.find(item => item.id === row.id)?.total, level + ' / ' + row.id)
-      assert.equal(row.href, '/exam/' + level + '?part=' + row.part + '&mode=practice&set=' + row.set)
+      assert.equal(row.href, '/exam/' + rules[level].slug + '?part=' + row.part + '&mode=practice&set=' + row.set)
     }
   }
 })

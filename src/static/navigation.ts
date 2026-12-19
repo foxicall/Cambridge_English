@@ -1,3 +1,4 @@
+import { levelFromSlug, rules } from '@/lib/rules'
 import { useMemo, useSyncExternalStore } from 'react'
 
 // Hash routes survive reloads on static hosts without server rewrites.
@@ -5,6 +6,18 @@ function subscribe(listener: () => void) {
   window.addEventListener('hashchange', listener)
   return () => window.removeEventListener('hashchange', listener)
 }
+
+// Convert old home-screen bookmarks in place without adding a history entry.
+function canonicalise() {
+  const match = /^#\/exam\/([a-z]+)(?=\?|$)/.exec(location.hash)
+  const id = match && levelFromSlug(match[1])
+  if (id && match[1] !== rules[id].slug) {
+    history.replaceState(history.state, '', '#/exam/' + rules[id].slug + location.hash.slice(match[0].length))
+  }
+}
+
+canonicalise()
+window.addEventListener('hashchange', canonicalise)
 
 function snapshot() {
   return location.hash.slice(1)

@@ -21,6 +21,12 @@ const registry = {
   ],
   photo: scenes,
   comparison: scenes,
+  selection: [
+    'rehearsal', 'workshop', 'rowing', 'library', 'forest', 'gallery',
+    'market', 'mural', 'stage', 'lab', 'garden', 'camera', 'orchestra',
+    'crew', 'robot', 'archive', 'museum', 'coast', 'streetfood', 'sculpture', 'dance',
+  ],
+  topic: [],
 } as const
 
 type Kind = keyof typeof registry

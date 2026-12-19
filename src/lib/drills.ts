@@ -1,3 +1,4 @@
+import { rules } from './rules'
 import questions from '../data/exams/drills.json'
 import type { Level, Turn } from './exam'
 
@@ -38,5 +39,5 @@ export function nextDrill(level: Level, seen: string[] = [], topic?: string) {
 }
 
 export function drillHref(drill: Drill, topic?: string) {
-  return '/exam/'+drill.level+'?drill='+drill.id+(topic ? '&topic='+encodeURIComponent(topic) : '')
+  return '/exam/'+rules[drill.level].slug+'?drill='+drill.id+(topic ? '&topic='+encodeURIComponent(topic) : '')
 }

@@ -35,7 +35,7 @@ button,a {transition:background-color .16s, color .16s, box-shadow .16s, transfo
 .primary:active,.secondary:active,.icon-btn:active {transform:translateY(2px);box-shadow:none}
 .secondary:hover,.icon-btn:hover,.nav-item:hover,.profile-row:hover,.avatar-button:hover {background:var(--soft)}
 .primary:disabled,.secondary:disabled {opacity:.6;box-shadow:none}
-.site-head {background:var(--paper);border-bottom:1px solid var(--line)}
+.site-head {container-type:inline-size;background:var(--paper);border-bottom:1px solid var(--line)}
 .site-head nav {margin:auto;max-width:1216px;min-height:84px;display:flex;align-items:center;gap:16px;padding:0 32px}
 .brand {font-size:1.95rem;letter-spacing:-.055em;font-weight:1000;gap:8px;margin-right:auto;min-height:48px;display:flex;align-items:center}
 .brand b {color:var(--blue)}
@@ -65,7 +65,7 @@ body:has(dialog[open]) {overflow:hidden}
 .switch-row[aria-checked=true] span {background:var(--blue)}
 .switch-row[aria-checked=true] span::after {transform:translateX(22px)}
 .storage-notice {text-align:center;background:#fff0c2;color:#17243b;padding:8px}
-@media(max-width:760px) {
+@container(max-width:47.5rem) {
   .site-head nav {min-height:70px;padding:0 16px;gap:4px}
   .nav-item span,.nav-rule,.profile-button>svg {display:none}
   .nav-item,.profile-button {min-width:48px;justify-content:center;padding:0}

@@ -1,0 +1,1154 @@
+[
+  {
+    "title": "In step with others",
+    "metadata": {
+      "id": "advanced-1",
+      "level": "advanced",
+      "set": 1,
+      "cefr": "C1",
+      "partSeconds": [
+        120,
+        240,
+        240,
+        300
+      ],
+      "targetVocabulary": [
+        "experiment",
+        "persuaded",
+        "unnecessary",
+        "weaknesses",
+        "aloud",
+        "hesitation",
+        "exhibition",
+        "challenge",
+        "theme",
+        "judge",
+        "entirely",
+        "paced",
+        "timing",
+        "subtle",
+        "compensate",
+        "expression",
+        "transform",
+        "perspective",
+        "mentor",
+        "newcomer",
+        "embarrassed",
+        "aim",
+        "genuine",
+        "stake",
+        "arbitrary",
+        "contribution",
+        "unsettling",
+        "daunting",
+        "specific",
+        "pressure",
+        "reliable",
+        "individual",
+        "contribute",
+        "manageable",
+        "private",
+        "trust",
+        "talented",
+        "crucial",
+        "advantage",
+        "reward",
+        "cooperation",
+        "reflection",
+        "quieter",
+        "defend",
+        "deadline",
+        "reverse",
+        "objection",
+        "assumption",
+        "reactions",
+        "defensive",
+        "unnoticed"
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What have you recently learnt from working with someone who thinks differently from you?",
+        "role": "examiner",
+        "model": "I tend to draw up a plan straight away. A classmate who likes to experiment persuaded me to test an idea first, which saved us a week of unnecessary work.",
+        "words": [
+          "experiment",
+          "persuaded",
+          "unnecessary"
+        ],
+        "rephrase": "Tell me how someone else’s approach influenced yours.",
+        "choice": "Would you start with planning ahead or trying things out?",
+        "starters": [
+          "I used to assume that …",
+          "Working alongside someone else made me …"
+        ]
+      },
+      {
+        "prompt": "When do you find it particularly useful to ask for advice?",
+        "role": "examiner",
+        "model": "When I’m too close to a piece of writing to spot its weaknesses, I ask someone to read it aloud. Their hesitation usually tells me where the problem lies.",
+        "words": [
+          "weaknesses",
+          "aloud",
+          "hesitation"
+        ],
+        "rephrase": "Describe a situation in which a second opinion helps.",
+        "choice": "Would you start with an unfamiliar task or something you know well?",
+        "starters": [
+          "I’m most likely to ask for advice when …",
+          "A second opinion helps me see …"
+        ]
+      },
+      {
+        "prompt": "Which responsibility would you most like to take on in the next few years?",
+        "role": "examiner",
+        "model": "I’d quite like to organise a small exhibition. Choosing the work appeals to me, but I’d also enjoy the challenge of getting very different people to agree on a theme.",
+        "words": [
+          "exhibition",
+          "challenge",
+          "theme"
+        ],
+        "rephrase": "Which project would you like to be in charge of, and why?",
+        "choice": "Would you start with a creative event or a community project?",
+        "starters": [
+          "I’d particularly enjoy being responsible for …",
+          "One challenge I’d welcome is …"
+        ]
+      },
+      {
+        "prompt": "How has your attitude to competition changed over time?",
+        "role": "examiner",
+        "model": "I used to judge a race entirely by where I finished. These days I’m more interested in whether I paced myself well enough to finish strongly.",
+        "words": [
+          "judge",
+          "entirely",
+          "paced"
+        ],
+        "rephrase": "Compare your feelings about competing now with your feelings in the past.",
+        "choice": "Would you start with your own progress or winning a prize?",
+        "starters": [
+          "When I was younger, I tended to …",
+          "These days I measure success by …"
+        ]
+      }
+    ],
+    "comparison": [
+      {
+        "prompt": "I’d like you to compare two of the pictures and say how the people might be helping one another and what difficulties they might face. You have about a minute to do this.",
+        "role": "examiner",
+        "model": "The musicians and the rowers both depend on a shared sense of timing, although they seem to be using it in quite different ways. I imagine the pianist is listening for subtle changes in the way the violinist plays, perhaps allowing a little extra time at the end of a phrase. The people in the boat, by contrast, probably want each stroke to be as predictable as possible. If one person tires and starts rushing, everyone else has to compensate. What strikes me is that the musicians can stop and discuss a difficult passage, whereas the rowers have to put things right while they’re moving. That must make a clear signal from one member of the crew particularly valuable.",
+        "words": [
+          "timing",
+          "subtle",
+          "compensate"
+        ],
+        "rephrase": "Choose two scenes. Compare how people cooperate, then explain what could go wrong in each.",
+        "choice": "Would you start with keeping in time or sharing expertise?",
+        "starters": [
+          "Both groups seem to rely on …",
+          "Whereas one group could easily …"
+        ]
+      },
+      {
+        "prompt": "Thank you. Which of these activities do you think allows most freedom of expression, and why?",
+        "role": "examiner",
+        "model": "I’d probably choose photography. My partner made a good point about the freedom a singer has, but a photographer can transform a familiar street simply by deciding what to leave out. Two photographs taken a few steps apart might tell entirely different stories about the same building.",
+        "words": [
+          "expression",
+          "transform",
+          "perspective"
+        ],
+        "rephrase": "Pick one activity from the second set and respond to your partner’s point about freedom.",
+        "choice": "Would you start with the performer’s interpretation or the photographer’s choice of view?",
+        "starters": [
+          "My partner mentioned …",
+          "I’d probably choose the activity where …"
+        ],
+        "partnerSpeech": "In the gallery and on the stage, people are making sense of someone else’s work. The visitor can take as long as they like to decide what a painting means. The singer, on the other hand, has to settle on a way of presenting a song before stepping into the light. I suspect the visitor would be quite happy to admit to feeling puzzled, whereas a performer might feel obliged to look confident. That doesn’t necessarily mean the singer has less freedom. A familiar song can sound completely different when someone changes the pace or leaves a silence where you expect a note. I imagine that’s part of the appeal of performing it live."
+      }
+    ],
+    "collaboration": [
+      {
+        "prompt": "Now I’d like you to talk about how these approaches could help new members feel part of a team.",
+        "role": "examiner",
+        "model": "A mentor would give a newcomer someone to turn to with questions they might feel embarrassed to raise in a meeting. How would you make sure they met the rest of the team as well?",
+        "words": [
+          "mentor",
+          "newcomer",
+          "embarrassed"
+        ],
+        "rephrase": "Discuss how each idea might make joining a team easier.",
+        "choice": "Would you start with personal support or a shared challenge?",
+        "starters": [
+          "A newcomer might feel more confident if …",
+          "Which of these approaches do you think …"
+        ]
+      },
+      {
+        "prompt": "A shared goal sounds promising, although some people might feel they’ve had no say in it. What do you think?",
+        "role": "partner",
+        "model": "That’s a fair concern. We could agree on a general aim beforehand but let the new members decide how to achieve it. They’d have a genuine stake in the outcome.",
+        "words": [
+          "aim",
+          "genuine",
+          "stake"
+        ],
+        "rephrase": "How would you involve newcomers in setting a goal?",
+        "choice": "Would you start with choosing the aim or choosing the method?",
+        "starters": [
+          "That’s a fair concern, although …",
+          "Perhaps we could let them …"
+        ]
+      },
+      {
+        "prompt": "Wouldn’t changing roles all the time make it harder to settle in?",
+        "role": "partner",
+        "model": "Possibly, if the changes were arbitrary. Spending a short time alongside someone in each role might be less unsettling and would show people how their own contribution fits in.",
+        "words": [
+          "arbitrary",
+          "contribution",
+          "unsettling"
+        ],
+        "rephrase": "Consider the benefits and drawbacks of trying different roles.",
+        "choice": "Would you start with learning new skills or feeling secure?",
+        "starters": [
+          "I take your point about …",
+          "Would it help if we …"
+        ]
+      },
+      {
+        "prompt": "I’d favour an informal meeting over a group challenge. How do you see it?",
+        "role": "partner",
+        "model": "I can see why, though unstructured conversation can be daunting. A small challenge gives people something specific to talk about, especially if there’s no pressure to win.",
+        "words": [
+          "daunting",
+          "specific",
+          "pressure"
+        ],
+        "rephrase": "Compare meeting socially with doing something together.",
+        "choice": "Would you start with a relaxed chat or a practical activity?",
+        "starters": [
+          "An advantage of an informal meeting is …",
+          "On the other hand, a challenge could …"
+        ]
+      },
+      {
+        "prompt": "Thank you. Now you have about a minute to decide which two approaches would do most to build trust.",
+        "role": "examiner",
+        "model": "I’d put peer mentoring first because trust often starts with a reliable individual. For the second choice, would you go for shared goals or a challenge that requires everyone to contribute?",
+        "words": [
+          "reliable",
+          "individual",
+          "contribute"
+        ],
+        "rephrase": "Narrow the choices to two ways of building trust.",
+        "choice": "Would you start with a personal connection or working towards a goal?",
+        "starters": [
+          "I’d put trust in someone who …",
+          "Which two would give people the chance to …"
+        ]
+      },
+      {
+        "prompt": "I’m leaning towards a group challenge. Could we agree on that as one of our choices?",
+        "role": "partner",
+        "model": "Yes, provided everyone has a manageable part to play. Let’s pair the challenge with mentoring so people have both a private source of advice and a chance to earn each other’s trust in public.",
+        "words": [
+          "manageable",
+          "private",
+          "trust"
+        ],
+        "rephrase": "Respond to the suggestion and summarise your joint decision.",
+        "choice": "Would you start with accepting the proposal or suggesting a change?",
+        "starters": [
+          "I’d agree, provided that …",
+          "Shall we settle on …"
+        ]
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "What makes a group of talented individuals an effective team?",
+        "role": "examiner",
+        "model": "Knowing when to step back is crucial. A brilliant player who insists on taking every shot may prevent the team from taking advantage of someone in a better position.",
+        "words": [
+          "talented",
+          "crucial",
+          "advantage"
+        ],
+        "rephrase": "Explain why individual ability alone might be insufficient.",
+        "choice": "Would you start with sharing responsibility or recognising others’ strengths?",
+        "starters": [
+          "Even the most talented player needs to …",
+          "A team works well when …"
+        ]
+      },
+      {
+        "prompt": "How far should schools reward pupils for the achievements of their group?",
+        "role": "examiner",
+        "model": "A shared mark encourages cooperation, but it can conceal uneven contributions. I’d combine it with a short individual reflection on a decision the group had to make.",
+        "words": [
+          "reward",
+          "cooperation",
+          "reflection"
+        ],
+        "rephrase": "Consider how to recognise collective and individual work.",
+        "choice": "Would you start with fairness or motivation?",
+        "starters": [
+          "I’d reward the group for …",
+          "One problem with a shared mark is …"
+        ]
+      },
+      {
+        "prompt": "I think online teams miss out on the conversations where people get to know each other. Would you agree?",
+        "role": "partner",
+        "model": "Up to a point. Typed conversations can give quieter members a voice, although I’d still make time for informal calls where nobody has to defend an idea or meet a deadline.",
+        "words": [
+          "quieter",
+          "defend",
+          "deadline"
+        ],
+        "rephrase": "Respond to the idea that online work weakens relationships.",
+        "choice": "Would you start with inclusion or informal contact?",
+        "starters": [
+          "Up to a point, although …",
+          "What online teams sometimes gain is …"
+        ]
+      },
+      {
+        "prompt": "When is disagreement within a group most valuable?",
+        "role": "examiner",
+        "model": "Before a decision becomes difficult to reverse, a well-timed objection can expose a mistaken assumption. Once the plan is under way, the same objection may be harder to act on.",
+        "words": [
+          "reverse",
+          "objection",
+          "assumption"
+        ],
+        "rephrase": "Give an example of a disagreement that improves a decision.",
+        "choice": "Would you start with the planning stage or the final review?",
+        "starters": [
+          "An objection can be useful when …",
+          "Take a decision about …"
+        ]
+      },
+      {
+        "prompt": "What might people gain from leading a team even if the project fails?",
+        "role": "examiner",
+        "model": "They may discover how their own reactions affect whether others report problems. If a leader becomes defensive whenever someone brings bad news, small mistakes are likely to go unnoticed.",
+        "words": [
+          "reactions",
+          "defensive",
+          "unnoticed"
+        ],
+        "rephrase": "What could a leader learn from an unsuccessful project?",
+        "choice": "Would you start with handling setbacks or listening to concerns?",
+        "starters": [
+          "A leader might discover how …",
+          "Even if the project failed …"
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "scene": "rehearsal",
+        "description": "A violinist and a pianist rehearse side by side in a music room."
+      },
+      {
+        "scene": "workshop",
+        "description": "Two mechanics work together on a bicycle in a repair workshop."
+      },
+      {
+        "scene": "rowing",
+        "description": "Three athletes row together in a narrow boat on a river."
+      }
+    ],
+    "peerScenes": [
+      {
+        "scene": "gallery",
+        "description": "A visitor stands in front of a large abstract painting in a gallery."
+      },
+      {
+        "scene": "stage",
+        "description": "A singer performs with a microphone in a pool of light on stage."
+      },
+      {
+        "scene": "camera",
+        "description": "A photographer aims a long lens at the buildings in a city."
+      }
+    ],
+    "question": "How might the people be helping one another? What difficulties might they face?",
+    "board": "How could these approaches help new members feel part of a team?",
+    "items": [
+      "Peer mentors",
+      "Shared goals",
+      "Rotating roles",
+      "Informal meetings",
+      "Group challenges"
+    ]
+  },
+  {
+    "title": "Room to think",
+    "metadata": {
+      "id": "advanced-2",
+      "level": "advanced",
+      "set": 2,
+      "cefr": "C1",
+      "partSeconds": [
+        120,
+        240,
+        240,
+        300
+      ],
+      "targetVocabulary": [
+        "familiar",
+        "attention",
+        "conclusion",
+        "geography",
+        "fascinated",
+        "connections",
+        "informed",
+        "account",
+        "updates",
+        "distance",
+        "peaceful",
+        "nearby",
+        "absorbed",
+        "demanding",
+        "interruption",
+        "guidance",
+        "experienced",
+        "apparent",
+        "concentrate",
+        "provide",
+        "reading",
+        "scenery",
+        "creatively",
+        "calculations",
+        "explanation",
+        "counterproductive",
+        "optional",
+        "personal",
+        "alert",
+        "period",
+        "restricting",
+        "designate",
+        "timetable",
+        "trial",
+        "recommend",
+        "constant",
+        "demands",
+        "predictable",
+        "crowded",
+        "accommodate",
+        "boredom",
+        "journey",
+        "invented",
+        "compare",
+        "generations",
+        "medium",
+        "designers",
+        "features",
+        "responsibility"
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "Where do you tend to go when you need to think something through?",
+        "role": "examiner",
+        "model": "I usually wander through a familiar park. Since I don’t have to think about the route, I can give a difficult decision my full attention without feeling obliged to reach a conclusion straight away.",
+        "words": [
+          "familiar",
+          "attention",
+          "conclusion"
+        ],
+        "rephrase": "Describe a place where you can consider a difficult decision.",
+        "choice": "Would you start with a quiet room or a walk outdoors?",
+        "starters": [
+          "I find it easier to think when …",
+          "There’s a place I go to whenever …"
+        ]
+      },
+      {
+        "prompt": "Which subjects have held your interest for longer than you expected?",
+        "role": "examiner",
+        "model": "I took up geography for the maps, but I’ve become fascinated by the reasons people settle in particular places. I keep finding connections with history and economics.",
+        "words": [
+          "geography",
+          "fascinated",
+          "connections"
+        ],
+        "rephrase": "Describe an interest that has lasted unexpectedly well.",
+        "choice": "Would you start with a school subject or a personal interest?",
+        "starters": [
+          "I initially took it up because …",
+          "What kept me interested was …"
+        ]
+      },
+      {
+        "prompt": "How do you strike a balance between being informed and having time to yourself?",
+        "role": "examiner",
+        "model": "I set aside a few minutes for the news after breakfast. If a story stays with me, I’ll read a longer account later instead of checking for updates throughout the day.",
+        "words": [
+          "informed",
+          "account",
+          "updates"
+        ],
+        "rephrase": "How do you keep up with events without losing your free time?",
+        "choice": "Would you start with limiting updates or choosing sources?",
+        "starters": [
+          "To keep up with the news, I …",
+          "I set aside time for …"
+        ]
+      },
+      {
+        "prompt": "What kind of place would you most enjoy studying in a few years from now?",
+        "role": "examiner",
+        "model": "Somewhere within walking distance of a lively town would suit me. I’d want a peaceful place to work but enough going on nearby to draw me away from my desk.",
+        "words": [
+          "distance",
+          "peaceful",
+          "nearby"
+        ],
+        "rephrase": "Explain what you would look for in a place to study.",
+        "choice": "Would you start with peace and quiet or a lively atmosphere?",
+        "starters": [
+          "Somewhere within easy reach of …",
+          "What would matter most to me is …"
+        ]
+      }
+    ],
+    "comparison": [
+      {
+        "prompt": "I’d like you to compare two of the pictures and say what might hold each person’s attention and how the surroundings could affect their experience. You have about a minute to do this.",
+        "role": "examiner",
+        "model": "Both the reader and the person in the gallery seem absorbed in something, yet the kind of attention involved is probably quite different. The reader has settled at a desk, which suggests they may be trying to follow a fairly demanding argument. Having other books within reach could be useful if they come across an unfamiliar reference. The visitor, on the other hand, is standing back from an abstract picture. They might be looking for a pattern, or simply enjoying the colours. Whereas the reader would probably find an interruption irritating, overhearing someone else’s reaction to the painting might actually enrich the visitor’s experience. It could draw their eye to a detail they’d otherwise have missed.",
+        "words": [
+          "absorbed",
+          "demanding",
+          "interruption"
+        ],
+        "rephrase": "Compare two people’s focus and explain how each place might help or hinder them.",
+        "choice": "Would you start with an intriguing object or the atmosphere around it?",
+        "starters": [
+          "In both pictures the person seems …",
+          "One difference in their surroundings is …"
+        ]
+      },
+      {
+        "prompt": "Thank you. In which activity would a beginner benefit most from guidance?",
+        "role": "examiner",
+        "model": "I’d go for bicycle repair. As my partner suggested, you can learn a great deal by watching, but a mistake with a brake might only become apparent on a steep hill. I’d want an experienced mechanic to check the work before anyone rode the bike.",
+        "words": [
+          "guidance",
+          "experienced",
+          "apparent"
+        ],
+        "rephrase": "Choose one beginner who would particularly benefit from expert help.",
+        "choice": "Would you start with the consequences of mistakes or the difficulty of the task?",
+        "starters": [
+          "I agree with my partner about …",
+          "A beginner might especially need help with …"
+        ],
+        "partnerSpeech": "All three activities involve learning by doing. I’ll compare the person at the microscope with the gardeners. The student may be repeating a procedure that somebody has demonstrated, so I imagine they’d need fairly precise instructions. The gardeners can see what the other person is doing and could easily pick up a technique by watching. What the student has going for them is that they can check the result straight away. The gardeners might have to wait several weeks to discover whether their approach has worked. On the other hand, being able to discuss a disappointing result with a friend could make it easier to try again."
+      }
+    ],
+    "collaboration": [
+      {
+        "prompt": "Now talk to each other about how these changes might help students concentrate.",
+        "role": "examiner",
+        "model": "Quiet zones could be useful for reading, but people might need to talk through a problem to understand it. Shall we consider how a school could provide for both groups?",
+        "words": [
+          "concentrate",
+          "provide",
+          "reading"
+        ],
+        "rephrase": "Suggest how each change could improve attention.",
+        "choice": "Would you start with the environment or the way lessons are organised?",
+        "starters": [
+          "One possible distraction is …",
+          "Which change would make the biggest difference to …"
+        ]
+      },
+      {
+        "prompt": "I find outdoor seating distracting. Could anyone really work well outside?",
+        "role": "partner",
+        "model": "It depends on the task. A change of scenery could help someone think creatively, even if it wasn’t the ideal setting for checking a page of calculations.",
+        "words": [
+          "scenery",
+          "creatively",
+          "calculations"
+        ],
+        "rephrase": "When might working outdoors help or hinder concentration?",
+        "choice": "Would you start with creative thinking or detailed work?",
+        "starters": [
+          "It depends on the sort of work …",
+          "Outdoors, I’d probably find it easier to …"
+        ]
+      },
+      {
+        "prompt": "I’m not sure about shorter sessions either. Don’t some tasks take a while to get into?",
+        "role": "partner",
+        "model": "Absolutely. Breaking up a long explanation could help, whereas interrupting somebody in the middle of a piece of writing might be counterproductive. Could we make breaks optional?",
+        "words": [
+          "explanation",
+          "counterproductive",
+          "optional"
+        ],
+        "rephrase": "Consider when a short break is helpful.",
+        "choice": "Would you start with listening to instructions or working independently?",
+        "starters": [
+          "I see what you mean about …",
+          "A break might be helpful if …"
+        ]
+      },
+      {
+        "prompt": "Perhaps choosing your own project matters more than turning off notifications. What’s your view?",
+        "role": "partner",
+        "model": "Having a personal interest helps, but an alert can still break your train of thought. I’d give students a choice of project and set aside a period without messages.",
+        "words": [
+          "personal",
+          "alert",
+          "period"
+        ],
+        "rephrase": "Compare having a choice with removing digital distractions.",
+        "choice": "Would you start with motivation or interruptions?",
+        "starters": [
+          "Choosing a project could …",
+          "Even an interesting task can …"
+        ]
+      },
+      {
+        "prompt": "Thank you. Now you have about a minute to decide which two changes would be easiest to introduce next week.",
+        "role": "examiner",
+        "model": "Restricting notifications costs very little and could be done immediately. Could we also designate one existing room as a quiet zone without disrupting the timetable?",
+        "words": [
+          "restricting",
+          "designate",
+          "timetable"
+        ],
+        "rephrase": "Choose two changes that could be made quickly.",
+        "choice": "Would you start with low costs or available space?",
+        "starters": [
+          "We could introduce this immediately because …",
+          "Would it be realistic to …"
+        ]
+      },
+      {
+        "prompt": "I’d prefer shorter sessions because the rooms are always in use. Can we settle on two ideas?",
+        "role": "partner",
+        "model": "That rules out a separate room, then. Let’s recommend fewer alerts and a trial of shorter sessions, with the option of continuing a task if everyone is absorbed in it.",
+        "words": [
+          "trial",
+          "recommend",
+          "absorbed"
+        ],
+        "rephrase": "Take account of the room shortage and agree on two changes.",
+        "choice": "Would you start with adjusting lesson length or using shared space differently?",
+        "starters": [
+          "Given the shortage of rooms, I’d …",
+          "So our two priorities would be …"
+        ]
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "Why might people find it difficult to spend time alone?",
+        "role": "examiner",
+        "model": "Being alone can feel like missing out, particularly if you’re used to receiving a constant stream of messages. It takes practice to enjoy a period with no demands on your attention.",
+        "words": [
+          "constant",
+          "demands",
+          "attention"
+        ],
+        "rephrase": "Explain why some people feel uncomfortable on their own.",
+        "choice": "Would you start with social expectations or personal habits?",
+        "starters": [
+          "Some people are so used to …",
+          "An example that comes to mind is …"
+        ]
+      },
+      {
+        "prompt": "To what extent should public buildings cater for people seeking silence?",
+        "role": "examiner",
+        "model": "They should offer some predictable quiet, especially where housing is crowded. That needn’t mean imposing silence everywhere. A library can accommodate a reading room and a lively children’s area.",
+        "words": [
+          "predictable",
+          "crowded",
+          "accommodate"
+        ],
+        "rephrase": "How much quiet space should be available to the public?",
+        "choice": "Would you start with a library or a community centre?",
+        "starters": [
+          "I’d expect a public building to …",
+          "There’s a case for setting aside …"
+        ]
+      },
+      {
+        "prompt": "People often claim that boredom encourages creativity. I suspect it just wastes time. What’s your experience?",
+        "role": "partner",
+        "model": "It can do either. During a long train journey I once invented a game to pass the time, but that was because I had someone there willing to try it out.",
+        "words": [
+          "boredom",
+          "journey",
+          "invented"
+        ],
+        "rephrase": "Respond with an example of how you use unoccupied time.",
+        "choice": "Would you start with a new idea or a frustrating wait?",
+        "starters": [
+          "My experience has been slightly different …",
+          "I remember one occasion when …"
+        ]
+      },
+      {
+        "prompt": "How could we tell whether people are becoming less able to concentrate?",
+        "role": "examiner",
+        "model": "I’d want to compare similar tasks across generations. Spending less time on a newspaper tells us very little if the same people regularly follow complex stories in another medium.",
+        "words": [
+          "compare",
+          "generations",
+          "medium"
+        ],
+        "rephrase": "What evidence would show a genuine change in attention?",
+        "choice": "Would you start with reading habits or performance on a shared task?",
+        "starters": [
+          "I’d want to compare …",
+          "One difficulty with measuring attention is …"
+        ]
+      },
+      {
+        "prompt": "What responsibility do designers have for the amount of time we spend using their products?",
+        "role": "examiner",
+        "model": "Designers know which features make it difficult to stop, so they have some responsibility to offer a natural ending. A music app, for instance, could ask before starting another album.",
+        "words": [
+          "designers",
+          "features",
+          "responsibility"
+        ],
+        "rephrase": "Discuss one design choice that affects how long people stay online.",
+        "choice": "Would you start with automatic playback or optional reminders?",
+        "starters": [
+          "Designers can influence how …",
+          "A small change they could make is …"
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "scene": "library",
+        "description": "A reader sits at a library desk, studying a book surrounded by shelves."
+      },
+      {
+        "scene": "forest",
+        "description": "A lone hiker follows a path through woodland."
+      },
+      {
+        "scene": "gallery",
+        "description": "A visitor stands in front of a large abstract painting in a gallery."
+      }
+    ],
+    "peerScenes": [
+      {
+        "scene": "lab",
+        "description": "A student examines a slide under a microscope in a laboratory."
+      },
+      {
+        "scene": "workshop",
+        "description": "Two mechanics work together on a bicycle in a repair workshop."
+      },
+      {
+        "scene": "garden",
+        "description": "Two gardeners work together on raised beds outdoors."
+      }
+    ],
+    "question": "What might hold each person’s attention? How could their surroundings affect the experience?",
+    "board": "How could these changes make it easier for people to concentrate?",
+    "items": [
+      "Quiet zones",
+      "Outdoor seating",
+      "Shorter sessions",
+      "Fewer notifications",
+      "Independent projects"
+    ]
+  },
+  {
+    "title": "In the public eye",
+    "metadata": {
+      "id": "advanced-3",
+      "level": "advanced",
+      "set": 3,
+      "cefr": "C1",
+      "partSeconds": [
+        120,
+        240,
+        240,
+        300
+      ],
+      "targetVocabulary": [
+        "orchestra",
+        "pace",
+        "curious",
+        "comfortable",
+        "thoughts",
+        "certain",
+        "impression",
+        "activity",
+        "traders",
+        "cartoonist",
+        "gently",
+        "authority",
+        "spotlight",
+        "display",
+        "unsettling",
+        "inspire",
+        "unexpected",
+        "surprise",
+        "visitors",
+        "appeal",
+        "journey",
+        "residents",
+        "housing",
+        "commuters",
+        "tourists",
+        "former",
+        "permanent",
+        "installation",
+        "transform",
+        "shortlist",
+        "generations",
+        "families",
+        "interview",
+        "conversation",
+        "afterwards",
+        "distinctive",
+        "belonging",
+        "overlooks",
+        "adventurous",
+        "character",
+        "souvenir",
+        "income",
+        "exchange",
+        "occasion",
+        "attendance",
+        "figures",
+        "reaching"
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What sort of live event would you make a special effort to attend?",
+        "role": "examiner",
+        "model": "I’d travel quite a way to hear a film score played by an orchestra. I’m curious to see how the musicians manage to keep pace with what’s happening on screen.",
+        "words": [
+          "orchestra",
+          "pace",
+          "curious"
+        ],
+        "rephrase": "Describe an event worth travelling for.",
+        "choice": "Would you start with a performance or a competition?",
+        "starters": [
+          "I’d make a special trip to …",
+          "What I’d find particularly exciting is …"
+        ]
+      },
+      {
+        "prompt": "How comfortable are you expressing an unpopular opinion in public?",
+        "role": "examiner",
+        "model": "I’m fairly comfortable if I’ve had time to collect my thoughts. If I’m put on the spot, I tend to sound much more certain than I really am.",
+        "words": [
+          "comfortable",
+          "thoughts",
+          "certain"
+        ],
+        "rephrase": "Explain when you feel able to disagree openly.",
+        "choice": "Would you start with a planned debate or an unexpected question?",
+        "starters": [
+          "I feel more confident speaking up when …",
+          "I’d hesitate to disagree if …"
+        ]
+      },
+      {
+        "prompt": "What impression of your area might a visitor get in a single afternoon?",
+        "role": "examiner",
+        "model": "They’d probably think it was rather sleepy. Most of the activity takes place early in the morning, when the market traders are unloading their vans.",
+        "words": [
+          "impression",
+          "activity",
+          "traders"
+        ],
+        "rephrase": "Describe what someone would notice during a short visit.",
+        "choice": "Would you start with a busy street or a quiet neighbourhood?",
+        "starters": [
+          "A visitor might be struck by …",
+          "What they might miss is …"
+        ]
+      },
+      {
+        "prompt": "Whose creative work have you come to appreciate more as you’ve got older?",
+        "role": "examiner",
+        "model": "I’ve grown rather fond of a local cartoonist. I used to enjoy the drawings, but I’ve only recently started to notice how gently she makes fun of people in authority.",
+        "words": [
+          "cartoonist",
+          "gently",
+          "authority"
+        ],
+        "rephrase": "Talk about a change in your taste as you’ve grown up.",
+        "choice": "Would you start with an artist or a writer?",
+        "starters": [
+          "I’ve gradually come to appreciate …",
+          "What I overlooked at first was …"
+        ]
+      }
+    ],
+    "comparison": [
+      {
+        "prompt": "I’d like you to compare two of the pictures and say how the people might attract attention and what effect the public’s reaction could have on them. You have about a minute to do this.",
+        "role": "examiner",
+        "model": "Both the fruit seller and the singer depend on attracting an audience, though only the singer seems to have the advantage of a spotlight. At a busy market I’d imagine the arrangement of the fruit matters almost as much as the price. A particularly colourful display could persuade somebody to stop, giving the seller a chance to start a conversation. The singer, meanwhile, might hold people’s attention by suddenly lowering their voice. In both cases the reaction is fairly immediate, but I suspect a lack of interest would be more unsettling for the singer. A shopper who walks away may simply have bought all the fruit they need, whereas a performer might take it personally.",
+        "words": [
+          "spotlight",
+          "display",
+          "unsettling"
+        ],
+        "rephrase": "Compare how two people draw the public in and how they might feel about the response.",
+        "choice": "Would you start with appearance or sound?",
+        "starters": [
+          "Both people appear to be trying to …",
+          "The reaction of the audience might …"
+        ]
+      },
+      {
+        "prompt": "Thank you. Which of these settings do you think would be most likely to inspire a new idea?",
+        "role": "examiner",
+        "model": "I’d choose the rehearsal room. I agree that a walk might clear your head, but hearing someone else play a passage in an unexpected way could give you a very specific idea to develop. That element of surprise is hard to arrange on your own.",
+        "words": [
+          "inspire",
+          "unexpected",
+          "surprise"
+        ],
+        "rephrase": "Choose one setting and explain how it might encourage an original thought.",
+        "choice": "Would you start with time alone or contact with other people?",
+        "starters": [
+          "My partner suggested that …",
+          "I find it easier to think creatively when …"
+        ],
+        "partnerSpeech": "The reader and the hiker both seem to have found somewhere they can get away from interruptions. The walker probably has to keep an eye on the path, though, while the reader can become completely absorbed in a book. What interests me is how different their surroundings are. The trees and the path will look different with every step, but the view from the desk will hardly change at all. I think that variety might actually help the walker think through a problem, especially if they’ve been stuck indoors for hours. The library would probably be a better choice if you needed to master something unfamiliar."
+      }
+    ],
+    "collaboration": [
+      {
+        "prompt": "Now I’d like you to talk together about how these activities could attract visitors to a town centre.",
+        "role": "examiner",
+        "model": "Street theatre might catch the eye of people already passing through, but would anyone make a special journey to see it? I wonder if an evening market might have a wider appeal.",
+        "words": [
+          "visitors",
+          "appeal",
+          "journey"
+        ],
+        "rephrase": "Consider what would make each event worth a trip into town.",
+        "choice": "Would you start with a regular event or an unusual experience?",
+        "starters": [
+          "A visitor might make a special trip for …",
+          "What would draw you into town if …"
+        ]
+      },
+      {
+        "prompt": "An evening market could be noisy for residents. How could we get round that?",
+        "role": "partner",
+        "model": "We could use the square near the station, which is well away from most housing. That might also attract commuters who would otherwise go straight home.",
+        "words": [
+          "residents",
+          "housing",
+          "commuters"
+        ],
+        "rephrase": "Respond to the concern about noise and suggest a solution.",
+        "choice": "Would you start with the location or the closing time?",
+        "starters": [
+          "One way round the noise problem would be …",
+          "We could avoid disturbing residents by …"
+        ]
+      },
+      {
+        "prompt": "I think history walks would only appeal to tourists. What do you reckon?",
+        "role": "partner",
+        "model": "I’m not so sure. I’ve often wondered what used to be in some of the older buildings. A walk led by former shopkeepers could tell residents something they can’t look up online.",
+        "words": [
+          "tourists",
+          "former",
+          "residents"
+        ],
+        "rephrase": "Discuss the appeal of local history to people living nearby.",
+        "choice": "Would you start with familiar buildings or personal stories?",
+        "starters": [
+          "I’m not entirely convinced because …",
+          "Someone who lives locally might …"
+        ]
+      },
+      {
+        "prompt": "Could a permanent artwork maintain interest as well as a series of concerts?",
+        "role": "partner",
+        "model": "Perhaps, if it changed with the seasons. A light installation could transform an ordinary street in winter, although concerts would probably give visitors more reasons to return.",
+        "words": [
+          "permanent",
+          "installation",
+          "transform"
+        ],
+        "rephrase": "Compare the lasting impact of art with that of live music.",
+        "choice": "Would you start with a changing display or a programme of events?",
+        "starters": [
+          "A permanent display could …",
+          "Unlike an occasional concert …"
+        ]
+      },
+      {
+        "prompt": "Thank you. Now you have about a minute to decide which two activities would bring different generations together.",
+        "role": "examiner",
+        "model": "I’d shortlist the market because families can wander round at their own pace. Would a concert give people of different ages a stronger reason to spend time together?",
+        "words": [
+          "shortlist",
+          "generations",
+          "families"
+        ],
+        "rephrase": "Choose two activities that different age groups could enjoy together.",
+        "choice": "Would you start with a common interest or a flexible activity?",
+        "starters": [
+          "People of different ages might share an interest in …",
+          "What would bring them together more effectively …"
+        ]
+      },
+      {
+        "prompt": "I’d opt for a history walk where young people interview older residents. How does that sound?",
+        "role": "partner",
+        "model": "That’s a stronger choice than the concert if we want people to talk to one another. Let’s go for the walk and the market, where they could carry on the conversation afterwards.",
+        "words": [
+          "interview",
+          "conversation",
+          "afterwards"
+        ],
+        "rephrase": "Respond to your partner and identify the two final choices.",
+        "choice": "Would you start with an organised conversation or spontaneous contact?",
+        "starters": [
+          "I’d be happy to go along with …",
+          "So shall we recommend …"
+        ]
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "How important is it for a town to have a distinctive identity?",
+        "role": "examiner",
+        "model": "A strong identity can give residents a sense of belonging. The danger is that a town becomes so attached to one image of itself that it overlooks the people who have arrived more recently.",
+        "words": [
+          "distinctive",
+          "belonging",
+          "overlooks"
+        ],
+        "rephrase": "Discuss what makes people identify with a place.",
+        "choice": "Would you start with shared traditions or new influences?",
+        "starters": [
+          "A distinctive identity can give residents …",
+          "One danger of emphasising tradition is …"
+        ]
+      },
+      {
+        "prompt": "Who should have a say in choosing art for public spaces?",
+        "role": "examiner",
+        "model": "Residents deserve a voice since they’ll see it every day, but a public vote might favour the least adventurous design. I’d ask a mixed panel to draw up a shortlist.",
+        "words": [
+          "residents",
+          "adventurous",
+          "shortlist"
+        ],
+        "rephrase": "Explain how a public artwork should be selected.",
+        "choice": "Would you start with a popular vote or a panel of specialists?",
+        "starters": [
+          "I’d give residents a say in …",
+          "A panel of artists could …"
+        ]
+      },
+      {
+        "prompt": "I sometimes feel a town loses its character when too many tourists arrive. How do you see it?",
+        "role": "partner",
+        "model": "That can happen when ordinary shops are replaced by souvenir stalls. On the other hand, visitors may provide the income that keeps a theatre or a small museum open.",
+        "words": [
+          "character",
+          "souvenir",
+          "income"
+        ],
+        "rephrase": "Consider an advantage and a disadvantage of attracting tourists.",
+        "choice": "Would you start with local businesses or cultural attractions?",
+        "starters": [
+          "I agree that tourism can …",
+          "An advantage for residents might be …"
+        ]
+      },
+      {
+        "prompt": "What might persuade people to support live performances when so much entertainment is available online?",
+        "role": "examiner",
+        "model": "The possibility of something unexpected happening is a real attraction. Even a brief exchange between a performer and the audience can make you feel part of an occasion that won’t be repeated.",
+        "words": [
+          "unexpected",
+          "exchange",
+          "occasion"
+        ],
+        "rephrase": "Explain what a live event offers that a recording cannot.",
+        "choice": "Would you start with a shared atmosphere or an unpredictable moment?",
+        "starters": [
+          "There’s something about being in the audience that …",
+          "A recording can’t quite capture …"
+        ]
+      },
+      {
+        "prompt": "How should a town decide whether a cultural event has been successful?",
+        "role": "examiner",
+        "model": "Attendance figures tell you how many people came, but I’d also ask who felt welcome and who stayed away. An event can draw a crowd without reaching anyone new.",
+        "words": [
+          "attendance",
+          "figures",
+          "reaching"
+        ],
+        "rephrase": "Suggest ways to judge the wider effect of a cultural event.",
+        "choice": "Would you start with visitor numbers or people’s experiences?",
+        "starters": [
+          "Alongside the number of visitors, I’d consider …",
+          "I’d be interested to know whether …"
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "scene": "market",
+        "description": "A fruit seller serves shoppers at a busy outdoor stall."
+      },
+      {
+        "scene": "mural",
+        "description": "An artist paints a large mural on a wall outside."
+      },
+      {
+        "scene": "stage",
+        "description": "A singer performs with a microphone in a pool of light on stage."
+      }
+    ],
+    "peerScenes": [
+      {
+        "scene": "library",
+        "description": "A reader sits at a library desk, studying a book surrounded by shelves."
+      },
+      {
+        "scene": "rehearsal",
+        "description": "A violinist and a pianist rehearse side by side in a music room."
+      },
+      {
+        "scene": "forest",
+        "description": "A lone hiker follows a path through woodland."
+      }
+    ],
+    "question": "How might the people attract attention? What effect could the public’s reaction have on them?",
+    "board": "How might these activities encourage people to visit a town centre?",
+    "items": [
+      "Street theatre",
+      "Evening markets",
+      "Local history walks",
+      "Public art",
+      "Free concerts"
+    ]
+  }
+]

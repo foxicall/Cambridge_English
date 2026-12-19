@@ -1,0 +1,278 @@
+{
+  "flyers": {
+    "code": "Flyers",
+    "slug": "flyers",
+    "cefr": "A2",
+    "name": "A2 Flyers",
+    "label": "A2 Flyers",
+    "pair": "7–9 min",
+    "group": "—",
+    "examiners": "One examiner",
+    "partNames": [
+      "Find the differences",
+      "Information exchange",
+      "Picture story",
+      "Personal questions"
+    ],
+    "partTimes": [
+      "Shared 7–9 min",
+      "Shared 7–9 min",
+      "Shared 7–9 min",
+      "Shared 7–9 min"
+    ],
+    "durations": [
+      110,
+      150,
+      100,
+      120
+    ],
+    "frames": [
+      "Hello. Look at these pictures. They’re nearly the same, but some things are different.",
+      "Thank you. Now I’m going to ask you some questions. Then you can ask me.",
+      "Thank you. These pictures tell a story. Look at the pictures first.",
+      "Thank you. Now let’s talk about you."
+    ],
+    "phases": {},
+    "minScore": 1,
+    "maxScore": 5,
+    "criteria": [
+      "Vocabulary & Grammar",
+      "Pronunciation",
+      "Interaction"
+    ]
+  },
+  "key": {
+    "code": "KET",
+    "slug": "ket",
+    "cefr": "A2",
+    "name": "A2 Key for Schools",
+    "label": "KET — A2 Key for Schools",
+    "pair": "8–10 min",
+    "group": "13–15 min",
+    "examiners": "Interlocutor + assessor",
+    "partNames": [
+      "Interview",
+      "Picture discussion and follow-up"
+    ],
+    "partTimes": [
+      "3–4 min",
+      "5–6 min"
+    ],
+    "durations": [
+      210,
+      330
+    ],
+    "frames": [
+      "Good morning. First, I’m going to ask you some questions about yourself.",
+      "Thank you. Now, in this part of the test, you’re going to talk together. Look at the pictures."
+    ],
+    "phases": {
+      "discussion": 210,
+      "followup": 120
+    },
+    "minScore": 0,
+    "maxScore": 5,
+    "criteria": [
+      "Grammar & Vocabulary",
+      "Pronunciation",
+      "Interactive Communication",
+      "Global Achievement"
+    ]
+  },
+  "preliminary": {
+    "code": "PET",
+    "slug": "pet",
+    "cefr": "B1",
+    "name": "B1 Preliminary for Schools",
+    "label": "PET — B1 Preliminary for Schools",
+    "pair": "10–12 min",
+    "group": "15–17 min",
+    "examiners": "Interlocutor + assessor",
+    "partNames": [
+      "Interview",
+      "Extended turn",
+      "Collaborative discussion",
+      "General conversation"
+    ],
+    "partTimes": [
+      "2–3 min",
+      "2–3 min",
+      "3 min",
+      "3 min"
+    ],
+    "durations": [
+      150,
+      150,
+      180,
+      180
+    ],
+    "frames": [
+      "Good morning. First, I’d like to ask you some questions about yourself.",
+      "Thank you. Now I’d like you to talk on your own about a photograph.",
+      "Thank you. Now you’re going to talk about something together. I’ll describe a situation to you.",
+      "Thank you. Now let’s talk more about this topic."
+    ],
+    "phases": {
+      "description": 60
+    },
+    "minScore": 0,
+    "maxScore": 5,
+    "criteria": [
+      "Grammar & Vocabulary",
+      "Discourse Management",
+      "Pronunciation",
+      "Interactive Communication",
+      "Global Achievement"
+    ]
+  },
+  "first": {
+    "code": "FCE",
+    "slug": "fce",
+    "cefr": "B2",
+    "name": "B2 First for Schools",
+    "label": "FCE — B2 First for Schools",
+    "pair": "14 min",
+    "group": "20 min",
+    "examiners": "Interlocutor + assessor",
+    "partNames": [
+      "Interview",
+      "Long turn",
+      "Collaborative task",
+      "Discussion"
+    ],
+    "partTimes": [
+      "2 min",
+      "4 min",
+      "4 min",
+      "4 min"
+    ],
+    "durations": [
+      120,
+      240,
+      240,
+      240
+    ],
+    "frames": [
+      "Good morning. First, we’d like to know something about you.",
+      "Thank you. In this part you’ll each talk about two photographs, then answer a question about your partner’s photographs.",
+      "Thank you. Now I’d like you to talk about something together for about two minutes. Look at the question and the ideas.",
+      "Thank you. I’d like to ask you some more questions related to your discussion."
+    ],
+    "phases": {
+      "comparison": 60,
+      "response": 30,
+      "preview": 15,
+      "discussion": 120,
+      "decision": 60
+    },
+    "minScore": 0,
+    "maxScore": 5,
+    "criteria": [
+      "Grammar & Vocabulary",
+      "Discourse Management",
+      "Pronunciation",
+      "Interactive Communication",
+      "Global Achievement"
+    ]
+  },
+  "advanced": {
+    "code": "CAE",
+    "slug": "cae",
+    "cefr": "C1",
+    "name": "C1 Advanced",
+    "label": "CAE — C1 Advanced",
+    "pair": "15 min",
+    "group": "23 min",
+    "examiners": "Interlocutor + assessor",
+    "partNames": [
+      "Interview",
+      "Long turn",
+      "Collaborative task",
+      "Discussion"
+    ],
+    "partTimes": [
+      "2 min",
+      "4 min",
+      "4 min",
+      "5 min"
+    ],
+    "durations": [
+      120,
+      240,
+      240,
+      300
+    ],
+    "frames": [
+      "Good morning. First, we’d like to find out a little about you.",
+      "Thank you. I’m going to give you three pictures. Choose two to talk about for a minute. Then you’ll comment on your partner’s pictures.",
+      "Thank you. Now I’d like you to talk together. Take a moment to look at the question and the ideas.",
+      "Thank you. Now let’s consider some wider issues connected with that topic."
+    ],
+    "phases": {
+      "comparison": 60,
+      "response": 30,
+      "preview": 15,
+      "discussion": 120,
+      "decision": 60
+    },
+    "minScore": 0,
+    "maxScore": 5,
+    "criteria": [
+      "Grammatical Resource",
+      "Lexical Resource",
+      "Discourse Management",
+      "Pronunciation",
+      "Interactive Communication",
+      "Global Achievement"
+    ]
+  },
+  "proficiency": {
+    "code": "CPE",
+    "slug": "cpe",
+    "cefr": "C2",
+    "name": "C2 Proficiency",
+    "label": "CPE — C2 Proficiency",
+    "pair": "16 min",
+    "group": "24 min",
+    "examiners": "Interlocutor + assessor",
+    "partNames": [
+      "Interview",
+      "Collaborative task",
+      "Long turn and discussion"
+    ],
+    "partTimes": [
+      "2 min",
+      "4 min",
+      "10 min"
+    ],
+    "durations": [
+      120,
+      240,
+      600
+    ],
+    "frames": [
+      "Good morning. To begin with, we’d like to know something about you and your interests.",
+      "Thank you. Now I’d like you to talk together. First, look at the pictures and tell each other your reactions.",
+      "Thank you. You’ll each speak on your own for about two minutes. Listen carefully because you’ll be asked to comment afterwards."
+    ],
+    "phases": {
+      "reaction": 60,
+      "discussion": 180,
+      "preview": 10,
+      "longTurn": 120,
+      "comment": 60,
+      "response": 60,
+      "followup": 240
+    },
+    "minScore": 0,
+    "maxScore": 5,
+    "criteria": [
+      "Grammatical Resource",
+      "Lexical Resource",
+      "Discourse Management",
+      "Pronunciation",
+      "Interactive Communication",
+      "Global Achievement"
+    ]
+  }
+}

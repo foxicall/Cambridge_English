@@ -9,10 +9,10 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {
   durations, mockTurns, setCounts, setNumbers, findTurn, flyersProfile, getExam, nextIndex, nextTurn, partNames, quickTurns, scaffold,
-  type Level, type Turn,
+  type Turn,
 } from '../src/lib/exam'
 
-const levels: Level[] = ['flyers', 'key', 'preliminary', 'first']
+import { levels, rules } from '../src/lib/rules'
 const allExams = levels.flatMap(level => setNumbers(level).map(set => getExam(level, set)))
 
 function verifyQuestion(turn: Turn) {
@@ -33,10 +33,10 @@ function verifyQuestion(turn: Turn) {
   assert.ok(cues[2].includes(turn.starters[0]))
 }
 
-test('all twenty-six exams contain unique ids, distinct sets and a playable short drill for each part', () => {
+test('all six levels of exams contain unique ids, distinct sets and a playable short drill for each part', () => {
   const ids = new Set<string>()
-  assert.deepEqual(setCounts, {flyers: 8, key: 8, preliminary: 6, first: 4})
-  assert.equal(new Set(allExams.map(t => t.title)).size, 26)
+  assert.deepEqual(setCounts, {flyers: 8, key: 8, preliminary: 6, first: 4, advanced: 3, proficiency: 3})
+  assert.equal(new Set(allExams.map(t => t.title)).size, 32)
   for (const exam of allExams) {
     const {metadata} = exam
     assert.equal(metadata.id, exam.level + '-' + exam.set)
@@ -44,7 +44,7 @@ test('all twenty-six exams contain unique ids, distinct sets and a playable shor
     assert.equal(metadata.set, exam.set)
     assert.deepEqual(metadata.partSeconds, durations[exam.level])
     assert.ok(metadata.targetVocabulary.length >= 15)
-    assert.equal(metadata.cefr, exam.level === 'first' ? 'B2' : exam.level === 'preliminary' ? 'B1' : 'A2')
+    assert.equal(metadata.cefr, rules[exam.level].cefr)
     const parts = partNames[exam.level].map((_, i) => i + 1)
     assert.deepEqual([...new Set(exam.turns.map(t => t.part))], parts)
     for (const turn of exam.turns) {
@@ -120,7 +120,7 @@ test('first park drill changes from the bench to a fresh kite location', () => {
 })
 
 test('paired tasks transition between speakers and provide five different options', () => {
-  for (const exam of allExams.filter(e => e.level !== 'flyers')) {
+  for (const exam of allExams.filter(e => e.level !== 'flyers' && e.level !== 'proficiency')) {
     const discussion = exam.turns.filter(t => t.visual?.kind === 'discussion')
     const first = discussion[0]
     assert.equal(first.role, 'examiner')
@@ -130,13 +130,14 @@ test('paired tasks transition between speakers and provide five different option
     assert.equal(exam.turns.at(-1)?.role, 'examiner')
     if (exam.level === 'preliminary') {
       assert.equal(exam.turns.filter(t => t.visual?.kind === 'photo').length, 1)
-      assert.equal(durations.preliminary[1], 60)
+      assert.equal(durations.preliminary[1], 150)
+      assert.equal(exam.turns.find(t => t.part === 2)?.phaseSeconds, 60)
     }
   }
 })
 
 test('timed transitions advance only after an answer, skip expired parts and terminate at the end', () => {
-  const minutes = {flyers: 8, key: 9, preliminary: 11, first: 10.5}
+  const minutes = {flyers: 8, key: 9, preliminary: 11, first: 14, advanced: 15, proficiency: 16}
   for (const {level, turns} of allExams) {
     assert.equal(durations[level].reduce((sum, duration) => sum + duration, 0), minutes[level] * 60)
     for (const [i, t] of turns.entries()) {
@@ -164,8 +165,16 @@ test('every referenced visual has a matching illustration or bundled WebP photog
   for (const exam of allExams) {
     for (const {visual} of exam.turns) {
       if (!visual) continue
+      if (visual.kind === 'topic') {
+        assert.ok(visual.question && visual.points.length === 3)
+        continue
+      }
+      if (visual.kind === 'discussion' && visual.question) {
+        assert.equal(visual.items.length,5)
+        continue
+      }
       const ids = visual.kind === 'discussion' ? visual.icons ?? visual.items
-        : visual.kind === 'comparison' ? visual.scenes.map(s => s.scene)
+        : visual.kind === 'comparison' || visual.kind === 'selection' ? visual.scenes.map(s => s.scene)
         : visual.kind === 'card' ? [visual.title] : [visual.scene]
       for (const id of ids) {
         assert.ok(assets[visual.kind].includes(id), 'Missing artwork for ' + id)
@@ -215,7 +224,7 @@ test('each demonstration points to two distinct local activities for the same sk
   }
 })
 
-test('Key includes follow-ups and Preliminary includes a sustained, linked description', () => {
+test('KET includes follow-ups and PET includes a sustained, linked description', () => {
   for (const {level, turns} of allExams) {
     if (level === 'key') {
       assert.ok(turns.filter(t => t.part === 2 && !t.visual && t.role === 'examiner').length >= 2)

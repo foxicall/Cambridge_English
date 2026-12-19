@@ -1,5 +1,6 @@
 .sp {
   --voice-level: 0;
+  container: stage / inline-size;
   width: min(calc(100% - 40px), 960px);
   margin: auto;
   padding: clamp(12px, 2vh, 24px) 0 calc(24px + env(safe-area-inset-bottom));
@@ -191,6 +192,7 @@
   color: var(--muted);
 }
 .sp-transcript p + p { margin-top: 6px }
+.sp-transcript p[data-long] { text-align: left }
 .sp-transcript b { display: inline; font-weight: 900; margin-right: 5px; color: var(--blue); }
 .sp-transcript p.sp-current { font-size: clamp(1.25rem, 2vw, 1.45rem); font-weight: 800; color: var(--ink); }
 .sp-answer { display: flex; justify-content: center; gap: 10px; margin: 10px 0; align-items: center }
@@ -324,4 +326,39 @@ html[data-reduced=true] .sp-orb::before, html[data-reduced=true] .sp-waves { dis
   .sp-opt-in { line-height: 1.45; }
   .sp-source { gap: 4px; }
   .sp-speaker { gap: 10px; }
+}
+
+.sp-heading { min-width: 0; text-wrap: balance }
+.sp-heading > span, .sp-exam-name { display: block; color: var(--muted); font-weight: 700; font-size: 1rem }
+.sp-heading > span { margin-top: 3px }
+.sp-exam-name { margin: 8px auto; text-wrap: balance; line-height: 1.25 }
+.sp-plan {
+  margin: 0 auto 16px;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 650;
+  text-align: left;
+}
+.sp-plan summary, .sp-controls > .sp-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  color: var(--blue);
+  font-weight: 850;
+  margin: auto;
+}
+.sp-plan[open] summary svg:last-child { transform: rotate(180deg) }
+.sp-plan ol { margin: 10px 0; color: var(--ink) }
+.sp-plan li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line) }
+.sp .sp-clock, .sp .sp-part { min-width: 0; line-height: 1.25 }
+.sp-plan li strong { font-variant-numeric: tabular-nums; flex-shrink: 0; max-width: 40% }
+.sp-preview { background: var(--soft); margin: 12px 0; padding: 8px; border-radius: 16px; font-variant-numeric: tabular-nums }
+.sp-controls .sp-extra { margin: 8px 0 0 }
+@container stage (max-width: 17rem) {
+  .sp .sp-top:has(.sp-clock) { flex-wrap: wrap }
+  .sp .sp-part { max-width: calc(100% - 58px) }
+  .sp .sp-clock { order: 1; flex: 1 0 100%; border-radius: 20px }
 }

@@ -1,10 +1,10 @@
 import { findDrill, drills } from './drills'
-import { setCounts } from './exam'
+import { setCounts, partNames } from './exam'
+import { levels } from './rules'
+export { levels, levelNames } from './rules'
 import { z } from 'zod'
 import type { Level, Preferences, Profile, Session } from './types'
 
-export const levels = ['flyers', 'key', 'preliminary', 'first'] as const
-export const levelNames = { flyers: 'A2 Flyers', key: 'A2 Key', preliminary: 'B1 Preliminary', first: 'B2 First' }
 export const avatars = ['fox', 'bear', 'panda', 'rabbit', 'cat', 'owl'] as const
 export const storageKey = 'speakup.v1'
 
@@ -33,7 +33,8 @@ const sessionSchema = z.object({
   }),
 }).refine(s => s.set <= setCounts[s.level])
   .refine(s => s.variant !== 'drill' || findDrill(s.drillId)?.level === s.level)
-  .refine(s => s.level !== 'key' || ((s.part ?? 1) < 3 && s.evaluation.parts.every(p => p.part < 3)))
+  .refine(s => [s.part ?? 1, ...s.evaluation.parts.map(p => p.part), ...(s.observations ?? []).map(o => o.part)]
+    .every(n => n <= partNames[s.level].length))
 const profileSchema = z.object({
   seenDrills: z.array(id.refine(value => Boolean(findDrill(value)))).max(drills.length).optional(),
   park: z.object({

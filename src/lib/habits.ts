@@ -1,3 +1,4 @@
+import {rules} from './rules'
 import {findTurn, setNumbers, type Level, type Turn} from './exam'
 import type {Observation, Session} from './types'
 
@@ -6,31 +7,31 @@ const targets = {
     name: 'Listen for the detail',
     cue: 'Listen for words like “where” or “when”. Answer that part first.',
     stretch: 'Give the detail first, then add a second fact.',
-    part: {flyers: 1, key: 1, preliminary: 1, first: 1},
+    part: {flyers: 1, key: 1, preliminary: 1, first: 1, advanced: 1, proficiency: 1},
   },
   ask: {
     name: 'Ask a question',
     cue: 'Find out something new by asking the other speaker.',
     stretch: 'Ask a follow-up about something the other speaker said.',
-    part: {flyers: 2, key: 2, preliminary: 3, first: 3},
+    part: {flyers: 2, key: 2, preliminary: 3, first: 3, advanced: 3, proficiency: 2},
   },
   explain: {
     name: 'Make the idea clear',
     cue: 'Give your answer, then add a reason with “because”.',
     stretch: 'Give a reason and a real or imagined example.',
-    part: {flyers: 4, key: 1, preliminary: 4, first: 4},
+    part: {flyers: 4, key: 1, preliminary: 4, first: 4, advanced: 4, proficiency: 3},
   },
   repair: {
     name: 'Keep going',
     cue: 'Try “Say that again” or correct a detail with “I mean …”.',
     stretch: 'If you get stuck, try saying the idea in different words.',
-    part: {flyers: 1, key: 1, preliminary: 1, first: 1},
+    part: {flyers: 1, key: 1, preliminary: 1, first: 1, advanced: 1, proficiency: 1},
   },
   connect: {
     name: 'Connect ideas',
     cue: 'Link one idea to the next with “then”, “but” or “so”.',
     stretch: 'Connect two ideas and explain how they affect each other.',
-    part: {flyers: 3, key: 2, preliminary: 2, first: 2},
+    part: {flyers: 3, key: 2, preliminary: 2, first: 2, advanced: 2, proficiency: 3},
   },
 }
 
@@ -41,8 +42,11 @@ function habit(turn: Turn): Habit {
   const visual = turn.visual
   if (visual?.kind === 'difference') return 'listen'
   if (visual?.kind === 'card') return visual.asking ? 'ask' : 'listen'
+  if (visual?.kind === 'topic') return turn.phase === 'longTurn' ? 'connect' : 'explain'
+  if (visual?.kind === 'selection') return turn.phase !== 'comparison' && turn.model.includes('?') ? 'ask' : 'connect'
   if (visual?.kind === 'story' || visual?.kind === 'photo' || visual?.kind === 'comparison') return 'connect'
   if (visual?.kind === 'discussion') {
+    if (visual.question && turn.model.includes('?')) return 'ask'
     if (turn.role === 'examiner') return 'explain'
     return turn.model.includes('?') ? 'ask' : 'connect'
   }
@@ -100,7 +104,7 @@ export function skillHistory(level: Level, sessions: PracticeRecord[]) {
     const counts = summarise(attempts[id])
     return {
       id, ...counts, name: target.name, cue: counts.stretch ? target.stretch : target.cue,
-      part, set, href: '/exam/' + level + '?part=' + part + '&mode=practice&set=' + set,
+      part, set, href: '/exam/' + rules[level].slug + '?part=' + part + '&mode=practice&set=' + set,
     }
   })
   const next = [...rows].sort((a,b) =>

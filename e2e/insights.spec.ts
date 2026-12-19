@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
+import { levels, rules } from '../src/lib/rules'
+import references from '../src/components/insights/sources.json'
 import { getExam } from '../src/lib/exam'
 import { addSession, initialBackup } from '../src/lib/progress'
 import { localEvaluation } from '../src/lib/scoring/local'
@@ -95,6 +97,45 @@ test('grown-up sources stay optional and link to two original activities each', 
   await page.getByRole('button', { name: /Show sources/ }).click()
   await expect(page.getByRole('link', { name: /Watch Michaela/ })).toBeVisible()
   const sources = page.locator('details').filter({ hasText: 'For grown-ups · Cambridge examples' })
-  await expect(sources.locator('a[href*="/exam/"]')).toHaveCount(8)
+  await expect(sources.locator('a[href*="/exam/"]')).toHaveCount(references.length * 2)
+  for (const level of levels) {
+    const count = references.filter(reference => reference.level === level).length
+    expect(count).toBeGreaterThan(0)
+    await expect(sources.locator('a[href^="/exam/' + rules[level].slug + '?"]')).toHaveCount(count * 2)
+  }
   expect(external).toEqual([])
+})
+
+test('all level cards, selectors and practice links follow the six speaking profiles', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 })
+  await page.goto('/')
+  const picker = page.getByRole('group', { name: 'Exam level' })
+  await expect(picker.getByRole('button')).toHaveCount(6)
+  await page.getByRole('button', { name: 'Mock exam' }).click()
+  for (const level of levels) {
+    const rule = rules[level]
+    const button = picker.getByRole('button', { name: new RegExp(rule.label) })
+    await expect(button).toContainText(rule.partNames.length + ' parts')
+    await expect(button).toContainText(rule.pair)
+    await button.click()
+    await expect(page.getByRole('link', { name: 'Start speaking' })).toHaveAttribute('href', '/exam/' + rule.slug + '?mode=exam&set=1')
+    await expect(page.getByRole('link', { name: 'Quick practice' })).toHaveAttribute('href', '/practice?level=' + rule.slug)
+  }
+
+  await page.getByRole('link', { name: 'Quick practice' }).click()
+  const selector = page.getByRole('combobox', { name: 'Level', exact: true })
+  await expect(selector).toHaveValue('proficiency')
+  for (const level of levels) {
+    const rule = rules[level]
+    await selector.selectOption(level)
+    await page.getByText('Exam timing and assessment').click()
+    await expect(page.getByRole('heading', { name: rule.label })).toBeVisible()
+    await expect(page.getByRole('listitem')).toHaveText(rule.criteria)
+    await expect(page.locator('.part-list a')).toHaveCount(rule.partNames.length)
+    await expect(page.locator('.part-list a').last()).toHaveAttribute('href',
+      '/exam/' + rule.slug + '?part=' + rule.partNames.length + '&set=1&mode=practice')
+    await page.getByRole('button', { name: 'Quick drills' }).click()
+    await expect(page.getByRole('link', { name: 'Try this question' })).toHaveAttribute('href', new RegExp('^/exam/' + rule.slug + '[?]drill='))
+    await page.getByRole('button', { name: 'Exam parts' }).click()
+  }
 })
