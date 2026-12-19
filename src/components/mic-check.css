@@ -1,0 +1,39 @@
+.mic-check {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.mic-symbol {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--blue);
+}
+.mic-check [role=status] p { font-size: 1.15rem; margin-top: 6px; color: var(--ink) }
+.mic-level { width: min(100%, 320px); font-weight: 800 }
+.mic-level [role=meter] {
+  height: 26px;
+  margin: 7px auto;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 2px solid var(--muted);
+  background: var(--soft);
+}
+.mic-level [role=meter] div {
+  height: 100%;
+  transform: scaleX(var(--voice-level, 0));
+  transform-origin: left;
+  background: var(--green);
+  transition: transform 75ms linear;
+}
+.mic-check .mic-level p { color: var(--muted); font-size: 1rem; font-weight: 650 }
+@media (max-height: 440px) {
+  .mic-check { gap: 10px }
+  .mic-symbol { display: none }
+}

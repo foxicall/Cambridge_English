@@ -4,10 +4,10 @@ This report describes the four-level speaking tutor. It records checks against t
 
 ## What ran
 
-- `npm run lint`, `npm run typecheck`, `npm test` (58 tests), `npm run build` and `npm run test:e2e` (43 tests) passed. The production dependency audit found no known vulnerabilities.
+- `npm run lint`, `npm run typecheck`, `npm test` (60 tests), `npm run build` and `npm run test:e2e` (48 tests) passed. The production dependency audit found no known vulnerabilities.
 - `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test. The start URL and scope in the web app manifest resolved to the repository path and both home-screen icons decoded at their declared sizes.
 - Headless Chromium completed all 26 mocks with typed inputs. It checked HTTP and console errors on home, practice, progress, vocabulary, Flyers, KET, PET and FCE. The API tests checked missing configuration and intercepted provider responses. The server returned a configuration flag and a controlled 503 for a valid session request without a key.
-- [GitHub Pages deployment](https://github.com/foxicall/Cambridge_English/actions/runs/50428321507) succeeded. Chromium opened the live site, completed typed practice, tested navigation and decoded a B2 audio clip.
+- [Earlier GitHub Pages deployment](https://github.com/foxicall/Cambridge_English/actions/runs/50428321507) succeeded. Chromium opened the live site, completed typed practice, tested navigation and decoded a B2 audio clip.
 - The production server listened on all IPv4 interfaces on port 3000. Both localhost and the machine's network address returned HTTP 200.
 - The only repository specification in `docs/` was [SPEAKING_TUTOR.md](docs/SPEAKING_TUTOR.md). Its park transfer activity, mock format, evidence rules, optional sources, interaction design, local privacy, habit recommendations and static build are mapped below. The timed Flyers mock uses the handbook’s five panels and five questions. Full practice has four panels and eight personal questions. Quick practice uses four panels. A worked card example precedes five facts per role.
 - The application uses generated illustrations, realistic synthetic B1 photo prompts and synthetic British audio. There is no recording of an actual child in the repository.
@@ -20,6 +20,7 @@ This report describes the four-level speaking tutor. It records checks against t
 | Four complete tracks | `src/data/exams/flyers.json`, `src/data/exams/key.json`, `src/data/exams/preliminary.json`, `src/data/exams/first.json`, `tests/exam.test.ts` | Eight, eight, six and four sets respectively, with 491 full practice turns. B2 timed phases use 60, 30, 120 and 60 seconds. |
 | Artwork | `src/components/illustrations/MoreDifferences.tsx`, `src/components/illustrations/MoreStories.tsx`, `src/components/illustrations/Scenes.tsx`, `tests/scenes.test.ts` | Verified all eight Flyers scene pairs and story sequences, illustrated discussion tiles, six B1 scenes and four pairs for B2 comparison. The first three B1 sets also offer synthetic photos. |
 | Realtime and retry | `tests/realtime.test.ts`, `tests/api.test.ts`, `src/lib/voice/transcribe.ts` | Simulated an input stream, late events, exact final transcript, manual commit, connection loss, English hints and WebM/MP4 fallback. Invalid STT input returned 400. |
+| Android microphone check | `src/components/MicCheck.tsx`, `src/lib/voice/audio.ts`, `src/lib/voice/levels.ts`, `e2e/microphone.spec.ts` | Chromium at 360 × 616 with Pixel emulation. Delayed permission and quiet speech passed. Checked live meter visibility, explicit silence guidance, cancellation, retry, worklet fallback, hands-free recording and playback data. Tested both screens with a delayed synthetic spoken clip as Chromium’s audio input. Physical Android hardware remains unverified. |
 | Browser recognition | `src/lib/voice/recognition.ts`, `src/components/ParkMicrophone.tsx`, `e2e/park.spec.ts`, `e2e/stage.spec.ts` | Simulated interim and final results, adult opt-in and provider failure. Tested meter, mic release, local review, self-correction and absence of stored transcripts. |
 | Private coaching | `src/lib/scoring/recast.ts`, `src/app/api/examiner/route.ts`, `src/components/insights/Report.tsx` | Checked that examiner input retains exact recognised words, upgrades preserve meaning and saved summaries strip original speech. |
 | Bundled prompts | `scripts/voice/prompts.ts`, `tests/voice.test.ts` | Verified pack checksums and MP3 boundaries for 3,132 synthetic British English clips in 182 packs. |
@@ -53,7 +54,7 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 17 | Sentence stems and vocabulary | `src/components/stage/index.tsx` | Checked H and hidden mock hints |
 | 18 | Private recording and review | `src/lib/voice/audio.ts`, `src/components/insights/Report.tsx` | Checked memory-only WAV capture, player and summary privacy |
 | 19 | Child safety | `src/lib/server/persona.ts`, `src/lib/server/assessor.ts` | Open for live safety review. Boundaries and server-owned task context reviewed |
-| 20 | Microphone and recovery | `src/lib/voice/index.ts`, `src/app/api/stt/route.ts`, `src/app/api/tts/route.ts` | Open for real network recovery. Tested two-second check, denial and simulated HTTP recovery |
+| 20 | Microphone and recovery | `src/lib/voice/index.ts`, `src/app/api/stt/route.ts`, `src/app/api/tts/route.ts` | Open for real network recovery. Tested up to eight seconds of local sound detection after capture starts, denial, muted input and simulated HTTP recovery |
 | 21 | Home | `src/app/page.tsx`, `src/components/ParkLesson.tsx` | Checked level selection and one-tap park prompt. Child comprehension awaits supervised testing |
 | 22 | Focused stage | `src/components/Exam.tsx`, `src/components/stage/index.tsx` | Checked isolated layout and part progress |
 | 23 | Reactive orb | `src/components/stage/stage.css`, `src/lib/voice/audio.ts` | Checked signal handling and roughly 60 animation callbacks per second in a Chromium sample |
@@ -82,8 +83,8 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 46 | Strict TypeScript and Zod | `tsconfig.json`, `src/lib/server/http.ts`, `tests/api.test.ts` | Checked strict types, five route contracts, limits, errors and secret isolation |
 | 47 | Functional integration | `e2e/audit.spec.ts`, `e2e/insights.spec.ts`, `e2e/stage.spec.ts` | Open for live service. All local browser flows passed. No production dependency on test doubles |
 | 48 | Server configuration | `.env.example`, `src/app/layout.tsx`, `render.yaml`, `vercel.json` | Checked no-key guidance. Static deployment verified. Render and Vercel configs supplied, untested |
-| 49 | Automated verification | `tests/exam.test.ts`, `tests/scoring.test.ts`, `tests/api.test.ts`, `package.json` | Checked lint, strict typing, 58 unit tests and production builds |
-| 50 | Runtime audit | `playwright.config.ts`, `e2e/audit.spec.ts`, `tests/static.mjs` | Checked core routes in Chromium, 43 production browser tests and static subpath smoke test |
+| 49 | Automated verification | `tests/exam.test.ts`, `tests/scoring.test.ts`, `tests/api.test.ts`, `package.json` | Checked lint, strict typing, 60 unit tests and production builds |
+| 50 | Runtime audit | `playwright.config.ts`, `e2e/audit.spec.ts`, `tests/static.mjs` | Checked core routes in Chromium, 48 production browser tests and static subpath smoke test |
 
 ## Release file list
 
@@ -99,6 +100,7 @@ VERIFICATION.md
 docs/SPEAKING_TUTOR.md
 e2e/audit.spec.ts
 e2e/insights.spec.ts
+e2e/microphone.spec.ts
 e2e/park.spec.ts
 e2e/stage.spec.ts
 eslint.config.mjs
@@ -320,6 +322,7 @@ src/app/progress/page.tsx
 src/app/vocabulary/page.tsx
 src/components/Exam.tsx
 src/components/Header.tsx
+src/components/MicCheck.tsx
 src/components/ParkLesson.tsx
 src/components/ParkMicrophone.tsx
 src/components/SkillHistory.tsx
@@ -345,6 +348,7 @@ src/components/insights/history.ts
 src/components/insights/insights.module.css
 src/components/insights/sources.json
 src/components/insights/useReviewAudio.ts
+src/components/mic-check.css
 src/components/park.css
 src/components/stage/index.tsx
 src/components/stage/session.ts
@@ -372,6 +376,7 @@ src/lib/store.tsx
 src/lib/types.ts
 src/lib/voice/audio.ts
 src/lib/voice/index.ts
+src/lib/voice/levels.ts
 src/lib/voice/library.json
 src/lib/voice/library.ts
 src/lib/voice/network.ts

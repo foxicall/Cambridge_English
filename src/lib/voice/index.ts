@@ -1,4 +1,5 @@
 import { abortable, abortError, microphone, rootMeanSquare, Take } from "./audio"
+import { displayLevel, SpeechLevel } from "./levels"
 import { playPrompt } from "./speech"
 import { BrowserRecognition, supportsBrowserSpeech } from "./recognition"
 import { transcribe, UploadRecording } from "./transcribe"
@@ -21,8 +22,6 @@ type VoiceEvents = {
   onError: (message: string) => void
 }
 
-const displayLevel = (rms: number) => Math.min(1, Math.sqrt(7 * rms))
-
 export class VoiceEngine {
   private lifetime = new AbortController()
   private turn = new AbortController()
@@ -39,9 +38,7 @@ export class VoiceEngine {
   private upload = new UploadRecording()
   private words: string[] = []
   private take = new Take()
-  private quiet = 0
-  private voiced = 0
-  private peak = 0
+  private level = new SpeechLevel()
 
   constructor(private events: VoiceEvents) {}
 
@@ -54,18 +51,48 @@ export class VoiceEngine {
     this.pause()
     this.lifetime = new AbortController()
     const { signal } = this.lifetime
-    let heard = 0
+    const level = new SpeechLevel()
+    let finish: () => void
+    let interrupted = false
+    let successTimer: number | undefined
+    let earliestFinish = Infinity
+    const done = new Promise<void>(resolve => { finish = resolve })
+    // No recording or recognition during a check. Wait for permission and
+    // real audio frames before showing the speaking cue or starting the clock.
     const mic = await microphone(signal, (frame, rate) => {
       const rms = rootMeanSquare(frame)
-      if (rms > 0.008) heard += frame.length / rate
+      level.add(rms, frame.length / rate)
       this.events.onLevel(displayLevel(rms))
-    }, () => this.pause())
+      // Keep the response visible even if speech starts late in the check.
+      if (level.heard && successTimer === undefined && Number.isFinite(earliestFinish))
+        successTimer = window.setTimeout(finish, Math.max(600, earliestFinish - performance.now()))
+    }, () => {
+      interrupted = true
+      finish()
+    })
+    this.status("listening")
+    earliestFinish = performance.now() + 1500
+    const deadline = window.setTimeout(() => finish(), 8000)
     try {
-      await abortable(new Promise<void>(resolve => window.setTimeout(resolve, 2000)), signal)
-      return heard >= 0.08
+      await abortable(done, signal)
+      if (interrupted) throw Error("Your microphone disconnected. Reconnect it and try again.")
+      if (!level.hasSignal) {
+        const advice = /Android/i.test(navigator.userAgent)
+          ? "Turn on Microphone access in Android Quick Settings and check Chrome’s microphone permission."
+          : "Check your device’s microphone settings or disconnect your headset."
+        throw Error("No sound reached the microphone. " + advice + " Then try again.")
+      }
+      if (!level.heard) {
+        throw Error("The sound was very quiet. Move a little closer and try again when the bar appears.")
+      }
     } finally {
+      clearTimeout(successTimer)
+      clearTimeout(deadline)
       mic.close()
-      if (!signal.aborted) this.events.onLevel(0)
+      if (!signal.aborted) {
+        this.events.onLevel(0)
+        this.status("idle")
+      }
     }
   }
 
@@ -144,16 +171,14 @@ export class VoiceEngine {
     this.events.onLevel(displayLevel(rms))
     if (this.mode === "ptt" && this.state !== "recording") return
     this.take.add(frame, rate, this.state !== "recording")
-    this.peak = Math.max(this.peak, rms)
+    this.level.add(rms, duration)
     if (this.mode === "ptt") return
-    this.voiced = rms > 0.011 ? this.voiced + duration : Math.max(0, this.voiced - duration)
-    if (this.state === "listening" && this.voiced >= 0.09) this.startRecording()
+    if (this.state === "listening" && this.level.heard) this.startRecording()
     if (this.state !== "recording") return
-    this.quiet = rms < 0.008 ? this.quiet + duration : 0
     // Server VAD normally commits first. If it never arrives (loss of
     // connectivity), the in-memory take still goes through Whisper.
     const threshold = silenceMs + (this.rtc ? 250 : 0)
-    if (1000 * this.quiet >= threshold) void this.submit(false)
+    if (1000 * this.level.quiet >= threshold) void this.submit(false)
   }
 
   private cancelTurn() {
@@ -165,7 +190,7 @@ export class VoiceEngine {
     this.recognition = undefined
     this.upload.cancel()
     this.take = new Take()
-    this.peak = this.voiced = this.quiet = 0
+    this.level = new SpeechLevel()
   }
 
   async speak(text: string, slow = false, arm = true, partner = false, words: string[] = []) {
@@ -231,7 +256,7 @@ export class VoiceEngine {
   private startRecording() {
     if (!this.armed || this.state === "recording") return
     this.playback?.abort()
-    this.quiet = 0
+    this.level.quiet = 0
     this.status("recording")
     this.capture()
   }
@@ -244,12 +269,13 @@ export class VoiceEngine {
     if (!this.armed || this.state !== "recording") return
     this.armed = false
     const { signal } = this.turn
-    const take = this.take.finish(Math.max(0, this.quiet - 0.3))
+    const take = this.take.finish(Math.max(0, this.level.quiet - 0.3))
     const seconds = (take.size - 44) / 32000
     this.events.onLevel(0)
-    if (seconds < 0.15 || (this.peak < 0.002 && !serverCommitted && !this.recognition)) {
+    if (seconds < 0.15 || (!this.level.heard && !serverCommitted && !this.recognition)) {
       this.events.onFallback("I couldn’t hear that. Try speaking a little closer.")
       this.cancelTurn()
+      this.status("idle")
       this.listen()
       return
     }

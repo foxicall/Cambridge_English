@@ -56,68 +56,104 @@ export async function microphone(
   // Start the context from the original tap, before the permission dialogue.
   const context = new AudioContext()
   let stream: MediaStream | undefined
+  let track: MediaStreamTrack | undefined
   let node: AudioWorkletNode | ScriptProcessorNode | undefined
-  function close() {
-    stream?.getTracks().forEach(track => track.stop())
+  let source: MediaStreamAudioSourceNode | undefined
+  const startup = new AbortController()
+  let ready = false
+
+  function resume() {
+    if (context.state !== "running" && context.state !== "closed")
+      void context.resume().catch(() => undefined)
+  }
+  function disconnect() {
+    source?.disconnect()
     if (node && "port" in node) {
-      node.onprocessorerror = null
+      node.onprocessorerror = node.port.onmessage = null
       node.port.close()
     } else if (node) node.onaudioprocess = null
     node?.disconnect()
+    node = undefined
+  }
+  function close() {
+    startup.abort()
+    if (track) track.onunmute = track.onended = null
+    stream?.getTracks().forEach(item => item.stop())
+    disconnect()
     if (context.state !== "closed") void context.close().catch(() => undefined)
     signal.removeEventListener("abort", close)
   }
   signal.addEventListener("abort", close, { once: true })
   try {
-    const resumed = context.resume().catch(() => undefined)
+    resume()
     const request = navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       video: false,
     }).then(granted => {
       // A learner can leave while the browser's permission prompt is open.
-      if (signal.aborted) granted.getTracks().forEach(track => track.stop())
+      if (signal.aborted) granted.getTracks().forEach(item => item.stop())
       return granted
     })
     stream = await abortable(request, signal)
-    if (signal.aborted) { close(); throw abortError() }
-    const source = context.createMediaStreamSource(stream)
-    const deadline = withTimeout(signal, 5000)
-    await abortable(resumed, deadline)
-    if (context.state !== "running") throw Error("Microphone interrupted.")
+    if (signal.aborted) throw abortError()
+    track = stream.getAudioTracks()[0]
+    if (!track || track.readyState === "ended") throw Error("Disconnected")
+    const deadline = withTimeout(startup.signal, 4800)
+    track.onended = () => ready ? interrupted() : startup.abort()
+    track.onunmute = resume
+    // A permission prompt or an input route change can suspend Safari audio.
+    resume()
+    source = context.createMediaStreamSource(stream)
+    let notify!: () => void
+    const firstFrame = new Promise<void>(resolve => { notify = resolve })
+    function deliver(frame: Float32Array) {
+      if (!frame.length || signal.aborted || context.state !== "running" ||
+          !track?.enabled || track.muted || track.readyState !== "live") return
+      // Silence is a valid frame. Assess volume only after capture is ready.
+      if (!ready) notify()
+      receive(frame, context.sampleRate)
+    }
     if (context.audioWorklet && typeof AudioWorkletNode === "function") {
       const url = URL.createObjectURL(new Blob([worklet], { type: "text/javascript" }))
       try {
-        await abortable(context.audioWorklet.addModule(url), deadline)
+        await abortable(context.audioWorklet.addModule(url), withTimeout(deadline, 1200))
         node = new AudioWorkletNode(context, "practice-capture")
-        node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
-          if (!signal.aborted) receive(data, context.sampleRate)
-        }
-        node.onprocessorerror = interrupted
+        node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => deliver(data)
+        node.onprocessorerror = () => { if (ready) interrupted() }
+        source.connect(node)
+        node.connect(context.destination)
+        // A worklet may load successfully yet never deliver a single block.
+        await abortable(firstFrame, withTimeout(deadline, 1200))
       } catch {
-        if (signal.aborted) throw abortError()
+        if (deadline.aborted) throw abortError()
+        disconnect()
       } finally {
         URL.revokeObjectURL(url)
       }
     }
     if (!node) {
-      // Some older iPads have MediaRecorder but no AudioWorklet. Keep the
-      // same Web Audio level, VAD and WAV path with the legacy callback.
+      resume()
       const legacy = context.createScriptProcessor(1024, 1, 1)
-      legacy.onaudioprocess = ({ inputBuffer }) => {
-        if (!signal.aborted) receive(inputBuffer.getChannelData(0).slice(), context.sampleRate)
-      }
+      legacy.onaudioprocess = ({ inputBuffer }) => deliver(inputBuffer.getChannelData(0).slice())
       node = legacy
+      source.connect(node)
+      node.connect(context.destination)
+      await abortable(firstFrame, deadline)
     }
-    stream.getAudioTracks()[0].onended = interrupted
-    source.connect(node)
-    // The processor writes no output samples. There is no mic monitoring.
-    node.connect(context.destination)
+    if (deadline.aborted) throw abortError()
+    ready = true
     return { stream, context, close }
   } catch (error) {
+    const ended = stream && track?.readyState !== "live"
+    const muted = track && (track.muted || !track.enabled)
     close()
     if (signal.aborted) throw abortError()
     if (error instanceof DOMException && error.name === "NotAllowedError")
-      throw Error("Allow microphone access in your browser’s site settings, then try again. You can also type.")
+      throw Error("Allow microphone access in your browser’s site settings. On Android, check the browser’s Microphone permission too.")
+    if (ended) throw Error("The microphone disconnected. Reconnect it and try again.")
+    if (muted)
+      throw Error("Your microphone is muted. On Android, turn on Microphone access in Quick Settings and allow the browser’s Microphone permission.")
+    if (stream) throw Error("Your browser isn’t receiving audio. Close other microphone apps and try again, or type instead.")
     throw Error("We couldn’t start the microphone. Check it’s connected and free, or type your answers.")
   }
 }

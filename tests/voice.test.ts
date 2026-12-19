@@ -5,8 +5,40 @@ import { readFileSync } from 'node:fs'
 import { phrases } from '../scripts/voice/prompts'
 import { BrowserRecognition, supportsBrowserSpeech } from '../src/lib/voice/recognition'
 import { recordingFormat, transcribe } from '../src/lib/voice/transcribe'
+import { displayLevel, SpeechLevel } from '../src/lib/voice/levels'
 import clips from '../src/lib/voice/library.json'
 import { audioSample, rootMeanSquare, splitTake, Take } from '../src/lib/voice/audio'
+
+test('the volume bar stays empty for silence and responds to quiet audio', () => {
+  assert.equal(displayLevel(0), 0)
+  assert.ok(displayLevel(.002) > .25)
+  assert.ok(displayLevel(.002) < displayLevel(.02))
+  assert.equal(displayLevel(1), 1)
+})
+
+test('late quiet speech triggers capture across sample rates, while silence and a click do not', () => {
+  for (const rate of [16000, 44100, 48000]) {
+    const level = new SpeechLevel()
+    const frame = 1024 / rate
+    const play = (rms: number, seconds: number) => {
+      for (let t = 0; t < seconds; t += frame) level.add(rms, frame)
+    }
+    play(0, 3)
+    assert.equal(level.hasSignal, false)
+    level.add(.02, frame)
+    play(.0003, .5)
+    assert.equal(level.hasSignal, true)
+    assert.equal(level.heard, false)
+    play(.002, .2)
+    assert.equal(level.heard, true)
+    play(.0003, 1.8)
+    assert.ok(level.quiet < 2.2)
+    play(.002, .2)
+    assert.equal(level.quiet, 0)
+    play(.0003, 2.2)
+    assert.ok(level.quiet >= 2.2)
+  }
+})
 
 test('full, quick and warm-up prompts have intact local speech clips', () => {
   const packs = new Map<string, Buffer>()

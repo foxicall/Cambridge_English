@@ -1,15 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Keyboard, Mic, Square, Users } from 'lucide-react'
+import { MicCheck } from './MicCheck'
 import { useStore } from '@/lib/store'
 import { supportsBrowserSpeech, VoiceEngine, type VoiceProvider } from '@/lib/voice'
 
-type Phase = 'ready' | 'checking' | 'connecting' | 'listening' | 'recording' | 'thinking'
+type Phase = 'ready' | 'preparing' | 'checking' | 'connecting' | 'listening' | 'recording' | 'thinking'
 
-const status: Record<Phase, string> = {
+const status: Record<Exclude<Phase, 'preparing' | 'checking'>, string> = {
   ready: 'Let’s check your microphone',
-  checking: 'Say “Hello, Ms Clara!” for two seconds.',
   connecting: 'Getting your microphone ready…',
   listening: 'Listening… You can speak now.',
   recording: 'Recording… I’ll wait for you to finish.',
@@ -36,7 +36,6 @@ type Props = {
 export default function ParkMicrophone({ words, checked, setChecked, consent, setConsent, onAnswer, onSwitch }: Props) {
   const { preferences, configured, online, setOnline } = useStore()
   const active = useRef<VoiceEngine | null>(null)
-  const meter = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const [supported] = useState(supportsBrowserSpeech)
   const [phase, setPhase] = useState<Phase>('ready')
@@ -60,17 +59,26 @@ export default function ParkMicrophone({ words, checked, setChecked, consent, se
     setPartial('')
   }, [stop])
 
+  useLayoutEffect(() => {
+    if (phase === 'ready') {
+      panel.current?.focus({ preventScroll: true })
+      panel.current?.scrollIntoView({ block: 'center' })
+    }
+  }, [phase])
+
   useEffect(() => {
-    panel.current?.focus()
+    function leave() {
+      if (active.current) cancel('Your microphone is off. Start again when you’re ready.')
+    }
     function hidden() {
-      if (document.hidden && active.current) cancel('Your microphone is off. Start again when you’re ready.')
+      if (document.hidden) leave()
     }
     document.addEventListener('visibilitychange', hidden)
-    window.addEventListener('pagehide', stop)
+    window.addEventListener('pagehide', leave)
     return () => {
       stop()
       document.removeEventListener('visibilitychange', hidden)
-      window.removeEventListener('pagehide', stop)
+      window.removeEventListener('pagehide', leave)
     }
   }, [cancel, stop])
 
@@ -80,15 +88,14 @@ export default function ParkMicrophone({ words, checked, setChecked, consent, se
     setNotice('')
     const engine = new VoiceEngine({
       onLevel: level => {
-        if (active.current !== engine || !meter.current) return
-        const volume = Math.round(level * 100)
-        meter.current.setAttribute('aria-valuenow', String(volume))
-        meter.current.style.setProperty('--volume', volume + '%')
+        if (active.current !== engine || !panel.current) return
+        panel.current.style.setProperty('--voice-level', String(level))
+        panel.current.querySelector('[role=meter]')?.setAttribute('aria-valuenow', String(Math.round(level * 100)))
       },
       onProvider: name => { if (active.current === engine) setProvider(name) },
       onStatus: state => {
         if (active.current !== engine || state === 'idle' || state === 'speaking') return
-        setPhase(state)
+        setPhase(!checked && state === 'listening' ? 'checking' : state)
       },
       onCaption: (text, who) => {
         if (active.current === engine && who === 'child') setPartial(text)
@@ -112,11 +119,11 @@ export default function ParkMicrophone({ words, checked, setChecked, consent, se
     active.current = engine
     try {
       if (!checked) {
-        setPhase('checking')
-        const ready = await engine.check()
+        setPhase('preparing')
+        await engine.check()
         if (active.current !== engine) return
-        setChecked(ready)
-        cancel(ready ? '' : 'I couldn’t hear you. Try moving closer, or type instead.')
+        setChecked(true)
+        cancel()
       } else {
         setPhase('connecting')
         await engine.connect('vad', preferences.speed, cloud, browser)
@@ -129,11 +136,18 @@ export default function ParkMicrophone({ words, checked, setChecked, consent, se
     }
   }
 
+  if (phase === 'preparing' || phase === 'checking') return (
+    <section className="park-mic" aria-label="Microphone check" ref={panel}>
+      <MicCheck heading="h3" listening={phase === 'checking'} cancel={() => cancel()}/>
+    </section>
+  )
+
   return <section className="park-mic" aria-label="Speak your answer" ref={panel} tabIndex={-1}>
     {provider && <span className="park-provider">{providerNames[provider]}</span>}
     <h3 role="status">{checked && phase === 'ready' ? 'Your microphone is ready!' : status[phase]}</h3>
+    {notice && <p role="alert">{notice}</p>}
     {phase === 'ready' ? <>
-      {!checked && <p>Say “Hello, Ms Clara!” for two seconds when the bar appears.</p>}
+      {!checked && !notice && <p>Tap Check microphone. Wait for the volume bar, then speak.</p>}
       {configured && <label>
         <input type="checkbox" checked={online} onChange={e => setOnline(e.target.checked)} />
         <span><strong>Grown-ups only</strong> · Allow OpenAI to process spoken and typed answers for live feedback this visit.</span>
@@ -146,11 +160,10 @@ export default function ParkMicrophone({ words, checked, setChecked, consent, se
       <button className="primary" onClick={begin}><Mic aria-hidden/>{checked ? 'Start listening' : 'Check microphone'}</button>
     </> : <>
       {phase !== 'connecting' && phase !== 'thinking' &&
-        <div className="park-meter" ref={meter} role="meter" aria-label="Microphone volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}/>}
+        <div className="park-meter" role="meter" aria-label="Microphone volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}/>}
       {partial && <p className="park-partial" aria-live="polite">{partial}</p>}
       {phase === 'recording' && <button className="primary" onClick={() => active.current?.release()}><Square aria-hidden/>I’m done</button>}
     </>}
-    {notice && <p role="alert">{notice}</p>}
     {phase === 'ready' ? <div className="park-row">
       <button onClick={() => onSwitch('text')}><Keyboard aria-hidden/>Type</button>
       <button onClick={() => onSwitch('human')}><Users aria-hidden/>Practise with someone</button>

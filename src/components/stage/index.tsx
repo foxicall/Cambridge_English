@@ -6,13 +6,14 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowLeft, ArrowRight, AudioLines, Captions, Check, ChevronDown, CircleHelp,
   Headphones, Keyboard, Lightbulb, Mic, Pause, Play, RotateCcw, Send, Sparkles,
-  Square, Timer, Users, Volume2, X,
+  Square, Timer, Users, Volume2,
 } from 'lucide-react'
 import { findDrill } from '@/lib/drills'
 import { setNumbers } from '@/lib/exam'
 import { levelNames } from '@/lib/progress'
 import { supportsBrowserSpeech } from '@/lib/voice'
 import { useStore } from '@/lib/store'
+import { MicCheck } from '@/components/MicCheck'
 import { SettingsButton } from '@/components/Header'
 import ExamVisual from '@/components/illustrations'
 import { type ExamProps, type Input, SpeakingSession } from './session'
@@ -70,14 +71,18 @@ function Preflight({ session }: Props) {
   const { level, part, mode, set, drill } = session.props
   const [browserSpeech, allowBrowser] = useState(false)
   const [supported] = useState(supportsBrowserSpeech)
-  const { input, phase, checked, notice, retell } = session.snapshot()
+  const { input, phase, checked, notice, retell, voice: status } = session.snapshot()
   const voice = input === 'vad' || input === 'ptt'
   const check = voice && !checked
   const topic = findDrill(drill?.id)?.topic
-  const testing = phase === 'checking'
   const aiEnabled = configured && online && input !== 'partner'
   const browserEnabled = voice && !aiEnabled && supported && browserSpeech
   const begin = () => session.start(aiEnabled, preferences.speed, preferences.captions, browserEnabled)
+  if (phase === 'checking') return (
+    <section className="sp-start sp-panel">
+      <MicCheck listening={status === 'listening'} cancel={() => session.cancelCheck()} />
+    </section>
+  )
   return (
     <>
       <header className="sp-top">
@@ -89,26 +94,22 @@ function Preflight({ session }: Props) {
         <div className="sp-mic-art" aria-hidden>
           <Sparkles size={25} /><span>{input === 'text' ? <Keyboard /> : input === 'partner' ? <Users /> : checked ? <Check /> : <Mic />}</span><Sparkles size={17} />
         </div>
-        <h1>{testing ? 'I’m listening…' : check ? 'Let’s check your mic' : 'Ready to begin?'}</h1>
+        <h1>{check ? 'Let’s check your mic' : voice ? 'Your mic is ready!' : 'Ready to begin?'}</h1>
+        {notice && <p className="sp-note" role="alert">{notice}</p>}
         <p className="sp-instruction" role="status">
           {input === 'text' ? 'Read each question and type your answer.'
             : input === 'partner' ? 'Speak to a friend or grown-up. No microphone needed.'
             : checked ? input === 'vad' ? 'Just speak when it’s your turn. I’ll listen.' : 'Hold the mic or space bar while you speak.'
-            : 'Say “Hello, Ms Clara!” for two seconds.'}
+            : 'Tap Check microphone. Wait for the volume bar, then speak.'}
         </p>
-        {testing ? (
-          <Meter />
-        ) : (
-          <InputPicker input={input} choose={choice => session.select(choice)} />
-        )}
-        {notice && <p className="sp-note" role="alert">{notice}</p>}
+        <InputPicker input={input} choose={choice => session.select(choice)} />
         <div className="sp-options">
           {drill || part ? (
             <span>{drill ? 'One question' + (topic ? ' · ' + topic : '') : session.names[session.snapshot().turn.part - 1]}</span>
           ) : (
             <label className="sp-set">
               <span className="sr-only">Choose a test set</span>
-              <select value={set} disabled={testing} onChange={e => router.replace(`/exam/${level}?mode=${mode}&set=${e.target.value}`)}>
+              <select value={set} onChange={e => router.replace(`/exam/${level}?mode=${mode}&set=${e.target.value}`)}>
                 {setNumbers(level).map(n => <option key={n} value={n}>Test set {n}</option>)}
               </select>
             </label>
@@ -132,13 +133,9 @@ function Preflight({ session }: Props) {
             <span><strong>Grown-ups only</strong> · Allow browser speech recognition this session. Audio may go to the browser’s speech service.</span>
           </label>
         )}
-        {testing ? (
-          <button className="secondary sp-start-action" onClick={() => session.cancelCheck()}><X /> Cancel check</button>
-        ) : (
-          <button className="primary sp-start-action" onClick={check ? () => session.check() : begin}>
-            {check ? <><Mic /> Check microphone</> : <>{mode === 'exam' ? 'Start exam' : 'Start practice'} <ArrowRight /></>}
-          </button>
-        )}
+        <button className="primary sp-start-action" onClick={check ? () => session.check() : begin}>
+          {check ? <><Mic /> Check microphone</> : <>{mode === 'exam' ? 'Start exam' : 'Start practice'} <ArrowRight /></>}
+        </button>
         <div className="sp-privacy">
           {input === 'partner' || input === 'text' ? <span>Your microphone will stay off.</span> :
             <span>{!aiEnabled && !browserEnabled && (supported ? 'Listen back and check your answer. ' : 'Speech recognition is unavailable here. You can listen back or type. ')}Recordings stay in memory until you leave.</span>}

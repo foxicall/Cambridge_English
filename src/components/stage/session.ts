@@ -218,14 +218,10 @@ export class SpeakingSession {
     if (this.view.phase !== 'ready') return
     this.cancel()
     const generation = this.generation
-    this.set({ phase: 'checking', notice: '', checked: false })
+    this.set({ phase: 'checking', notice: '', checked: false, voice: 'idle' })
     try {
-      const checked = await this.createEngine().check()
-      if (generation !== this.generation) return
-      this.set({
-        phase: 'ready', checked,
-        notice: checked ? '' : 'I couldn’t hear you. Check your microphone and try again, or type instead.',
-      })
+      await this.createEngine().check()
+      if (generation === this.generation) this.set({ phase: 'ready', checked: true, notice: '' })
     } catch (error) {
       if (generation === this.generation) {
         this.set({ phase: 'ready', notice: error instanceof Error ? error.message : 'Please allow microphone access or choose typing.' })
@@ -237,7 +233,7 @@ export class SpeakingSession {
 
   cancelCheck() {
     this.cancel()
-    this.set({ phase: 'ready', notice: '' })
+    this.set({ phase: 'ready', notice: '', voice: 'idle' })
   }
 
   async start(online: boolean, speed: number, captions: boolean, browserSpeech = false) {
