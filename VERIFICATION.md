@@ -7,6 +7,7 @@ This report describes the four-level speaking tutor. It records checks against t
 - `npm run lint`, `npm run typecheck`, `npm test` (58 tests), `npm run build` and `npm run test:e2e` (43 tests) passed. The production dependency audit found no known vulnerabilities.
 - `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test. The start URL and scope in the web app manifest resolved to the repository path and both home-screen icons decoded at their declared sizes.
 - Headless Chromium completed all 26 mocks with typed inputs. It checked HTTP and console errors on home, practice, progress, vocabulary, Flyers, KET, PET and FCE. The API tests checked missing configuration and intercepted provider responses. The server returned a configuration flag and a controlled 503 for a valid session request without a key.
+- [GitHub Pages deployment](https://github.com/foxicall/Cambridge_English/actions/runs/50428321507) succeeded. Chromium opened the live site, completed typed practice, tested navigation and decoded a B2 audio clip.
 - The production server listened on all IPv4 interfaces on port 3000. Both localhost and the machine's network address returned HTTP 200.
 - The only repository specification in `docs/` was [SPEAKING_TUTOR.md](docs/SPEAKING_TUTOR.md). Its park transfer activity, mock format, evidence rules, optional sources, interaction design, local privacy, habit recommendations and static build are mapped below. The timed Flyers mock uses the handbook’s five panels and five questions. Full practice has four panels and eight personal questions. Quick practice uses four panels. A worked card example precedes five facts per role.
 - The application uses generated illustrations, realistic synthetic B1 photo prompts and synthetic British audio. There is no recording of an actual child in the repository.
@@ -25,7 +26,7 @@ This report describes the four-level speaking tutor. It records checks against t
 
 ## Limits
 
-The live OpenAI service was unavailable without a configured key. Tests used synthetic microphone input, simulated Realtime events and intercepted HTTP responses. An attempted local WebRTC connection produced no ICE candidates in the cloud browser. Provider latency, speech accuracy, remote barge-in and pronunciation quality remain unverified. Automated accessibility checks cover selected states, not a certification. Test with assistive technology, actual devices, a supervised child and approved adult test audio before wider release. The examiner notes were reviewed, but YouTube denied access to the demonstration videos. The links remain optional. Permanent hosting was not provisioned.
+The live OpenAI service was unavailable without a configured key. Tests used synthetic microphone input, simulated Realtime events and intercepted HTTP responses. An attempted local WebRTC connection produced no ICE candidates in the cloud browser. Provider latency, speech accuracy, remote barge-in and pronunciation quality remain unverified. Automated accessibility checks cover selected states, not a certification. Test with assistive technology, actual devices, a supervised child and approved adult test audio before wider release. The examiner notes were reviewed, but YouTube denied access to the demonstration videos. The links remain optional. The [GitHub Pages site](https://foxicall.github.io/Cambridge_English/) serves the static version. OpenAI features require a separate Next.js host.
 
 ## 50-item checklist
 
@@ -80,7 +81,7 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 45 | Text alternative | `src/components/stage/session.ts`, `src/lib/retell.ts` | Checked complete typed mocks and separately labelled retelling |
 | 46 | Strict TypeScript and Zod | `tsconfig.json`, `src/lib/server/http.ts`, `tests/api.test.ts` | Checked strict types, five route contracts, limits, errors and secret isolation |
 | 47 | Functional integration | `e2e/audit.spec.ts`, `e2e/insights.spec.ts`, `e2e/stage.spec.ts` | Open for live service. All local browser flows passed. No production dependency on test doubles |
-| 48 | Server configuration | `.env.example`, `src/app/layout.tsx`, `render.yaml`, `vercel.json` | Checked no-key guidance. Hosting configs supplied, deployment untested |
+| 48 | Server configuration | `.env.example`, `src/app/layout.tsx`, `render.yaml`, `vercel.json` | Checked no-key guidance. Static deployment verified. Render and Vercel configs supplied, untested |
 | 49 | Automated verification | `tests/exam.test.ts`, `tests/scoring.test.ts`, `tests/api.test.ts`, `package.json` | Checked lint, strict typing, 58 unit tests and production builds |
 | 50 | Runtime audit | `playwright.config.ts`, `e2e/audit.spec.ts`, `tests/static.mjs` | Checked core routes in Chromium, 43 production browser tests and static subpath smoke test |
 
