@@ -4,12 +4,12 @@ import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
 import { levels, rules } from '../src/lib/rules'
 import references from '../src/components/insights/sources.json'
-import { getExam } from '../src/lib/exam'
+import { getExam, mockTurns } from '../src/lib/exam'
 import { addSession, initialBackup } from '../src/lib/progress'
 import { localEvaluation } from '../src/lib/scoring/local'
 
-const exam = getExam('flyers', 1)
-const answers = exam.turns.map((t, i) => ({
+const turns = mockTurns(getExam('flyers', 1))
+const answers = turns.map((t, i) => ({
   turnId: t.id, part: t.part, prompt: t.prompt, input: 'voice' as const,
   words: t.words, text: i === 0 ? 'On the bench.' : t.model, helped: false, seconds: 12,
 }))
@@ -58,9 +58,20 @@ test('restore, print, practise saved words and reset only with confirmation', as
   await page.getByRole('link', { name: /Mock exam/ }).click()
   await expect(page.getByRole('heading', { name: 'Speaking skills' })).toBeVisible()
   await expect(page.getByText('Pronunciation', { exact: true })).toBeVisible()
+  const reviews = page.locator('[data-turn-review]')
+  await expect(reviews).toHaveCount(turns.length)
+  await expect(reviews.first()).toContainText(turns[0].prompt)
+  await expect(reviews.first().getByText(/^[1-5] shields?$/)).toBeVisible()
+  await expect(reviews.first().getByText(turns[0].model, { exact: true })).toBeVisible()
+  await expect(reviews.first().getByText('Detailed advice', { exact: true })).toBeVisible()
+  await expect(reviews.getByText('You said', { exact: true })).toHaveCount(0)
+  const lastModel = reviews.last().getByText(turns.at(-1)!.model, { exact: true })
+  await expect(lastModel).toBeHidden()
   await fits(page)
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByRole('heading', { name: 'Superpowers' })).toBeVisible()
+  await expect(lastModel).toBeVisible()
+  await expect(reviews.last().getByText('Detailed advice', { exact: true })).toBeVisible()
   await expect(page.getByText('Print report')).toBeHidden()
   await page.emulateMedia({ media: 'screen' })
 

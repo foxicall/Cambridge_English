@@ -55,7 +55,7 @@ function withinLimit(limit: number) {
 export function endpoint<T>(
   schema: z.ZodType<T>,
   handle: (data: T, signal: AbortSignal) => Promise<Response>,
-  { maxBytes = 32_768, multipart = false, perMinute = 120 } = {},
+  { maxBytes = 32_768, multipart = false, perMinute = 120, requiresKey = true } = {},
 ) {
   const allow = withinLimit(perMinute)
   return async function POST(request: Request) {
@@ -72,7 +72,7 @@ export function endpoint<T>(
       if (error instanceof PayloadTooLarge) return json({ error: 'Please try a shorter answer.' }, 413)
       return json({ error: 'Please check your answer and try again.' }, 400)
     }
-    if (!configured()) {
+    if (requiresKey && !configured()) {
       return json({ error: 'Online speaking needs OPENAI_API_KEY on the server. You can still practise by typing.' }, 503)
     }
     if (!allow()) return json({ error: 'Please take a short break and try again in a minute.' }, 429)

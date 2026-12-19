@@ -3,8 +3,8 @@ import type { Scenario } from '@/lib/qbank/build'
 import { rules } from '@/lib/rules'
 import { retellPrompt } from '@/lib/retell'
 import { durations, getExam, mockTurns, nextIndex, nextTurn, partNames, quickTurns, scaffold } from '@/lib/exam'
-import type { Answer, Level, Mode, Observation, Preferences, Session, Turn } from '@/lib/types'
-import { callExaminer, evaluate, localOutcome } from '@/lib/scoring'
+import type { Answer, Level, Mode, Observation, Preferences, Session, Turn, TurnReview } from '@/lib/types'
+import { callExaminer, evaluate, evaluateTurn, localOutcome, localTurn } from '@/lib/scoring'
 import { audioSample, speak, stopSpeaking, VoiceEngine, type VoiceProvider, type VoiceStatus } from '@/lib/voice'
 
 export interface ExamProps {
@@ -21,6 +21,7 @@ export interface ExamProps {
 export type Input = 'vad' | 'ptt' | 'text' | 'partner'
 type Phase = 'ready' | 'checking' | 'connecting' | 'turn' | 'review' | 'marking' | 'feedback' | 'grading'
 type Line = { name: string; text: string }
+type Attempt = { review: TurnReview; picture?: number; pending?: Promise<void> }
 
 type View = {
   phase: Phase
@@ -90,7 +91,12 @@ export class SpeakingSession {
   private engine?: VoiceEngine
   private generation = 0
   private request?: AbortController
+  // Only the answer accepted for each question counts in the final rubric.
+  // Each retry still has its own entry and audio in the open report.
   private answers: Answer[] = []
+  private attempts: Attempt[] = []
+  private checks = new AbortController()
+  private feedbackBusy = false
   private observations: Observation[] = []
   private manual?: Observation
   private recordings: Record<string, Blob> = {}
@@ -206,6 +212,8 @@ export class SpeakingSession {
 
   dispose = () => {
     this.cancel()
+    this.checks.abort()
+    this.attempts = []
     this.recordings = {}
   }
 
@@ -290,6 +298,7 @@ export class SpeakingSession {
 
   async start(online: boolean, speed: number, captions: boolean, browserSpeech = false) {
     if (this.view.phase !== 'ready') return
+    if (this.checks.signal.aborted) this.checks = new AbortController()
     this.online = online && this.view.input !== 'partner'
     this.browserSpeech = !this.online && browserSpeech
     this.speed = speed
@@ -323,6 +332,8 @@ export class SpeakingSession {
   }
 
   private beginTurn(append: boolean) {
+    this.response = ''
+    this.feedbackBusy = false
     const { history, turn, index, speakingLine } = this.view
     if (this.view.retell && turn.visual) this.helped = true
     this.nextHint = this.elapsedMs + 6600
@@ -381,7 +392,7 @@ export class SpeakingSession {
     this.nextHint = this.elapsedMs + 6600
     this.set({ speakingLine: undefined, spokenCaption: '' })
     if (this.view.voice === 'speaking') this.set({ voice: this.engine && arm ? 'listening' : 'idle' })
-    if (!arm && this.engine && !this.forcedCaptions && !this.view.retry) this.advance()
+    if (!arm && this.props.mode === 'exam' && this.engine && !this.forcedCaptions && !this.view.retry) this.advance()
   }
 
   skipIntroduction() {
@@ -504,16 +515,64 @@ export class SpeakingSession {
     this.set({ phase: 'review', voice: 'idle', speakingLine: undefined })
   }
 
-  review(evidence: 'self' | 'human', result: 'yes' | 'again' | 'unsure') {
-    const { phase, turn, take } = this.view
-    if (phase !== 'review') return
-    const outcome = result === 'unsure' ? 'Unobserved' : result === 'again' ? 'Try again'
-      : this.helped ? 'With a hint' : 'Independent'
-    this.manual = { turnId: turn.id, part: turn.part, evidence, outcome }
-    this.pending = {
+  private untranscribed(): Answer {
+    const { turn, take } = this.view
+    return {
       turnId: turn.id, part: turn.part, prompt: this.prompt, text: '', input: 'voice',
       seconds: take ? this.takeSeconds : 0, helped: this.helped, words: turn.words,
     }
+  }
+
+  private addAttempt(answer: Answer) {
+    const { level, mode } = this.props
+    const { turn, take } = this.view
+    const recordingKey = take ? turn.id + '-take-' + this.attempts.length : undefined
+    if (recordingKey && take) this.recordings[recordingKey] = take
+    const attempt: Attempt = {
+      review: { ...localTurn(level, answer), recordingKey },
+      picture: turn.visual?.kind === 'story' ? turn.visual.active : undefined,
+    }
+    this.attempts.push(attempt)
+    if (!this.online || !answer.text) return
+    // The assessment belongs to this exact attempt, even when a retry has
+    // the same turn ID. A later result must never change another answer.
+    const { signal } = this.checks
+    attempt.pending = evaluateTurn(level, answer, mode, true, signal).then(review => {
+      if (signal.aborted || review.turnId !== answer.turnId) return
+      attempt.review = { ...review, recordingKey }
+      if (this.feedback.includes(attempt)) this.set({})
+    }).catch(() => {
+      // The local review is already available, including after pause.
+    })
+  }
+
+  get feedback() {
+    if (this.props.mode !== 'practice' || this.view.phase !== 'feedback' || !this.pending?.text) return []
+    if (this.view.turn.visual?.kind !== 'story') return this.attempts.slice(-1)
+    // An uninterrupted story has one review point. Keep the last attempt
+    // at each picture here and the complete history for the report.
+    const pictures = new Map<number, Attempt>()
+    for (const attempt of this.attempts) {
+      if (attempt.picture) pictures.set(attempt.picture, attempt)
+    }
+    return [...pictures.values()]
+  }
+
+  get reply() { return this.response }
+  get useOnlineSpeech() { return this.online }
+  feedbackRecording(review: TurnReview) {
+    return review.recordingKey ? this.recordings[review.recordingKey] : undefined
+  }
+  setFeedbackBusy = (busy: boolean) => { this.feedbackBusy = busy }
+
+  review(evidence: 'self' | 'human', result: 'yes' | 'again' | 'unsure') {
+    const { phase, turn } = this.view
+    if (phase !== 'review' || this.view.paused) return
+    const outcome = result === 'unsure' ? 'Unobserved' : result === 'again' ? 'Try again'
+      : this.helped ? 'With a hint' : 'Independent'
+    this.manual = { turnId: turn.id, part: turn.part, evidence, outcome }
+    this.pending = this.untranscribed()
+    this.addAttempt(this.pending)
     if (result === 'yes' && turn.visual?.kind === 'card' && turn.visual.asking && turn.expected) {
       this.response = turn.expected
       this.set({ phase: 'feedback', history: [...this.view.history, { name: this.role, text: this.response }] })
@@ -522,17 +581,20 @@ export class SpeakingSession {
   }
 
   retry() {
+    if (this.view.paused) return
     this.repair = true
     if (this.view.phase === 'review') {
+      this.addAttempt(this.untranscribed())
       this.set({ take: undefined, draft: '' })
       this.beginTurn(false)
-    } else if (this.view.phase === 'feedback') {
+    } else if (this.view.phase === 'feedback' && this.view.retry) {
       this.generation++
+      this.request?.abort()
       stopSpeaking()
       this.retried = true
       this.helped = true
       this.pending = undefined
-      this.set({ ...initialTurn, tier: this.props.mode === 'practice' ? Math.min(3, this.view.tier + 1) : 0 })
+      this.set({ ...initialTurn, recognised: undefined, tier: this.props.mode === 'practice' ? Math.min(3, this.view.tier + 1) : 0 })
       this.beginTurn(true)
     }
   }
@@ -552,6 +614,7 @@ export class SpeakingSession {
       seconds: take ? Math.min(3600, this.takeSeconds) : 0, input: take ? 'voice' : 'text',
       helped: this.helped, expected: turn.expected, words: turn.words,
     }
+    this.addAttempt(this.pending)
     if (recognised) this.recognisedAt = performance.now()
     this.set({
       recognised: recognised ? this.view.history.length : undefined,
@@ -563,11 +626,20 @@ export class SpeakingSession {
 
   private async mark() {
     if (!this.pending) return
-    this.set({ phase: 'marking', voice: 'thinking' })
+    const { turn, index } = this.view
+    const practice = this.props.mode === 'practice'
+    if (turn.visual?.kind === 'story' && this.turns[index + 1]?.visual?.kind === 'story') {
+      return this.advance()
+    }
     const generation = ++this.generation
     this.request = new AbortController()
-    if (this.view.turn.visual?.kind === 'story' && this.turns[this.view.index + 1]?.visual?.kind === 'story') {
-      return this.advance()
+    // Practice opens the card now. Neither a slow examiner reply nor a slow
+    // score can block Next. Mocks keep only the in-role examiner exchange.
+    this.set(practice ? { phase: 'feedback', voice: 'idle', retry: !this.retried } :
+      { phase: 'marking', voice: 'thinking' })
+    if (turn.visual?.kind === 'story') {
+      if (!practice) this.advance()
+      return
     }
     const { signal } = this.request
     const result = await callExaminer(this.pending, this.props.mode, this.online, signal)
@@ -575,19 +647,27 @@ export class SpeakingSession {
     if (!result) return
     if (generation !== this.generation) return
     if (result.offline && this.online) this.set({ notice: 'We’re using on-device feedback for now.' })
+    // On-device strengths and examples are already on the card. Keep
+    // conversations, picture exchanges and specific correction prompts.
+    if (practice && (!this.online || result.offline) && !result.retry &&
+      turn.role !== 'partner' && turn.visual?.kind !== 'card' && turn.visual?.kind !== 'difference') return
     const retry = !!result.retry && !this.retried
     this.response = result.feedback || (retry ? 'Could you try that once more?' : '')
-    if (!this.response) return this.advance()
+    if (!this.response) {
+      if (!practice) this.advance()
+      return
+    }
     this.set({
-      phase: 'feedback', retry,
+      phase: 'feedback', retry: practice ? !this.retried : retry,
       history: [...this.view.history, { name: this.role, text: this.response }],
     })
-    void this.say(this.response, false, false)
+    if (!this.feedbackBusy) void this.say(this.response, false, false)
   }
 
   advance() {
     if (!this.pending || this.view.paused) return
     this.generation++
+    this.request?.abort()
     stopSpeaking()
     const { turn, index, elapsed, take } = this.view
     const observation: Observation = this.manual ?? {
@@ -617,7 +697,10 @@ export class SpeakingSession {
     if (celebrate) this.revealUntil = performance.now() + 2100
     this.helped = false
     this.retried = false
-    this.set({ ...initialTurn, index: target, turn: next, elapsed: freshTimer ? 0 : elapsed, celebrate })
+    this.set({
+      ...initialTurn, index: target, turn: next, elapsed: freshTimer ? 0 : elapsed, celebrate,
+      recognised: this.props.mode === 'practice' && this.view.phase === 'feedback' ? undefined : this.view.recognised,
+    })
     this.beginTurn(true)
   }
 
@@ -626,9 +709,10 @@ export class SpeakingSession {
     const generation = ++this.generation
     this.request = new AbortController()
     let audio: string | undefined
-    if (this.online && Object.keys(this.recordings).length) {
+    const finalTakes = this.answers.flatMap(answer => this.recordings[answer.turnId] ?? [])
+    if (this.online && finalTakes.length) {
       try {
-        audio = await asBase64(await audioSample(Object.values(this.recordings)))
+        audio = await asBase64(await audioSample(finalTakes))
       } catch {
         // Text evidence is still useful, but leave pronunciation unscored.
       }
@@ -641,9 +725,12 @@ export class SpeakingSession {
     const goodbye = mode === 'exam' && this.view.input !== 'text'
       ? speak(closing, this.speed).catch(() => undefined) : undefined
     const [report] = await Promise.all([
-      evaluate(level, this.answers, this.online, signal, audio)
+      evaluate(level, this.answers, this.online, signal, audio, mode)
         .catch(error => { if (!signal.aborted) throw error }),
       goodbye,
+      // Await any outstanding per-attempt checks alongside the session review.
+      // Each check has its own timeout and an immediate on-device fallback.
+      Promise.all(this.attempts.map(attempt => attempt.pending)),
     ])
     if (generation !== this.generation || !report) return
     // In a local mock, marking can finish in the same render as recognition.
@@ -653,7 +740,9 @@ export class SpeakingSession {
       await new Promise(resolve => window.setTimeout(resolve, remaining))
       if (generation !== this.generation) return
     }
-    const { evaluation } = report
+    this.checks.abort()
+    const turns = this.attempts.map(attempt => attempt.review)
+    const evaluation = { ...report.evaluation, turns }
     this.handlers.onComplete({
       id: crypto.randomUUID(), date: new Date().toISOString(), level, mode, set, part, evaluation,
       observations: this.observations, variant: drill ? 'drill' : this.view.retell ? 'retell' : undefined,
@@ -666,11 +755,13 @@ export class SpeakingSession {
     if (this.view.phase === 'checking') return this.cancelCheck()
     if (!this.started || this.view.paused) return
     this.cancel()
+    this.checks.abort()
     this.set({ paused: true, voice: 'idle' })
   }
 
   async resume(input: Input, speed: number) {
     if (!this.view.paused) return
+    this.checks = new AbortController()
     this.speed = speed
     if (input === 'partner') this.online = false
     this.set({ paused: false, input, captions: input === 'text' || this.view.captions })
@@ -690,7 +781,12 @@ export class SpeakingSession {
         this.set({ phase })
       }
       if (phase === 'review') return
-      if (phase === 'feedback') return this.say(this.response, false, false)
+      if (phase === 'feedback') {
+        const card = this.view.turn.visual
+        if (!this.response && card?.kind === 'card' && card.asking) return this.mark()
+        if (this.response && this.props.mode === 'exam') await this.say(this.response, false, false)
+        return
+      }
       return this.mark()
     }
     await this.connect()

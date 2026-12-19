@@ -1,7 +1,10 @@
 import { bankRows, findScenario, validSelection } from './qbank/catalog'
 import { findDrill, drills } from './drills'
-import { setCounts, partNames } from './exam'
-import { levels } from './rules'
+import { findTurn, getExam, mockTurns, quickTurns, setCounts, setNumbers, partNames } from './exam'
+import { retellPrompt } from './retell'
+import { safeArchiveAdvice } from './scoring/local'
+import bankWords from '../data/bank-words.json'
+import { levels, rules } from './rules'
 export { levels, levelNames } from './rules'
 import { z } from 'zod'
 import type { Level, Preferences, Profile, Session } from './types'
@@ -11,7 +14,25 @@ export const storageKey = 'speakup.v1'
 
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/)
 const score = z.number().min(0).max(5).nullable()
-const notes = z.array(z.string().max(1000)).max(20)
+
+// An imported backup is untrusted, even when labelled “local”. Only accept
+// known vocabulary, authored turn IDs and advice from the local rubric.
+// The bank word list is generated so restoring progress needs no lazy imports.
+const vocabulary = new Map<string, string>()
+function allowWords(words: string[]) {
+  for (const word of words) vocabulary.set(word.trim().toLowerCase(), word.trim())
+}
+allowWords([...bankWords, 'because', 'instead', 'perhaps', 'on the bench', 'above the tree', 'under'])
+for (const drill of drills) allowWords(drill.words)
+for (const level of levels) for (const set of setNumbers(level)) {
+  const exam = getExam(level, set)
+  const extra = level === 'preliminary' ? quickTurns(exam, 2) : []
+  for (const turn of [...exam.turns, ...mockTurns(exam), ...extra]) allowWords(turn.words)
+}
+const words = z.array(z.string().max(1000)).transform(values =>
+  values.flatMap(word => vocabulary.get(word.trim().toLowerCase()) ?? []))
+const advice = z.array(z.string()).transform(lines => lines.filter(safeArchiveAdvice).slice(0, 2))
+const source = z.enum(['ai', 'local'])
 const part = z.number().int().min(1).max(4)
 const observationSchema = z.object({
   habit: z.enum(['listen','ask','explain','connect']).optional(),
@@ -19,6 +40,36 @@ const observationSchema = z.object({
   outcome: z.enum(['Independent', 'With a hint', 'Try again', 'Unobserved']),
   evidence: z.enum(['self', 'human', 'local', 'ai']),
 })
+// Do not copy an evaluation wholesale. Even a strength, example, recast
+// or AI-generated tip can contain the learner's actual words.
+const reasonPrompt = ' Try to add a reason.'
+const turnSchema = z.object({
+  turnId: id, part, source, score, advice, archiveAdvice: advice.optional(),
+  prompt: z.string().optional(), wording: z.enum(['rephrase', 'reason']).optional(),
+}).transform(({archiveAdvice, prompt, wording, ...turn}) => {
+  // Retain which authored variation the learner heard, without retaining
+  // the submitted prompt. The enum also survives a cold bank restore.
+  const question = findTurn(turn.turnId)
+  if (question && prompt === question.rephrase) wording = 'rephrase'
+  if (question && prompt === question.prompt + reasonPrompt) wording = 'reason'
+  return {
+    ...turn, advice: archiveAdvice?.length ? archiveAdvice : turn.advice,
+    ...(wording && {wording}), prompt: '', strength: '', example: '',
+  }
+})
+
+function belongsToSession(session: Pick<Session, 'level'|'set'|'part'|'drillId'|'scenarioIds'>, turn: {turnId:string; part:number}) {
+  const {level, set, drillId, scenarioIds} = session
+  if (session.part && turn.part !== session.part) return false
+  if (drillId) return turn.turnId === drillId && turn.part === 1
+  if (scenarioIds) return scenarioIds.some(scenario => {
+    const prefix = level + '-bank-' + scenario + '-'
+    return findScenario(scenario)?.part === turn.part && turn.turnId.startsWith(prefix) &&
+      /^(?:exam-)?[1-9]\d?$/.test(turn.turnId.slice(prefix.length))
+  })
+  return turn.turnId.startsWith(level + '-' + set + '-') && findTurn(turn.turnId)?.part === turn.part
+}
+
 const sessionSchema = z.object({
   scenarioIds: z.array(id).min(1).max(4).optional(),
   observations: z.array(observationSchema).optional(),
@@ -27,28 +78,67 @@ const sessionSchema = z.object({
   mode: z.enum(['practice','exam']), part: part.optional(),
   date: z.iso.datetime(), seconds: z.number().nonnegative(),
   evaluation: z.object({
-    source: z.enum(['ai', 'local']), score,
-    criteria: z.array(z.object({ name: z.string().max(100), score, note: z.string().max(1000) })).max(8),
+    source, score,
+    turns: z.array(turnSchema).optional(),
+    criteria: z.array(z.object({
+      name: z.string().max(100), score, turnId: id.optional(),
+      advice: z.string().optional().transform(text => text && safeArchiveAdvice(text) ? text : undefined),
+    })).max(8),
     parts: z.array(z.object({ part, score })).max(4),
-    strengths: notes, tips: notes, vocabulary: notes, suggestions: notes,
-    // Strip raw utterances even if an external backup includes them.
-    upgrades: z.unknown().transform((): [] => []),
+    vocabulary: words, suggestions: words,
   }),
 }).refine(s => s.set <= setCounts[s.level])
   .refine(s => !s.scenarioIds || (validSelection(s.level,s.scenarioIds,!!s.part)
     && (!s.part || findScenario(s.scenarioIds[0])?.part === s.part)))
-  .refine(s => s.variant !== 'drill' || findDrill(s.drillId)?.level === s.level)
+  .refine(s => s.variant === 'drill' ? findDrill(s.drillId)?.level === s.level : !s.drillId)
   .refine(s => [s.part ?? 1, ...s.evaluation.parts.map(p => p.part), ...(s.observations ?? []).map(o => o.part)]
     .every(n => n <= partNames[s.level].length))
+  .transform((session): Session => {
+    const {evaluation} = session
+    const valid = (item: {turnId:string; part:number}) => belongsToSession(session, item)
+    const turns = evaluation.turns?.filter(valid)
+    const criteria = evaluation.criteria.filter(c => rules[session.level].criteria.includes(c.name))
+      .map(c => ({...c, note: '', turnId: turns?.find(turn => turn.turnId === c.turnId)?.turnId}))
+    const tips = [...new Set([
+      ...criteria.flatMap(c => c.advice ?? []), ...(turns?.flatMap(turn => turn.advice) ?? []),
+    ])].slice(0, 2)
+    return {
+      ...session, observations: session.observations?.filter(valid),
+      evaluation: {...evaluation, turns, criteria, tips, strengths: [], upgrades: []},
+    }
+  })
+
+// Resolve references only when a report opens. In particular, even when a
+// learner repeats a model word for word, its text never enters local storage.
+export function archivedSession(session: Session): Session {
+  const {level, set, part, evaluation} = session
+  const quick = part && !session.scenarioIds ? quickTurns(getExam(level, set), part) : []
+  const turns = evaluation.turns?.map(review => {
+    const turn = quick.find(t => t.id === review.turnId) ?? findTurn(review.turnId)
+    if (!turn) return review
+    const {wording} = review as z.output<typeof turnSchema>
+    const prompt = session.variant === 'retell' ? retellPrompt(turn) :
+      wording === 'rephrase' ? turn.rephrase :
+      wording === 'reason' ? turn.prompt + reasonPrompt : turn.prompt
+    return {...review, prompt, example: turn.model}
+  })
+  const criteria = evaluation.criteria.map(c => ({
+    ...c, example: turns?.find(t => t.turnId === c.turnId)?.example,
+  }))
+  return {...session, evaluation: {...evaluation, turns, criteria}}
+}
+
+export const parkSchema = z.object({
+  observation: observationSchema.extend({evidence: z.enum(['human', 'self', 'local'])})
+    .refine(o => o.turnId === 'flyers-1-1-1' && o.part === 1),
+  seconds: z.number().nonnegative(), score: score.optional(),
+})
 const profileSchema = z.object({
   seenScenarios: z.array(id.refine(value => Boolean(findScenario(value)))).max(bankRows.length).optional(),
   seenDrills: z.array(id.refine(value => Boolean(findDrill(value)))).max(drills.length).optional(),
-  park: z.object({
-    observation: observationSchema.extend({evidence: z.enum(['human', 'self', 'local'])}),
-    seconds: z.number().nonnegative(),
-  }).optional(),
+  park: parkSchema.optional(),
   id, name: z.string().trim().min(1).max(24), avatar: z.enum(avatars), level: z.enum(levels),
-  sessions: z.array(sessionSchema), words: z.array(z.string().min(1).max(1000)),
+  sessions: z.array(sessionSchema), words,
 })
 export const backupSchema = z.object({
   version: z.literal(1), active: id, profiles: z.array(profileSchema).min(1).max(3),
@@ -72,12 +162,12 @@ export function initialBackup(level: Level): Backup {
 
 export function addSession(profile: Profile, session: Session): Profile {
   if (profile.sessions.some(s => s.id === session.id)) return profile
-  const { evaluation } = session
+  const summary = sessionSchema.parse(session)
+  const { evaluation } = summary
   const words = new Map(profile.words.map(w => [w.toLowerCase(), w]))
   for (const word of [...evaluation.suggestions, ...evaluation.vocabulary]) {
     if (word.trim()) words.set(word.trim().toLowerCase(), word.trim())
   }
-  const summary = {...session, evaluation: {...evaluation, upgrades: []}}
   return {...profile, park:session.variant === 'today' ? undefined : profile.park, words: [...words.values()], sessions: [summary, ...profile.sessions]}
 }
 

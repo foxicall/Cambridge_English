@@ -12,10 +12,36 @@ export type Answer = {
   expected?: string
   words: string[]
 }
+// The open review can include the learner's words. The saved form omits
+// quotes, recasts and recording keys. Authored examples survive in the bank.
+export type TurnReview = {
+  turnId: string
+  part: number
+  prompt: string
+  source: 'local' | 'ai'
+  score: number | null
+  said?: string
+  strength: string
+  advice: string[]
+  example: string
+  better?: string
+  recordingKey?: string
+  archiveAdvice?: string[]
+}
+export type Criterion = {
+  name: string
+  score: number | null
+  note: string
+  turnId?: string
+  evidence?: string
+  advice?: string
+  example?: string
+}
 export type Evaluation = {
+  turns?: TurnReview[]
   source: 'ai' | 'local'
   score: number | null
-  criteria: {name: string; score: number | null; note: string}[]
+  criteria: Criterion[]
   parts: {part: number; score: number | null}[]
   strengths: string[]
   tips: string[]
@@ -40,7 +66,7 @@ export type Session = {
 export type Profile = {
   seenScenarios?: string[]
   seenDrills?: string[]
-  park?: {observation:Observation;seconds:number}
+  park?: {observation:Observation;seconds:number;score?:number|null}
   id: string
   name: string
   avatar: string

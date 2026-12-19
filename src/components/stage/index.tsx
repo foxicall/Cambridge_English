@@ -16,6 +16,7 @@ import { useStore } from '@/lib/store'
 import { MicCheck } from '@/components/MicCheck'
 import { SettingsButton } from '@/components/Header'
 import ExamVisual from '@/components/illustrations'
+import InstantFeedback from '@/components/insights/InstantFeedback'
 import { closing, type ExamProps, type Input, SpeakingSession } from './session'
 import './stage.css'
 
@@ -403,11 +404,59 @@ function VoiceInput({ session }: Props) {
   )
 }
 
+function PracticeFeedback({ session }: Props) {
+  const { paused, index, voice, retry } = session.snapshot()
+  const attempts = session.feedback
+  const [picture, choose] = useState(attempts.at(-1)?.picture)
+  const [action, move] = useState<'retry' | 'advance'>()
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Unmounting the card releases its player and private shadow recording
+    // before another question starts or any recognition channel is armed.
+    if (action) session[action]()
+    else {
+      const node = panel.current
+      node?.focus({ preventScroll: true })
+      if (node && node.getBoundingClientRect().bottom > window.innerHeight)
+        node.scrollIntoView({ block: 'start' })
+    }
+  }, [action, session])
+  if (action) return null
+  const { review } = attempts.find(item => item.picture === picture) ?? attempts[attempts.length - 1]
+  return (
+    <div className="sp-result" tabIndex={-1} ref={panel}>
+      {picture && (
+        <label className="sp-row sp-story-select">Review story picture
+          <select value={picture} onChange={event => choose(Number(event.target.value))}>
+            {attempts.map(item => <option key={item.picture} value={item.picture}>Picture {item.picture}</option>)}
+          </select>
+        </label>
+      )}
+      {session.reply && (
+        <p className="sp-reply" role="status">
+          {voice === 'speaking' && <Volume2 size={19} aria-label="Speaking" />}
+          <strong>{session.role}</strong> {session.reply}
+        </p>
+      )}
+      <InstantFeedback review={review} level={session.props.level} online={session.useOnlineSpeech}
+        recording={session.feedbackRecording(review)} paused={paused} disabled={voice === 'speaking'}
+        onBusyChange={session.setFeedbackBusy} />
+      <div className="sp-row sp-continue">
+        {retry && picture === attempts.at(-1)?.picture && <button className="secondary" onClick={() => move('retry')}><RotateCcw size={19} /> Try again</button>}
+        <button className="primary" onClick={() => move('advance')}>
+          {index === session.turns.length - 1 ? 'See my report' : 'Next'} <ArrowRight size={20} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function Controls({ session }: Props) {
   const { phase, turn, retry, input, voice, hints, captions, index, provider, manualFinish, preview } = session.snapshot()
   const { preferences } = useStore()
   const isFinal = index === session.turns.length - 1
   const canAnswer = phase === 'turn' || phase === 'review'
+  if (session.feedback.length) return <PracticeFeedback session={session} />
   return (
     <div className="sp-controls">
       <Speaker session={session} />

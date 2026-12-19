@@ -3,7 +3,7 @@
 import {createContext, useContext, useEffect, useState, type ReactNode} from 'react'
 import type { Level, Preferences, Profile, Session } from './types'
 import {rememberScenarios} from './qbank/catalog'
-import {addSession, backupSchema, dailyProgress, initialBackup, storageKey, type Backup} from './progress'
+import {addSession, backupSchema, dailyProgress, initialBackup, parkSchema, storageKey, type Backup} from './progress'
 
 type Details = Pick<Profile, 'name'|'level'|'avatar'>
 type Store = {
@@ -46,7 +46,12 @@ export function Provider({level,configured,children}:{level:Level; configured:bo
     function load() {
       try {
         const saved = localStorage.getItem(storageKey)
-        setData(saved ? backupSchema.parse(JSON.parse(saved)) : initialBackup(level))
+        const restored = saved ? backupSchema.parse(JSON.parse(saved)) : initialBackup(level)
+        setData(restored)
+        if (saved) {
+          const clean = JSON.stringify(restored)
+          if (clean !== saved) localStorage.setItem(storageKey, clean)
+        }
       } catch {
         setNotice('Saved progress is unavailable. Export your new work before leaving this page.')
       }
@@ -91,7 +96,7 @@ export function Provider({level,configured,children}:{level:Level; configured:bo
   }
   function exportBackup() {
     const a = document.createElement('a')
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}))
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backupSchema.parse(data),null,2)], {type:'application/json'}))
     a.href = url
     a.download = 'speakup-' + new Date().toISOString().slice(0,10) + '.json'
     a.click()
@@ -123,7 +128,7 @@ export function Provider({level,configured,children}:{level:Level; configured:bo
     markScenario: id => edit({...profile, seenScenarios:rememberScenarios([id],profile.seenScenarios)}),
     markDrill: id => edit({...profile,seenDrills:[id,...(profile.seenDrills ?? []).filter(d => d !== id)]}),
     saveSession: session => edit(addSession(profile,session)),
-    savePark: park => edit({...profile,park}),
+    savePark: park => edit({...profile,park:park && parkSchema.parse(park)}),
     exportBackup, importBackup,
   }}>
     {notice && <p className="storage-notice" role="alert">{notice}</p>}

@@ -1,6 +1,9 @@
 import { findTurn } from '@/lib/exam'
-import type { Answer, Evaluation, Level, Mode, Outcome, Turn } from '@/lib/types'
+import { retellPrompt } from '@/lib/retell'
+import type { Answer, Criterion, Evaluation, Level, Mode, Outcome, Turn, TurnReview } from '@/lib/types'
 import { repair, upgrade } from './recast'
+import { checkForm, coaching, highlight, linkAdvice, pronunciationAdvice, taskAdvice } from './feedback'
+export { safeArchiveAdvice } from './feedback'
 import {
   average, criterionNames, practiceAverage, unobservedGlobal, unobservedPronunciation, wholePerformance,
 } from './rubric'
@@ -11,7 +14,7 @@ const question = /^(?:please )?(?:who|what|where|when|how|which|why|can|could|do
 const linked = /\b(and|but|so|because|then|after|finally|first|also|however|although|while|if|instead|for example)\b/i
 const reason = /\b(because|so|since|for example|as a result)\b/i
 const response = /\b(you|your|agree|disagree|good idea|think|what about|how about|let['’]s|we could|we should)\b/i
-const clause = /\b(is|are|was|were|am|be|can|has|have|had|do|does|did|will|would|could|might|should|go|like|love|enjoy|think|play|prefer|want|feel|see|take|need|went|made|\w+ed)\b/i
+const clause = /\b(is|are|was|were|am|be|can|has|have|had|do|does|did|will|would|could|might|should|go|walk|ride|travel|like|love|enjoy|think|play|prefer|want|feel|see|take|need|went|made|\w+ed)\b/i
 const repeat = /\b(say (?:that|it) again|please repeat|repeat (?:that|please)|pardon|could you repeat|sorry,? what)\b/i
 const uncertainty = /\[[^\]]+\]|_{3,}|^(?:inaudible|unclear|i (?:don['’]?t know|am not sure)|i['’]?m not sure|i need help|help|pass|skip|no idea|sorry)[.!?]*$/i
 const privateDetail = /@|https?:|www\.|\d[\s\d-]{5,}|\b(my (?:full )?name|my address|my school (?:is called|name)|i live at|phone number|password|contact me|send (?:me )?a photo)\b/i
@@ -81,6 +84,16 @@ function matches(turn: Turn, text: string) {
   if (turn.visual?.kind === 'card' && /\b(no|not|never|isn’t|isn't)\b/i.test(final)) return false
   if (turn.visual?.kind === 'card' && /^(mr|mrs|ms) /i.test(turn.expected)) {
     return recognises(final, tokens.at(-1)!)
+  }
+  const clock = turn.visual?.kind === 'card' && turn.expected.match(/^(\d+)(?:[.:](\d+))? (am|pm)$/i)
+  if (clock) {
+    const [, hour, minute, period] = clock
+    const statedPeriod = final.match(/\b([ap])\.?m\b/i)?.[1]
+    if (statedPeriod && statedPeriod.toLowerCase() !== period[0].toLowerCase()) return false
+    if (!recognises(final, hour)) return false
+    const half = /\b(?:thirty|half past)\b|[.:]30\b/i.test(final)
+    if (minute === '30') return half
+    return !half && !/[.:](?!00)\d\d\b|\b(?:quarter|past|fifteen|forty)\b/i.test(final)
   }
   const count = target.find(word => numbers.includes(word))
   if (count) return recognises(final, count)
@@ -160,38 +173,42 @@ export function localReply(answer: Answer, mode: Mode) {
   return { feedback: 'Thank you! Let’s keep going.', retry: false }
 }
 
-function evidence(answer: Answer) {
-  const turn = findTurn(answer.turnId)
+// Match the task’s content words, never a private answer on a hidden card.
+// Personal replies may introduce completely new vocabulary.
+function contextWords(turn: Turn) {
+  const picture = turn.visual
+  const detail = picture?.kind === 'discussion' ? picture.items.join(' ') :
+    picture?.kind === 'selection' || picture?.kind === 'comparison' ? picture.scenes.map(item => item.description).join(' ') :
+    picture?.kind === 'photo' ? picture.description : ''
+  return new Set(words([turn.prompt, turn.model, detail].join(' ')).filter(word =>
+    word.length > 3 && !functionWords.has(word) &&
+    !/^(what|where|which|when|picture|would|should|could|think|about|because|people|they|tell|that|time|want|have|their|prefer)$/.test(word)))
+}
+
+function evidence(answer: Answer, turn: Turn) {
   const text = answer.text.trim()
   const tokens = words(text)
-  const specific = turn?.words ?? answer.words
-  const topic = specific.filter(word => recognises(text, word))
-  const asks = question.test(text)
-  const factual = Boolean(turn?.expected)
-  const relevant = turn && factual ? matches(turn, text) : topic.length > 0 || response.test(text)
-  const communicates = (turn && asksForFact(turn)) ? asked(turn, text) : response.test(text) || asks
-  const sentence = tokens.length >= 3 && clause.test(text)
+  const topic = turn.words.filter(word => recognises(text, word))
+  const context = contextWords(turn)
+  const anchored = topic.some(word => !functionWords.has(word)) || tokens.some(word => context.has(word))
+  const asks = question.test(text) || /\b(?:how about|what about|do you|could you|would you|shall we|how do you)\b/i.test(text)
+  const sentence = tokens.length >= 3 && (clause.test(text) ||
+    /\b(?:i|you|we|they|he|she|it)['’](?:d|m|ll|re|s|ve)\b|\b(?:enjoys|saw|gave|ate|ran|grew|read|bought|brings|puts|gets|blows|says|sings|sits|leaves|suggests|seems|means|helps|looks|shows|allows|makes|doesn['’]t|don['’]t)\b/i.test(text))
   const links = linked.test(text)
+  const compares = comparison.test(text)
+  const develops = reason.test(text) || compares || qualify.test(text)
+  const engages = engage.test(text)
   const unique = new Set(tokens.filter(word => !functionWords.has(word))).size
-  const higher = turn?.id.startsWith('advanced-') || turn?.id.startsWith('proficiency-')
-  const advanced = higher || turn?.id.startsWith('first-')
-  const grammar = advanced ? 1 + Number(sentence) + Number(unique >= 7) + Number(complex.test(text)) +
-    Number(unique >= 12 && (comparison.test(text) || reason.test(text))) : Math.min(5, 1 + Number(sentence) + Number(links || unique >= 4) +
-    Number(topic.length > 0 || unique >= 6) + Number(reason.test(text) || unique >= 10))
-  const interaction = 1 + Number(relevant || sentence) + Number(relevant || communicates) +
-    Number(communicates || (relevant && factual)) + Number(!answer.helped && relevant)
-  const discourse = advanced ? 1 + Number(links || comparison.test(text)) + Number(unique >= 7) +
-    Number(reason.test(text) || comparison.test(text)) + Number(unique >= 13 && complex.test(text)) : Math.min(5, 1 + Number(sentence) + Number(links) + Number(reason.test(text)) + Number(unique >= 8))
-  // At C1 and C2 the two resource scales need distinct evidence. Offline
-  // cues indicate variety and development, not a proof of accuracy.
-  const grammatical = Number(sentence) + Number(complex.test(text)) + Number(links) +
-    Number(qualify.test(text)) + Number(sentence && complex.test(text) && !repair(text))
-  const lexical = Number(unique >= 3) + Number(unique >= 7) + Number(unique >= 12) +
-    Number(topic.length >= 1) + Number(topic.length >= 2 || unique >= 18)
-  return {
-    answer, turn, text, topic, sentence, links, asks, grammar, grammatical, lexical, interaction, discourse,
-    engages: engage.test(text), develops: reason.test(text) || comparison.test(text) || qualify.test(text),
-  }
+  const tenses = [
+    /\b(was|were|went|saw|had|made|gave|took|ate|did|bought|\w+ed)\b/i,
+    /\b(am|are|is|usually|often|every day|have|has)\b/i,
+    /\b(will|going to|shall)\b|['’]ll\b/i,
+  ].filter(pattern => pattern.test(text)).length
+  const matched = matches(turn, text)
+  const modelAnswer = tokens.join(' ') === words(turn.model).join(' ')
+  const form = modelAnswer ? undefined : checkForm(turn, text)
+  const limitedContext = !modelAnswer && !turn.expected && !anchored && !engages && !asks && !compares
+  return { answer, modelAnswer, limitedContext, turn, text, topic, sentence, links, asks, unique, tenses, anchored, matched, form, engages, develops, compares }
 }
 
 export function suggestions(answers: Answer[]) {
@@ -203,15 +220,17 @@ export function suggestions(answers: Answer[]) {
 
 export function safeForReview(text: string) {
   text = text.trim()
-  return Boolean(words(text).length) && !uncertainty.test(text) && !repeat.test(text) && !privateDetail.test(text) && !unsuitable.test(text)
+  return Boolean(words(text).length) && !/^(?:(?:u+h+|u+m+|h+m+|erm+|ah+|noise|silence|unintelligible|no speech|no transcript)[ .,!?]*)+$/i.test(text) &&
+    !uncertainty.test(text) && !repeat.test(text) && !privateDetail.test(text) && !unsuitable.test(text)
 }
 
 // A skill observation is separate from a language rating. Be conservative
 // about open answers the offline matcher cannot understand.
 export function localOutcome(answer: Answer): Outcome {
   if (!safeForReview(answer.text)) return 'Unobserved'
-  const { turn, text, topic } = evidence(answer)
+  const turn = findTurn(answer.turnId)
   if (!turn) return 'Unobserved'
+  const { text, topic } = evidence(answer, turn)
   if (turn.expected && !matches(turn, text)) return 'Try again'
   if (comparesPictures(turn) && !comparison.test(text)) return 'Try again'
   if (!turn.expected && !topic.length && !response.test(text) && !comparison.test(text)) return 'Unobserved'
@@ -249,84 +268,160 @@ function globalMark(level: Level, rows: Row[]) {
   return { name: 'Global Achievement', score, note }
 }
 
-export function localEvaluation(level: Level, answers: Answer[]): Evaluation {
-  const rows = answers.filter(answer => safeForReview(answer.text)).map(evidence)
-  const enough = enoughEvidence(rows.map(row => row.answer))
-  const vocabulary = [...new Set(rows.flatMap(row => row.topic))]
-    .filter(word => !functionWords.has(word)).slice(0, 8)
-  const names = criterionNames(level)
-  const sentenceCount = rows.filter(row => row.sentence).length
-  const questions = rows.filter(row => row.asks).length
-  const links = rows.filter(row => row.links).length
-  const independent = rows.filter(row => !row.answer.helped).length
-  const topical = vocabulary.length ? 'You used topic words like ' + vocabulary.slice(0, 2).join(' and ') + '.' :
-    'Try a more specific word from the task in your next sentence.'
-  const exchange = rows.some(row => row.engages) ? 'You brought the other speaker into your answer.' :
-    questions ? 'You tried asking a question.' : 'Invite another speaker to comment on your idea.'
-  const analytic: Record<string, { read: (row: Row) => number; note: string }> = {
-    'Vocabulary & Grammar': { read: row => row.grammar, note: topical },
-    'Grammar & Vocabulary': { read: row => row.grammar, note: topical },
-    'Grammatical Resource': {
-      read: row => row.grammatical,
-      note: rows.some(row => complex.test(row.text)) ?
-        'You tried a more complex structure. Check that the clauses fit together.' :
-        'Try a conditional to show how a different situation could affect your view.',
-    },
-    'Lexical Resource': { read: row => row.lexical, note: topical },
-    'Discourse Management': {
-      read: row => row.discourse,
-      note: links ? 'You used linking words to join ideas.' : 'Try joining your ideas with “because” or “then”.',
-    },
-    Interaction: { read: row => row.interaction, note: exchange },
-    'Interactive Communication': { read: row => row.interaction, note: exchange },
+// Estimates describe the evidence in this response only. Count development
+// relative to the task. A correct card detail needs no extended explanation.
+function marks(level: Level, row: Row): Record<string, number> {
+  const { turn, matched, unique, sentence, develops, compares, topic, text, form, anchored, engages, asks, links } = row
+  if (turn.expected) {
+    return {
+      'Vocabulary & Grammar': matched ? (form ? 3 : sentence || asks ? 5 : 4) : sentence ? 2 : 1,
+      Interaction: matched ? 5 : anchored || asks ? 2 : 1,
+    }
   }
-  const criteria = names.map(name => {
-    if (name === 'Pronunciation') return unobservedPronunciation()
-    if (name === 'Global Achievement') return enough ? globalMark(level, rows) : unobservedGlobal()
-    if (!enough) return { name, score: null, note: 'Try a few more sentences so I can review your language.' }
-    const { read, note } = analytic[name]
-    return { name, score: average(level, rows.map(read)), note }
-  })
-  const parts = [...new Set(answers.map(answer => answer.part))].map(part => {
-    const sample = rows.filter(row => row.answer.part === part)
-    const scores = names.flatMap(name => analytic[name] ? sample.map(analytic[name].read) : [])
-    return { part, score: enough && sample.length >= 2 ? average(level, scores) : null }
-  })
-  const strengths = [
-    vocabulary.length && 'You used “' + vocabulary[0] + '” in your answer.',
-    questions && 'You tried a question of your own.',
-    links && 'You used a linking word to connect ideas.',
-    sentenceCount && 'You practised building a sentence with a verb.',
-    independent && 'You tried an answer without opening a hint.',
-    rows.length > 1 && 'You kept going across several turns.',
-    rows.length && 'You took your turn and shared an idea.',
-  ].filter((line): line is string => typeof line === 'string').slice(0, 2)
-  const tips = [
-    links ? 'Try giving a second reason for your choice.' : 'Try adding a reason with “because”.',
-    questions ? 'Now try a question starting with “How”.' : 'Invite a friend to answer with “What do you think?”',
-  ]
-  if (level === 'first') {
-    tips[0] = rows.some(row => comparison.test(row.text))
-      ? 'Develop the comparison with a possible explanation using “might”.'
-      : 'Compare two ideas using “whereas” and say which you prefer.'
-    tips[1] = 'Build on the other speaker’s idea before suggesting a compromise.'
-  }
-  if (level === 'advanced') {
-    tips[0] = 'Compare two scenes directly and support your inference with a visible detail.'
-    tips[1] = 'Weigh the alternatives before asking your partner to settle on a choice.'
-  }
-  if (level === 'proficiency') {
-    tips[0] = 'Use a counterexample to qualify your claim, then return to the central question.'
-    tips[1] = 'Connect your partner’s argument to a wider implication before adding your view.'
-  }
-  const upgrades = rows.flatMap(({ answer, turn, text }) => {
-    if (!turn) return []
-    const better = upgrade(turn, text, matches(turn, text))
-    if (!better || better.length > 400 || words(better).join(' ') === words(text).join(' ')) return []
-    return [{ turnId: turn.id, said: answer.text, better }]
-  }).slice(0, 5)
+  const higher = level === 'advanced' || level === 'proficiency'
+  const extended = higher || level === 'first'
+  const developsEnough = unique >= (higher ? 12 : extended ? 9 : level === 'preliminary' ? 7 : 4)
+  const complexity = complex.test(text) || row.tenses >= 2
+  const personal = !turn.visual && !turn.partnerSpeech
+  const relevant = anchored || row.modelAnswer || (personal && sentence && !row.limitedContext)
+  const compare = comparesPictures(turn)
+  const joint = turn.role === 'partner' || turn.visual?.kind === 'discussion'
+  const limited = row.limitedContext || (compare && !compares) || (turn.phase === 'longTurn' && !developsEnough)
+  const grammar = 1 + Number(sentence) + Number(links || developsEnough) +
+    Number(extended ? complexity : relevant) + Number(develops && developsEnough)
+  const grammatical = Number(sentence) + Number(complexity) + Number(links) +
+    Number(qualify.test(text) || row.tenses >= 2) + Number(sentence && complexity)
+  const lexical = Number(unique >= 3) + Number(unique >= 7) + Number(unique >= 12) +
+    Number(anchored) + Number(topic.length >= 2 || unique >= 18)
+  const discourse = 1 + Number(sentence) + Number(links || compares) + Number(develops) +
+    Number(developsEnough && (!extended || complexity))
+  const interaction = 1 + Number(relevant) + Number(sentence || asks) +
+    Number(joint ? engages || asks : develops || anchored) +
+    Number(joint ? engages && (develops || asks) : relevant && developsEnough)
+  const language = (score: number) => Math.max(1, Math.min(score - Number(Boolean(form)), form || row.limitedContext ? 3 : 5))
   return {
-    source: 'local', score: practiceAverage(level, criteria), criteria, parts,
+    'Vocabulary & Grammar': language(grammar),
+    'Grammar & Vocabulary': language(grammar),
+    'Grammatical Resource': language(grammatical),
+    'Lexical Resource': Math.max(1, row.limitedContext ? Math.min(lexical, 2) : lexical),
+    'Discourse Management': limited ? Math.min(2, discourse) : discourse,
+    Interaction: limited ? Math.min(2, interaction) : interaction,
+    'Interactive Communication': limited ? Math.min(2, interaction) : interaction,
+  }
+}
+
+function analyse(level: Level, answer: Answer) {
+  const turn = findTurn(answer.turnId)
+  const base = {
+    source: 'local' as const,
+    turnId: answer.turnId, part: turn?.part ?? answer.part,
+    prompt: turn && [turn.rephrase, turn.prompt + ' Try to add a reason.', retellPrompt(turn)].includes(answer.prompt)
+      ? answer.prompt : turn?.prompt ?? 'Speaking practice',
+    example: turn?.model ?? 'Could you repeat the question, please?',
+  }
+  if (!turn || !safeForReview(answer.text)) {
+    const privateAnswer = unsuitable.test(answer.text) || privateDetail.test(answer.text)
+    const review: TurnReview = {
+      ...base, score: null,
+      strength: privateAnswer ? 'We’ll keep those details private.' : 'There isn’t a clear answer to review yet.',
+      advice: [privateAnswer ? coaching.private : coaching.retry],
+    }
+    return { review }
+  }
+  const row = evidence(answer, turn)
+  const scores = marks(level, row)
+  const score = average(level, criterionNames(level).map(name => scores[name] ?? null))
+  const task = taskAdvice(level, row)
+  const advice = turn.expected ? [row.form?.advice ?? task] :
+    row.modelAnswer ? [task] : [...new Set([row.form?.advice ?? task, row.form ? task : linkAdvice(row)])]
+  const improved = row.modelAnswer ? undefined : row.form?.better ?? upgrade(turn, row.text, row.matched)
+  const better = improved && improved.length <= 400 && safeForReview(improved) &&
+    words(improved).join(' ') !== words(row.text).join(' ') ? improved : undefined
+  const review: TurnReview = {
+    ...base, score, said: answer.text, strength: highlight(row), advice,
+    ...(better ? { better } : {}),
+  }
+  return { review, row, scores }
+}
+
+export function localTurn(level: Level, answer: Answer): TurnReview {
+  return analyse(level, answer).review
+}
+
+type Sample = { row: Row; review: TurnReview; scores: Record<string, number> }
+
+function criterion(level: Level, name: string, samples: Sample[], turns: TurnReview[]): Criterion {
+  if (!samples.length) {
+    const first = turns[0]
+    return {
+      name, score: null, note: 'No clear answer was available for this skill.',
+      advice: first?.advice[0] ?? coaching.retry, ...(first && { turnId: first.turnId, example: first.example }),
+    }
+  }
+  const grammar = name.includes('Grammar') || name === 'Grammatical Resource'
+  const interaction = name === 'Interaction' || name === 'Interactive Communication'
+  // Show one real example of this particular skill, favouring an opportunity
+  // for improvement over a random excerpt from the first answer.
+  const focus = samples.find(({ row }) =>
+    grammar ? Boolean(row.form) : interaction ? !row.matched || row.turn.role === 'partner' :
+    name === 'Discourse Management' ? !row.links : row.topic.length > 0) ?? samples[0]
+  const { row, review } = focus
+  const reference = {
+    turnId: review.turnId, evidence: row.text.slice(0, 130), example: review.example,
+  }
+  if (name === 'Pronunciation') return { ...unobservedPronunciation(), ...reference, advice: pronunciationAdvice(row.turn) }
+  if (name === 'Global Achievement') {
+    const rows = samples.map(item => item.row)
+    const whole = enoughEvidence(rows.map(item => item.answer)) ? globalMark(level, rows) : unobservedGlobal()
+    return { ...whole, ...reference, advice: whole.score === null ? coaching.whole : coaching.negotiate }
+  }
+  const score = average(level, samples.map(item => item.scores[name]))
+  const task = taskAdvice(level, row)
+  if (interaction) return {
+    name, score, ...reference,
+    note: row.turn.expected ? row.matched ? 'You supplied the detail this turn needed.' : 'The task asks for a different detail.' :
+      row.asks ? 'You gave the other speaker a chance to answer.' :
+      row.engages ? 'You referred to the other speaker’s view.' : 'Try to connect your reply more closely to the question.',
+    advice: row.modelAnswer || row.turn.expected || row.turn.visual || row.turn.role === 'partner' ? task : coaching.direct,
+  }
+  if (name === 'Discourse Management') return {
+    name, score, ...reference,
+    note: row.compares ? 'You connected ideas through comparison.' : row.links ? 'You joined ideas with a linking word.' :
+      'The ideas would be easier to follow with a link between them.',
+    advice: comparesPictures(row.turn) || row.turn.phase === 'longTurn' ? task : linkAdvice(row),
+  }
+  if (name === 'Lexical Resource') return {
+    name, score, ...reference,
+    note: row.topic.length ? 'You used vocabulary from this topic.' : 'Look for a more precise expression for your main point.',
+    advice: coaching.precision,
+  }
+  return {
+    name, score, ...reference,
+    note: row.form ? 'Check the verb pattern in this part of your answer.' :
+      row.turn.expected && row.matched ? 'You chose language that identifies the requested detail.' :
+        row.tenses > 1 ? 'You used forms for more than one time.' :
+          row.sentence ? 'You built a clause around a verb.' : 'The answer is a short phrase.',
+    advice: row.form?.advice ?? (row.turn.expected || !row.sentence ? task :
+      name === 'Grammatical Resource' ? coaching.condition : coaching.detail),
+  }
+}
+
+export function localEvaluation(level: Level, answers: Answer[]): Evaluation {
+  const results = answers.map(answer => analyse(level, answer))
+  const turns = results.map(result => result.review)
+  const samples = results.filter((result): result is Sample => Boolean(result.row))
+  const criteria = criterionNames(level).map(name => criterion(level, name, samples, turns))
+  const parts = [...new Set(turns.map(turn => turn.part))].map(part => ({
+    part, score: average(level, turns.filter(turn => turn.part === part).map(turn => turn.score)),
+  }))
+  const vocabulary = [...new Set(samples.flatMap(sample => sample.row.topic))]
+    .filter(word => !functionWords.has(word)).slice(0, 8)
+  const strengths = samples.slice(0, 2).map(sample => sample.review.strength)
+  const tips = [...new Set(turns.flatMap(turn => turn.advice))].slice(0, 2)
+  if (!tips.length) tips.push(coaching.retry)
+  const upgrades = turns.flatMap(({ turnId, said, better }) => said && better ? [{ turnId, said, better }] : []).slice(0, 5)
+  return {
+    source: 'local', score: practiceAverage(level, criteria), criteria, parts, turns,
     strengths, tips, upgrades, vocabulary, suggestions: suggestions(answers),
   }
 }

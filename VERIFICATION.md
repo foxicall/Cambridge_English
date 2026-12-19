@@ -4,15 +4,23 @@ This report describes the six-level speaking tutor. It records checks against th
 
 ## What ran
 
-- `npm run lint`, `npm run typecheck`, `npm test` (79 tests), `npm run build` and `npm run test:e2e` (84 tests) passed.
+- `npm run lint`, `npm run typecheck`, `npm test` (90 tests), `npm run build` and `npm run test:e2e` (86 tests) passed.
 - `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test. The start URL and scope in the web app manifest resolved to the repository path and both home-screen icons decoded at their declared sizes.
 - Headless Chromium completed all 34 numbered mocks and six mixed mocks with typed inputs. It checked HTTP and console errors on home, practice, progress, vocabulary, Flyers, KET, PET, FCE, CAE and CPE. The API tests checked missing configuration and intercepted provider responses. The server returned a configuration flag and a controlled 503 for a valid session request without a key.
-- `npm run test:bank-browser` completed all 200 single-part practices and 1,044 typed turns on the static build at 360 pixels. Checked visuals, horizontal fit, response errors, browser errors and saved report observations. In a separate phone emulation run on Next.js, new MP3 prompts decoded for all six tracks. The static build warns about the size of the speech index. The index loads on demand and the browser fetches audio packs as needed.
+- `npm run test:bank-browser` completed all 200 single-part practices and 1,044 typed turns on the static build at 360 pixels. Checked visuals, horizontal fit, response errors, browser errors, individual feedback cards, report turns and saved observations. In a separate phone emulation run on Next.js, new MP3 prompts decoded for all six tracks. The static build warns about the size of the speech index. The index loads on demand and the browser fetches audio packs as needed.
 - The production server listened on all IPv4 interfaces on port 3000. Both localhost and the machine's network address returned HTTP 200.
 - [SPEAKING_TUTOR.md](docs/SPEAKING_TUTOR.md) governs warm-up transfer, the Flyers paper format, independent practice evidence, optional grown-up resources, private feedback and accessibility.
 - [cambridge-speaking-exam-rules.md](docs/cambridge-speaking-exam-rules.md) supplies level names, public routes, speaking parts, model handovers, clocks and criteria to the application through the generated rules file. The build syncs them and tests check the document against the generated file and all 34 sets.
 - [youtube-qbank-sources.md](docs/youtube-qbank-sources.md) indexes 12 official samples and 12 independent preparation lessons. Each activity has a reference ID. The bank uses all 24 sources. The review used player titles, channel credits, examiner reports and indexed lesson descriptions. Full playback and captions were unavailable.
 - The application uses generated illustrations, realistic synthetic B1 photo prompts and synthetic British audio. There is no recording of an actual child in the repository.
+
+## Instant feedback and reports
+
+| Check | Files | What it verifies |
+| --- | --- | --- |
+| Turn and session APIs | `tests/scoring.test.ts`, `tests/api.test.ts` | Six rubrics in practice and mock mode, safe local fallback, no missing turn scores for usable answers, rejected payloads, transcript quotes, corrections, provider failures and no pronunciation inferred from text |
+| Private reports | `tests/history-feedback.test.ts`, `e2e/scoring.spec.ts`, `e2e/insights.spec.ts` | Immediate feedback, retry history, hearing the model, shadowing, expanding closed turns in print, reopening approved examples, trend filters and removing speech and free text from backups |
+| Session flow | `e2e/park.spec.ts`, `e2e/stage.spec.ts`, `e2e/bank-paper.spec.ts`, `tests/qbank-browser.mjs` | Typed and simulated spoken turns, deferred feedback in a mock or an unfinished story and the report for each activity |
 
 ## Question bank and speech upgrade
 
@@ -72,7 +80,7 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 29 | Responsive layouts | `src/app/home.css`, `src/components/stage/stage.css` | Checked widths from 320 to 1440px and selected views at 200% text |
 | 30 | Pause and exit | `src/components/stage/index.tsx`, `src/components/ParkLesson.tsx` | Checked pause, resume, microphone release and warm-up checkpoint |
 | 31 | Reports | `src/components/insights/Report.tsx` | Checked shields, bands and feedback-only cases. Limited samples can yield fewer strengths |
-| 32 | Sentence comparisons | `src/lib/server/assessor.ts`, `src/components/insights/Report.tsx` | Open for live upgrades. Actual utterances paired with examples locally, up to five when available |
+| 32 | Sentence comparisons | `src/lib/server/assessor.ts`, `src/components/insights/Report.tsx` | Open for live upgrades. Each usable answer paired with the model for that prompt, with a personalised rewrite where supported |
 | 33 | Vocabulary and pronunciation | `src/lib/scoring/local.ts`, `src/lib/server/assessor.ts` | Open for live pronunciation. Checked three suggestions and no pronunciation marks from text |
 | 34 | Shadowing | `src/components/insights/Playback.tsx` | Checked practice recording and replay with synthetic input |
 | 35 | Parent insights | `src/app/progress/page.tsx`, `src/components/SkillHistory.tsx`, `src/lib/habits.ts` | Checked trends, recommendations, time, independent attempts and override |
@@ -86,7 +94,7 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 43 | Semantics and announcements | `src/components/Header.tsx`, `src/components/stage/index.tsx` | Open for manual screen-reader testing. Axe and live-region checks passed |
 | 44 | Accessibility settings | `src/components/Header.tsx` | Checked all four preferences with the keyboard |
 | 45 | Text alternative | `src/components/stage/session.ts`, `src/lib/retell.ts` | Checked complete typed mocks and separately labelled retelling |
-| 46 | Strict TypeScript and Zod | `tsconfig.json`, `src/lib/server/http.ts`, `tests/api.test.ts` | Checked strict types, five route contracts, limits, errors and secret isolation |
+| 46 | Strict TypeScript and Zod | `tsconfig.json`, `src/lib/server/http.ts`, `tests/api.test.ts` | Checked strict types, six route contracts, limits, errors and secret isolation |
 | 47 | Functional integration | `e2e/audit.spec.ts`, `e2e/insights.spec.ts`, `e2e/stage.spec.ts` | Open for live service. All local browser flows passed. No production dependency on test doubles |
 | 48 | Server configuration | `.env.example`, `src/app/layout.tsx`, `render.yaml`, `vercel.json` | Checked no-key guidance. Static deployment verified. Render and Vercel configs supplied, untested |
 | 49 | Automated verification | `tests/exam.test.ts`, `tests/scoring.test.ts`, `tests/api.test.ts`, `package.json` | Checked lint, strict typing, unit tests and production builds |
@@ -113,6 +121,7 @@ e2e/flyers.spec.ts
 e2e/insights.spec.ts
 e2e/microphone.spec.ts
 e2e/park.spec.ts
+e2e/scoring.spec.ts
 e2e/stage.spec.ts
 eslint.config.mjs
 index.html
@@ -648,6 +657,7 @@ scripts/qbank.ts
 scripts/sync-rules.mjs
 scripts/voice/generate.py
 scripts/voice/prompts.ts
+src/app/api/evaluate-turn/route.ts
 src/app/api/evaluate/route.ts
 src/app/api/examiner/route.ts
 src/app/api/realtime/session/route.ts
@@ -664,7 +674,9 @@ src/app/practice/bank.module.css
 src/app/practice/location.ts
 src/app/practice/page.tsx
 src/app/practice/practice.css
+src/app/progress/ScoreTrends.tsx
 src/app/progress/page.tsx
+src/app/progress/trends.module.css
 src/app/vocabulary/page.tsx
 src/components/Exam.tsx
 src/components/Header.tsx
@@ -709,9 +721,12 @@ src/components/illustrations/bank/Fce.tsx
 src/components/illustrations/bank/Pet.tsx
 src/components/illustrations/bank/Studio.tsx
 src/components/illustrations/index.tsx
+src/components/insights/InstantFeedback.tsx
 src/components/insights/Playback.tsx
 src/components/insights/Report.tsx
 src/components/insights/Resources.tsx
+src/components/insights/TurnAccordion.tsx
+src/components/insights/feedback.module.css
 src/components/insights/history.ts
 src/components/insights/insights.module.css
 src/components/insights/sources.json
@@ -721,6 +736,7 @@ src/components/park.css
 src/components/stage/index.tsx
 src/components/stage/session.ts
 src/components/stage/stage.css
+src/data/bank-words.json
 src/data/exams/advanced.json
 src/data/exams/drills.json
 src/data/exams/first.json
@@ -758,6 +774,7 @@ src/lib/qbank/catalog.ts
 src/lib/qbank/load.ts
 src/lib/retell.ts
 src/lib/rules.ts
+src/lib/scoring/feedback.ts
 src/lib/scoring/index.ts
 src/lib/scoring/local.ts
 src/lib/scoring/recast.ts
@@ -792,6 +809,7 @@ tests/flyers-art.test.ts
 tests/gallery.test.ts
 tests/habits.test.ts
 tests/higher-art.test.ts
+tests/history-feedback.test.ts
 tests/history.test.ts
 tests/progress.test.ts
 tests/qbank-browser.mjs

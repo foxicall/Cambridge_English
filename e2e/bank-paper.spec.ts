@@ -17,14 +17,21 @@ for (const level of levels) test('mixed mock, feedback and saved history for '+l
   await page.getByRole('button',{name:'Type',exact:true}).click()
   await page.getByRole('button',{name:'Start exam'}).click()
   const input=page.getByRole('textbox',{ name:'Type your answer' })
-  const next=page.getByRole('button',{name:/^(Next|See my report)$/})
   for (const [i,turn] of turns.entries()) {
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow',String(i+1))
+    await expect(page.getByTestId('instant-feedback')).toHaveCount(0)
     await input.fill(turn.model)
     await input.press('Enter')
-    if (await next.isVisible()) await next.click()
+    if (turn.visual?.kind==='card' && turn.visual.asking) {
+      await expect(page.getByRole('log')).toContainText(turn.expected!)
+      await page.getByRole('button',{name:'Next',exact:true}).click()
+    }
   }
   await expect(page.getByRole('button',{name:'Print report'})).toBeVisible()
+  const review=page.locator('[data-turn-review]')
+  await expect(review).toHaveCount(turns.length)
+  await expect(review.first().locator('p[dir="auto"]')).toHaveText(turns[0].model)
+  await expect(page.locator('[data-criterion]')).toHaveCount(rules[level].criteria.length)
   await page.reload()
   const profile=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).profiles[0],storageKey)
   expect(profile.seenScenarios).toEqual([...ids].reverse())
@@ -32,5 +39,15 @@ for (const level of levels) test('mixed mock, feedback and saved history for '+l
   expect(result).toMatchObject({level,mode:'exam',scenarioIds:ids})
   expect(result.observations).toHaveLength(turns.length)
   expect(result.evaluation.criteria.map((c:{name:string})=>c.name)).toEqual(rules[level].criteria)
+  expect(result.evaluation.turns.map((t:{turnId:string})=>t.turnId)).toEqual(turns.map(t=>t.id))
+  expect(result.evaluation.score).toBeGreaterThanOrEqual(rules[level].minScore)
+  expect(result.evaluation.score).toBeLessThanOrEqual(rules[level].maxScore)
+  for (const turn of result.evaluation.turns) {
+    expect(turn.score).toBeGreaterThanOrEqual(rules[level].minScore)
+    expect(turn.score).toBeLessThanOrEqual(rules[level].maxScore)
+    expect(turn.advice[0]).toMatch(/\S/)
+    expect(turn).not.toHaveProperty('said')
+    expect(turn).not.toHaveProperty('recordingKey')
+  }
   expect(errors).toEqual([])
 })

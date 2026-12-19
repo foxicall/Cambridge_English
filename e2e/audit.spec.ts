@@ -59,11 +59,16 @@ test('rainy park, retry, resume and independent transfer with no API or stored t
   await expect(page.getByRole('button',{name:'Record my answer'})).toBeEnabled()
   await page.getByRole('button',{name:'Type',exact:true}).click()
   const answer=page.getByRole('textbox')
+  const feedback=page.getByTestId('instant-feedback')
   await answer.fill('Brown')
   await answer.press('Enter')
   await expect(page.getByText('You found the dog. Where is it?')).toBeVisible()
+  await expect(feedback.getByRole('status')).toContainText(/[1-5] shields?\b/)
+  await expect(feedback.locator('p[dir="auto"]')).toHaveText('Brown')
   await answer.fill('Under … sorry, on the bench.')
   await answer.press('Enter')
+  await expect(feedback.locator('p[dir="auto"]')).toHaveText('Under … sorry, on the bench.')
+  await expect(feedback.getByRole('status')).toContainText(/[1-5] shields?\b/)
   await page.getByRole('button',{name:'Next picture'}).click()
   await page.reload()
   await page.getByRole('button',{name:'Start speaking'}).click()
@@ -71,11 +76,18 @@ test('rainy park, retry, resume and independent transfer with no API or stored t
   await page.getByRole('button',{name:'Type',exact:true}).click()
   await answer.fill('Above the tree!')
   await answer.press('Enter')
+  await expect(feedback.locator('p[dir="auto"]')).toHaveText('Above the tree!')
+  await expect(feedback.getByRole('status')).toContainText(/[1-5] shields?\b/)
   await page.getByRole('button',{name:'Finish pictures'}).click()
   await expect(page.getByText('You told me where the kite was without a hint.')).toBeVisible()
+  await expect(page.locator('[data-turn-review]')).toHaveCount(2)
   const data = await page.evaluate(k=>localStorage.getItem(k)!, storageKey)
   expect(data).not.toContain('sorry')
-  expect(JSON.parse(data).profiles[0].sessions[0].observations.map((o:{outcome:string})=>o.outcome)).toEqual(['With a hint','Independent'])
+  const result = JSON.parse(data).profiles[0].sessions[0]
+  expect(result.observations.map((o:{outcome:string})=>o.outcome)).toEqual(['With a hint','Independent'])
+  expect(result.evaluation.score).toBeGreaterThanOrEqual(1)
+  expect(result.evaluation.turns).toHaveLength(2)
+  for (const review of result.evaluation.turns) expect(review.score).toBeGreaterThanOrEqual(1)
   expect(issues).toEqual([])
 })
 
@@ -86,8 +98,10 @@ for (const level of levels) {
     await page.goto('/exam/'+slug+'?mode=exam&set='+set)
     await page.getByRole('button',{name:'Type',exact:true}).click()
     await page.getByRole('button',{name:'Start exam'}).click()
-    for(const [index,turn] of mockTurns(getExam(level,set)).entries()){
+    const turns = mockTurns(getExam(level,set))
+    for(const [index,turn] of turns.entries()){
       await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow',String(index+1))
+      await expect(page.getByTestId('instant-feedback')).toHaveCount(0)
       if(turn.visual) {
         if (turn.visual.kind === 'photo' && photographs.includes(turn.visual.scene)) {
           await expect(page.locator('.sp-visual img').first()).toBeVisible()
@@ -104,17 +118,23 @@ for (const level of levels) {
       const input = page.getByRole('textbox',{name:'Type your answer'})
       await input.fill(turn.model)
       await input.press('Enter')
-      if(turn.visual?.kind === 'card' && turn.visual.asking || turn.role === 'partner') {
-        const next = page.getByRole('button',{name:/^(Next|See my report)$/})
-        if(await next.isVisible()) await next.click()
+      if(turn.visual?.kind === 'card' && turn.visual.asking) {
+        await expect(page.getByRole('log')).toContainText(turn.expected!)
+        await page.getByRole('button',{name:'Next',exact:true}).click()
       }
     }
     await expect(page.getByRole('button',{name:'Print report'})).toBeVisible()
+    await expect(page.locator('[data-turn-review]')).toHaveCount(turns.length)
     await page.reload()
     const first = await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).profiles[0].sessions[0],storageKey)
     expect(first).toMatchObject({level,set,mode:'exam'})
     expect(first.evaluation.upgrades).toEqual([])
     expect(first.evaluation.criteria.map((c:{name:string}) => c.name)).toEqual(rules[level].criteria)
+    expect(first.evaluation.turns.map((t:{turnId:string}) => t.turnId)).toEqual(turns.map(turn=>turn.id))
+    for (const entry of [first.evaluation, ...first.evaluation.turns]) {
+      expect(entry.score).toBeGreaterThanOrEqual(rules[level].minScore)
+      expect(entry.score).toBeLessThanOrEqual(rules[level].maxScore)
+    }
     expect(issues).toEqual([])
   })
 }
@@ -159,6 +179,7 @@ test('a topic drill leads to another question and remembers history after reload
   const input = page.getByRole('textbox',{name:'Type your answer'})
   await input.fill('I prefer making robots because I can learn about electronics.')
   await input.press('Enter')
+  await expect(page.getByTestId('instant-feedback').getByRole('status')).toContainText(/Band [0-5]\b/)
   await page.getByRole('button',{name:'See my report'}).click()
   const next = page.getByRole('link',{name:'Next question'})
   await next.click()

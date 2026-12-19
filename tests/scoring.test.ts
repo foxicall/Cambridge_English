@@ -4,7 +4,12 @@ import { findTurn, getExam, mockTurns, setNumbers } from '../src/lib/exam'
 import { levels, rules } from '../src/lib/rules'
 import type { Answer } from '../src/lib/types'
 import { average, criterionNames, practiceAverage } from '../src/lib/scoring/rubric'
-import { callExaminer, evaluate, localEvaluation, localOutcome, localReply } from '../src/lib/scoring'
+import { POST as postTurn } from '../src/app/api/evaluate-turn/route'
+import { POST as postReport } from '../src/app/api/evaluate/route'
+import { evaluationSchema, turnReviewSchema } from '../src/lib/scoring/schema'
+import { drills } from '../src/lib/drills'
+import { allScenarios } from '../src/lib/qbank/all'
+import { callExaminer, evaluate, evaluateTurn, localEvaluation, localOutcome, localReply, localTurn } from '../src/lib/scoring'
 
 function answer(turnId: string, text: string, helped = false): Answer {
   const turn = findTurn(turnId)
@@ -47,7 +52,7 @@ test('short contrasts and self-corrections count, a hint never becomes independe
     assert.equal(localOutcome(item), 'Independent')
     assert.equal(localOutcome({ ...item, helped: true }), 'With a hint')
     assert.match(localReply(item, 'practice').feedback, /on the bench/i)
-    assert.equal(localEvaluation('flyers', [item]).score, null)
+    assert.ok((localEvaluation('flyers', [item]).score ?? 0) >= 4)
   }
   assert.match(localReply(answer('flyers-1-1-1', 'On the bench.'), 'practice').feedback, /whole idea/i)
   assert.equal(localOutcome(answer('flyers-1-1-2', 'Over the tree.')), 'Independent')
@@ -231,4 +236,173 @@ test('preview time needs no response but timed speaking phases must be represent
     assert.equal(global(answers.filter(item => findTurn(item.turnId)?.phase !== missing)), null)
     assert.equal(global(answers.map(item => ({ ...item, text: 'I think people work hard when they have an opportunity to make a difference.' }))), null)
   }
+})
+
+function request(body: unknown) {
+  return new Request('https://practice.example/api', {
+    method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify(body),
+  })
+}
+
+function provider(t: import('node:test').TestContext, key?: string) {
+  const original = process.env.OPENAI_API_KEY
+  if (key) process.env.OPENAI_API_KEY = key
+  else delete process.env.OPENAI_API_KEY
+  t.after(() => {
+    if (original) process.env.OPENAI_API_KEY = original
+    else delete process.env.OPENAI_API_KEY
+  })
+}
+
+test('both assessment APIs give evidence, a score and a model for every level in practice and mock mode without a key', async t => {
+  provider(t)
+  const remote = t.mock.method(globalThis,'fetch',async () => { throw Error('Unexpected network request') })
+  for (const level of levels) for (const mode of ['practice','exam'] as const) {
+    const rule = rules[level]
+    const drill = drills.find(item => item.level === level)!
+    const questions = mode === 'practice' ? [drill] : mockTurns(getExam(level,1))
+    const answers = questions.map(q => ({...answer(q.id,q.model),input: mode === 'practice' ? 'text' : 'voice'}))
+    const item = answers[0]
+    const response = await postTurn(request({level,mode,answer:item}))
+    assert.equal(response.status,200,level + ' ' + mode)
+    assert.match(response.headers.get('cache-control')!,/no-store/)
+    const turn = turnReviewSchema.parse(await response.json())
+    assert.equal(turn.source,'local')
+    assert.equal(turn.said,item.text)
+    assert.ok(turn.score !== null && turn.score >= rule.minScore && turn.score <= 5)
+    assert.ok(turn.strength.includes(item.text.slice(0,25)),turn.strength)
+    assert.equal(turn.example,questions[0].model)
+    assert.ok(turn.advice.length && turn.advice.every(line => line.length > 12))
+    const session = await postReport(request({level,mode,answers}))
+    assert.equal(session.status,200,level)
+    const report = evaluationSchema.parse(await session.json())
+    assert.deepEqual(report.criteria.map(mark => mark.name),rule.criteria)
+    assert.ok(report.score !== null && report.score >= rule.minScore && report.score <= 5)
+    assert.deepEqual(report.turns[0],turn)
+    assert.deepEqual(report.turns.map(row=>row.said),answers.map(a=>a.text))
+    assert.deepEqual(report.turns.map(row=>row.example),questions.map(q=>q.model))
+    for (const criterion of report.criteria) {
+      const sample = answers.find(value=>value.turnId === criterion.turnId)
+      assert.ok(sample && criterion.evidence && sample.text.includes(criterion.evidence),criterion.name)
+      assert.ok(criterion.advice && criterion.advice.length>12)
+      assert.equal(criterion.example,findTurn(sample.turnId)?.model)
+      if(criterion.name === 'Pronunciation' || (criterion.name === 'Global Achievement' && mode==='practice'))
+        assert.equal(criterion.score,null)
+      else assert.ok(criterion.score !== null && criterion.score >= rule.minScore && criterion.score <= 5)
+    }
+  }
+  assert.equal(remote.mock.callCount(),0)
+})
+
+test('turn assessment rejects bad IDs, mixed levels, missing answers and unsupported modes', async t => {
+  provider(t)
+  const item = answer('key-1-1-1','I usually walk to school.')
+  const good = {answer:item,level:'key',mode:'practice'}
+  for (const invalid of [{level:'first'},{mode:'live'},{extra:'unexpected'},
+    ...[{text:' '},{part:2},{seconds:-1},{turnId:'fake'},{input:'unknown'}].map(change => ({answer:{...item,...change}}))]) {
+    assert.equal((await postTurn(request({...good,...invalid}))).status,400)
+  }
+  assert.equal((await postReport(request({level:'key',mode:'live',answers:[item]}))).status,400)
+  const privateText = 'My phone number is 12345678.'
+  const withheld = await postTurn(request({...good,answer:{...item,text:privateText}}))
+  const hidden = turnReviewSchema.parse(await withheld.json())
+  assert.equal(hidden.score,null)
+  assert.equal(hidden.said,undefined)
+  assert.doesNotMatch(JSON.stringify(hidden),/12345678/)
+})
+
+test('online assessment binds quotes to recognised speech and falls back for invented evidence and outages', async t => {
+  provider(t,'test-only')
+  const said = 'I walk to school because I enjoy the fresh air.'
+  const item = {...answer('key-1-1-1',said),input:'voice' as const, prompt:'UNTRUSTED', words:['UNTRUSTED']}
+  const body = {level:'key',mode:'exam',answer:item}
+  const result = {score:4, quote:'fresh air', strength:'You explained why you walk.',
+    advice:['Add who you usually walk with.'],better:'I travel by car.'}
+  const completion = (value:unknown) => Response.json({choices:[{message:{content:JSON.stringify(value)}}]})
+  const remote = t.mock.method(globalThis,'fetch',async () => completion(result))
+  const valid = turnReviewSchema.parse(await (await postTurn(request(body))).json())
+  assert.equal(valid.said,said)
+  assert.equal(valid.source,'ai')
+  assert.match(valid.strength,/fresh air/)
+  assert.notEqual(valid.better,'I travel by car.')
+  assert.doesNotMatch(JSON.stringify(valid),/UNTRUSTED/)
+  assert.doesNotMatch(String(remote.mock.calls[0].arguments[1]?.body),/UNTRUSTED/)
+  remote.mock.mockImplementationOnce(async () => completion({...result, quote:'by bus'}))
+  const fallback = await (await postTurn(request(body))).json()
+  assert.equal(fallback.source,'local')
+  assert.equal(fallback.said,said)
+  remote.mock.mockImplementation(async () => { throw Error('provider unavailable') })
+  const session = await postReport(request({level:'key',answers:[item]}))
+  assert.equal(session.status,200)
+  assert.equal(evaluationSchema.parse(await session.json()).source,'local')
+  const signal = new AbortController().signal
+  assert.deepEqual(await evaluateTurn('key',item,'practice',true,signal),localTurn('key',item))
+})
+
+test('each bank question has working local coaching, across timed and untimed variants', () => {
+  for (const item of allScenarios) {
+    for (const questions of new Set([item.turns,item.mockTurns])) {
+      const answers = questions.map(turn => answer(turn.id,turn.model))
+      const report = evaluationSchema.parse(localEvaluation(item.level,answers))
+      assert.ok(report.score != null,item.id)
+      for(const [i,review] of report.turns.entries()) {
+        assert.equal(review.said,answers[i].text,review.turnId)
+        assert.equal(review.example,questions[i].model)
+        assert.notEqual(review.score,null)
+        assert.doesNotMatch(review.advice.join(' '),/good job|try to speak more/i)
+      }
+    }
+  }
+})
+
+test('a corrected verb keeps the learner’s own choice and reason in a KET practice answer', () => {
+  const said = 'I likes to walk to school because I can see my friends.'
+  const better = 'I like to walk to school because I can see my friends.'
+  const original = answer('key-1-1-1',said)
+  const attempt = localTurn('key',original)
+  assert.equal(attempt.said,said)
+  assert.equal(attempt.better,better)
+  assert.match(attempt.advice[0], /base verb/)
+  assert.ok(attempt.score! < localTurn('key',{...original, text:better}).score!)
+  const grade = localEvaluation('key',[original]).criteria[0]
+  assert.equal(grade.advice,attempt.advice[0])
+  assert.equal(grade.evidence,said)
+})
+
+test('an opted-in recognised answer reaches the turn endpoint once, private answers never leave the device', async t => {
+  const signal = new AbortController().signal
+  const speech = {...answer('key-1-1-1','I cycle to school with my friends.'),input:'voice' as const}
+  const reviewed = {...localTurn('key',speech),source:'ai' as const}
+  const remote = t.mock.method(globalThis,'fetch',async () => Response.json(reviewed))
+  assert.deepEqual(await evaluateTurn('key',speech,'exam',false,signal),localTurn('key',speech))
+  const privateTurn = {...speech,text:'My address is 1 High Street.'}
+  assert.equal((await evaluateTurn('key',privateTurn,'practice',true,signal)).score,null)
+  assert.equal(remote.mock.callCount(),0)
+  assert.deepEqual(await evaluateTurn('key',speech,'exam',true,signal),reviewed)
+  assert.equal(remote.mock.callCount(),1)
+  const [url,options] = remote.mock.calls[0].arguments
+  assert.equal(url,'/api/evaluate-turn')
+  assert.deepEqual(JSON.parse(String(options?.body)),JSON.parse(JSON.stringify({level:'key',mode:'exam',answer:speech})))
+  remote.mock.mockImplementationOnce(async () => Response.json({...reviewed,said:'Words from a different attempt.'}))
+  assert.deepEqual(await evaluateTurn('key',speech,'practice',true,signal),localTurn('key',speech))
+})
+
+test('a rubric observation stays paired to the cited task, even when the server selects a later answer', async t => {
+  provider(t,'test-only')
+  const answers = getExam('key',1).turns.slice(0,2).map(turn => answer(turn.id,turn.model))
+  const result = {
+    criteria: [
+      {name:'Grammar & Vocabulary',score:4,index:1,note:'You answered the second question in a full sentence.'},
+      {name:'Interactive Communication',score:4,index:99,note:'A mismatched observation.'},
+    ],
+    parts:[{part:1,score:4}],strengths:['You answered both questions.'],tips:['Explain your choice with a reason.'],
+    suggestions:['nearby','usually','together'],vocabulary:[],upgrades:[],
+  }
+  t.mock.method(globalThis,'fetch',async () => Response.json({choices:[{message:{content:JSON.stringify(result)}}]}))
+  const report = evaluationSchema.parse(await (await postReport(request({level:'key',answers}))).json())
+  assert.equal(report.source,'ai')
+  assert.equal(report.criteria[0].turnId,answers[1].turnId)
+  assert.equal(report.criteria[0].evidence,answers[1].text)
+  assert.equal(report.criteria[0].example,answers[1].text)
+  assert.doesNotMatch(JSON.stringify(report),/mismatched observation/)
 })

@@ -1,10 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { Suspense, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, ChevronRight, Download, Flame, Mic, NotebookTabs, Shield, Star, Trash2, Upload } from 'lucide-react'
 import { rules, levels as examLevels } from '@/lib/rules'
 import { findDrill } from '@/lib/drills'
+import { archivedSession } from '@/lib/progress'
+import { loadScenarios } from '@/lib/qbank/load'
+import ScoreTrends from './ScoreTrends'
 import { selectionTitle } from '@/lib/qbank/catalog'
 import { getExam, partNames, setCounts } from '@/lib/exam'
 import { useSearchParams } from 'next/navigation'
@@ -13,7 +16,7 @@ import Resources from '@/components/insights/Resources'
 import SkillHistory from '@/components/SkillHistory'
 import { useStore } from '@/lib/store'
 import type { Profile, Session } from '@/lib/types'
-import { dateLabel, duration, labels, nextPart, scoreLabel, sessionLabel, trends } from '@/components/insights/history'
+import { dateLabel, duration, labels, nextPart, scoreLabel, sessionLabel } from '@/components/insights/history'
 import css from '@/components/insights/insights.module.css'
 
 function Backup() {
@@ -45,7 +48,7 @@ function Backup() {
   return (
     <details className={css.panel}>
       <summary>Back up or reset progress</summary>
-      <p>Export all profiles, reports and speaking words as a JSON file. Keep it private. Recordings are never included.</p>
+      <p>Export all profiles, reports and speaking words as a JSON file. Keep it private. Recordings and transcripts stay out of backups.</p>
       <div className={css.actions}>
         <button className="secondary" disabled={busy} onClick={exportBackup}>
           <Download aria-hidden size={19} />Export backup
@@ -100,7 +103,6 @@ function ProgressForLevel({ profile, sessions }: { profile: Profile; sessions: S
   const next = nextPart(history)
   const part = next ?? 1
   const set = history[0] ? history[0].set % setCounts[level] + 1 : 1
-  const rows = trends(history)
   return (
     <>
       {levels.length > 1 && (
@@ -111,6 +113,7 @@ function ProgressForLevel({ profile, sessions }: { profile: Profile; sessions: S
         </div>
       )}
 
+      <ScoreTrends key={level} level={level} sessions={sessions} />
       <SkillHistory level={level} />
       <section className={css.panel + ' ' + css.warmup}>
         <div>
@@ -124,24 +127,6 @@ function ProgressForLevel({ profile, sessions }: { profile: Profile; sessions: S
         </Link>
       </section>
 
-      {rows.length > 0 && (
-        <section className={css.panel}>
-          <h2>Speaking trends · {labels[level]}</h2>
-          <p>Practice scores out of 5, from oldest to newest. A dash means there wasn’t enough evidence to score.</p>
-          {rows.map(row => (
-            <div className={css.skill} key={row.name}>
-              <h3>{row.name}</h3>
-              <ol aria-label={row.name} className={css.points}>
-                {row.points.map(({ id, score, date }) => (
-                  <li key={id} title={date} aria-label={date + ', ' + (score === null ? 'unscored' : score + ' out of 5')}>
-                    {score ?? '–'}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ))}
-        </section>
-      )}
     </>
   )
 }
@@ -177,13 +162,33 @@ export default function Progress() {
   return <Suspense fallback={<main className={css.page}>Finding your progress…</main>}><Dashboard /></Suspense>
 }
 
+function ArchivedReport({session, online}: {session: Session; online: boolean}) {
+  const {level, scenarioIds} = session
+  const [state, setState] = useState(scenarioIds ? 'loading' : 'ready')
+  useEffect(() => {
+    if (!scenarioIds) return
+    let active = true
+    loadScenarios(level, scenarioIds).then(
+      () => { if (active) setState('ready') },
+      () => { if (active) setState('offline') },
+    )
+    return () => { active = false }
+  }, [level, scenarioIds])
+
+  if (state === 'loading') return <main className={css.page} role="status">Finding your questions and examples…</main>
+  return <>
+    {state === 'offline' && <p role="alert" className="storage-notice">Your scores are here. Reconnect and reload to see the questions and examples.</p>}
+    <Report session={archivedSession(session)} online={online} archived />
+  </>
+}
+
 function Dashboard() {
   const { profile, ready, online, configured } = useStore()
   const id = useSearchParams().get('report')
   if (!ready) return <main className={css.page} role="status">Finding your progress…</main>
   if (id) {
     const session = profile.sessions.find(s => s.id === id)
-    if (session) return <Report session={session} online={configured && online} archived />
+    if (session) return <ArchivedReport key={profile.id + session.id} session={session} online={configured && online} />
     return (
       <main className={css.page}>
         <h1>We couldn’t find that report</h1>

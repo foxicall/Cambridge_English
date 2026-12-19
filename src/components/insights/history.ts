@@ -1,3 +1,4 @@
+import { rules } from '../../lib/rules'
 import type { Session } from '@/lib/types'
 
 export { levelNames as labels } from '../../lib/progress'
@@ -17,7 +18,7 @@ export function sessionLabel(session: Session) {
   if (session.variant === 'drill') return 'Quick drill'
   if (session.variant === 'retell') return 'Audio retell · ' + (session.mode === 'exam' ? 'Mock exam' : 'Practice')
   if (session.variant === 'today') return 'Rainy park'
-  if (session.part) return 'Quick practice · Part ' + session.part
+  if (session.part) return (session.mode === 'exam' ? 'Timed practice' : 'Quick practice') + ' · Part ' + session.part
   return session.mode === 'exam' ? 'Mock exam' : 'Practice'
 }
 
@@ -56,4 +57,17 @@ export function trends(newestFirst: Session[]) {
       score: s.evaluation.criteria.find(c => c.name === name)?.score ?? null,
     })),
   }))
+}
+
+// Keep every row on the same timeline, including gaps. Feedback-only sessions
+// are still useful context, especially for skills that require recorded audio.
+export function scoreHistory(sessions: Session[], level: Session['level'], mode: Session['mode'] | 'all') {
+  const matching = sessions.filter(s => s.level === level && (mode === 'all' || s.mode === mode))
+  const recent = matching.sort((a,b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 6).reverse()
+  const skillRows = rules[level].criteria.map(name => ({
+    name,
+    scores: recent.map(session => session.evaluation.criteria.find(c => c.name === name)?.score ?? null),
+  }))
+  const overall = {name: 'Overall', scores: recent.map(s => s.evaluation.score)}
+  return {count: matching.length, recent, rows: [overall, ...skillRows]}
 }

@@ -3,15 +3,19 @@
 import {useEffect, useRef, useState} from 'react'
 import {flushSync} from 'react-dom'
 import Link from 'next/link'
-import {ArrowRight, Keyboard, Lightbulb, Mic, RotateCcw, Star, Users, Volume2, X} from 'lucide-react'
+import {ArrowRight, Keyboard, Lightbulb, Mic, RotateCcw, Users, X} from 'lucide-react'
 import {Zoom} from './illustrations/Zoom'
 import {ParkScene} from './illustrations/ParkScene'
 import {useStore} from '@/lib/store'
 import {localOutcome, localReply, safeForReview} from '@/lib/scoring/local'
+import { evaluate, evaluateTurn, localEvaluation, localTurn } from '@/lib/scoring'
+import {coaching} from '@/lib/scoring/feedback'
+import InstantFeedback from './insights/InstantFeedback'
+import Report from './insights/Report'
 import ParkMicrophone from './ParkMicrophone'
-import {speak, stopSpeaking} from '@/lib/voice'
+import {audioSample, speak, stopSpeaking} from '@/lib/voice'
 import {getExam} from '@/lib/exam'
-import type {Observation, Outcome} from '@/lib/types'
+import type {Answer, Observation, Outcome, Session, TurnReview} from '@/lib/types'
 import './park.css'
 
 const prompts = ['In my picture, the dog is under the bench.', 'My kite is in the tree.']
@@ -51,34 +55,76 @@ export function usePark() {
   return {open, start, index,setIndex,playing, play, stop,notice,close:() => {stop();setOpen(false)}}
 }
 
+type Attempt = {
+  review: TurnReview
+  answer?: Answer
+  online?: boolean
+  recording?: Blob
+  pending?: Promise<TurnReview>
+  seconds: number
+}
+
+function unscored(index: number, observation: Observation): TurnReview {
+  const subject = index ? 'kite' : 'dog'
+  const checked = observation.evidence === 'self' ? 'You checked' :
+    observation.evidence === 'human' ? 'Your partner checked' : ''
+  return {
+    turnId: turns[index].id, prompt: prompts[index], part: 1, source: 'local', score: null,
+    strength: checked && observation.outcome !== 'Unobserved'
+      ? checked + ' where the ' + subject + ' was.'
+      : 'There are no saved words for the ' + subject + ' picture.',
+    advice: [index ? coaching.kite : coaching.bench, coaching.position],
+    example: models[index],
+  }
+}
+
+async function sample(takes: Blob[]) {
+  const wav = await audioSample(takes)
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(',')[1])
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(wav)
+  })
+}
+
 export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:ReturnType<typeof usePark>) {
-  const {profile,saveSession,savePark} = useStore()
+  const {profile,saveSession,savePark,configured,online,setOnline} = useStore()
+  const cloud = configured && online
   const [zoom,showZoom] = useState(false)
   const [repair,setRepair] = useState(false)
   const [help,setHelp] = useState(false)
-  const [attempts,setAttempts] = useState(0)
   const [reply,setReply] = useState('')
-  const [seconds,setSeconds] = useState(0)
   const [kind,setKind] = useState<'choice'|'text'|'human'|'self'|'mic'|'spoken'>('choice')
   const [checked,setChecked] = useState(false)
   const [consent,setConsent] = useState(false)
-  const [said,setSaid] = useState('')
   const microphone = kind === 'mic'
   const [clip,setClip] = useState('')
   const [observation,setObservation] = useState<Observation>()
-  const [summary,setSummary] = useState('')
+  const [feedback,setFeedback] = useState<TurnReview>()
+  const [busy,setBusy] = useState(false)
+  const [listeningBack,setListeningBack] = useState(false)
+  const [grading,setGrading] = useState(false)
+  const [report,setReport] = useState<{session:Session; recordings:Record<string,Blob>}>()
+  const history = useRef<Attempt[]>([])
+  const requests = useRef<AbortController | null>(null)
   const source = useRef('')
+  const take = useRef<{recording:Blob; seconds:number} | null>(null)
   const audio = useRef<HTMLAudioElement>(null)
   const main = useRef<HTMLElement>(null)
+  const answerArea = useRef<HTMLDivElement>(null)
+  const answered = feedback?.said
   const turn = turns[index]
   const question = prompts[index]
 
   function clear() {
     if (source.current) URL.revokeObjectURL(source.current)
     source.current = ''
+    take.current = null
   }
   useEffect(() => {
-    main.current?.focus()
+    const controller = new AbortController()
+    requests.current = controller
     const hidden = () => {
       if (document.hidden) {
         audio.current?.pause()
@@ -86,8 +132,21 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
       }
     }
     document.addEventListener('visibilitychange',hidden)
-    return () => { clear(); stopSpeaking(); document.removeEventListener('visibilitychange',hidden) }
+    return () => {
+      controller.abort()
+      clear()
+      stopSpeaking()
+      document.removeEventListener('visibilitychange',hidden)
+    }
   }, [])
+  useEffect(() => {
+    window.scrollTo(0,0)
+    main.current?.focus({preventScroll:true})
+  }, [index,report])
+
+  useEffect(() => {
+    if (answered) answerArea.current?.scrollIntoView({block:'start'})
+  }, [answered])
 
   function repeat() {
     setRepair(true)
@@ -96,7 +155,10 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
   }
   function exit() {
     if (microphone) flushSync(() => change('choice'))
-    if (summary || confirm('Leave this warm-up? Completed pictures will be saved.')) close()
+    if (confirm('Leave this warm-up? Completed pictures will be saved.')) {
+      requests.current?.abort()
+      close()
+    }
   }
   function hint() {
     setHelp(true)
@@ -108,153 +170,228 @@ export function ParkLesson({index,setIndex,playing,play,stop,notice,close}:Retur
     stop()
     clear()
     setClip('')
-    setSeconds(0)
-    setSaid('')
+    setListeningBack(false)
     setKind(input)
     setReply('')
     setObservation(undefined)
+    setFeedback(undefined)
+    setBusy(false)
   }
 
-  function recorded(text:string, blob:Blob, duration:number, message:string) {
-    source.current = URL.createObjectURL(blob)
-    setClip(source.current)
-    setSeconds(duration)
-    if (!text) {
-      setKind('self')
-      setReply(message)
-      return
-    }
-    const answer = {turnId:turn.id,text,helped:help,seconds:duration,words:turn.words,part:1,prompt:question,input:'voice' as const}
+  function observe(outcome:Outcome, evidence:Observation['evidence'], corrected = false): Observation {
+    return {turnId:turn.id, part:1, evidence, outcome, repair:corrected || repair}
+  }
+
+  // Keep each take for the open report, even after a retry. The checkpoint
+  // and skill history retain only the eventual outcome for each picture.
+  function submit(text:string, recording?:Blob, seconds=0) {
+    const signal = requests.current?.signal
+    if (!signal || signal.aborted) return
+    stop()
+    const answer:Answer = {turnId:turn.id,text,helped:help,seconds,words:turn.words,part:1,
+      prompt:question,input:recording ? 'voice' : 'text',expected:turn.expected}
     const result = localReply(answer,'practice')
     if (result.feedback === turn.prompt) {
       change('choice')
       repeat()
       return
     }
-    setKind('spoken')
-    if (safeForReview(text)) setSaid(text)
+    if (recording) setKind('spoken')
+    if (!safeForReview(text)) {
+      // Keep the private or unclear utterance out of both requests and history.
+      const review = {...localTurn('flyers',answer), prompt:question, example:models[index]}
+      history.current.push({review,seconds})
+      setFeedback(review)
+      setObservation(observe('Unobserved','local'))
+      setReply('Please try that again, or ask someone to listen.')
+      setHelp(true) // The card shows a model before the next attempt.
+      return
+    }
     const outcome = localOutcome(answer)
-    review(outcome, result.feedback, /\b(sorry|actually|I mean)\b/i.test(text))
-    if (outcome === 'Independent' || outcome === 'With a hint') {
-      play(result.feedback === 'Yes, the dog is on the bench!' ? models[index] : result.feedback)
+    const observation = observe(outcome,'local',/\b(sorry|actually|I mean)\b/i.test(text))
+    const recordingKey = recording ? turn.id + '-take-' + (history.current.length+1) : undefined
+    const parkReview = (review: TurnReview):TurnReview => ({
+      ...review, prompt:question, recordingKey,
+      better:review.better === review.example ? undefined : review.better,
+      example:review.example === turn.model ? models[index] : review.example,
+    })
+    const local = parkReview(localTurn('flyers',answer))
+    setFeedback(local)
+    const attempt:Attempt = {answer, recording, seconds, online:cloud, review:local}
+    history.current.push(attempt)
+    // A late response must never replace a new picture or a later retry.
+    attempt.pending = evaluateTurn('flyers',answer,'practice',cloud,signal)
+      .then(parkReview).catch(() => local).then(review => {
+        if (!signal.aborted) {
+          attempt.review = review
+          setFeedback(current => current === local ? review : current)
+        }
+        return review
+      })
+    setObservation(observation)
+    if (outcome === 'Try again') {
+      setRepair(true)
+      hint()
+    } else {
+      setReply(result.feedback)
+      if (recording) play(result.feedback === 'Yes, the dog is on the bench!' ? models[index] : result.feedback)
     }
   }
 
-  const evidence = kind === 'self' ? 'self' : kind === 'human' ? 'human' : 'local'
-  function review(outcome:Outcome, feedback?:string, corrected = false) {
-    if (outcome === 'Try again' || outcome === 'Unobserved') {
-      setAttempts(attempts+1)
-      if (outcome === 'Try again') hint()
-      else setReply('Please try that again, or ask someone to listen.')
+  function recorded(text:string, blob:Blob, duration:number, message:string) {
+    source.current = URL.createObjectURL(blob)
+    setClip(source.current)
+    if (!text) {
+      take.current = {recording:blob,seconds:duration}
+      setKind('self')
+      setReply(message)
       return
     }
-    setObservation({turnId:turn.id,part:1,repair:corrected || repair || attempts>0,evidence,outcome})
-    setReply(feedback || (index ? 'You described the kite!' : 'You told me where the dog was. Can you tell me the whole idea?'))
+    submit(text,blob,duration)
   }
-  function next() {
-    stop()
-    clear()
-    setSaid('')
-    setClip('')
-    const result:Observation = observation ?? {turnId:turn.id,part:1,evidence,
-      outcome:attempts && help ? 'Try again' : 'Unobserved'}
-    if (!index) {
-      savePark({observation:result,seconds})
-      setIndex(1)
-      setObservation(undefined)
-      setHelp(false)
-      setRepair(false)
-      setReply('')
-      setKind('choice')
-      setSeconds(0)
-      setAttempts(0)
-      play(prompts[1])
-      return
+
+  function confirmAnswer() {
+    const result = observe(help ? 'With a hint' : 'Independent',kind === 'human' ? 'human' : 'self')
+    const attempt:Attempt = {review:unscored(index,result), seconds:0, ...take.current}
+    if (attempt.recording) attempt.review.recordingKey = turn.id + '-take-' + (history.current.length+1)
+    history.current.push(attempt)
+    setObservation(result)
+    setReply(index ? 'You described the kite!' : 'You told me where the dog was. Can you tell me the whole idea?')
+  }
+
+  async function finish(result:Observation, signal:AbortSignal) {
+    setGrading(true)
+    const attempts = history.current
+    const answers = attempts.flatMap(a => a.answer ?? [])
+    // Enabling online speech midway never uploads an earlier private take.
+    const remote = cloud && answers.length > 0 && attempts.every(a => !a.answer || a.online)
+    const takes = attempts.flatMap(a => a.answer && a.recording ? [a.recording] : [])
+    const wav = remote && takes.length ? await sample(takes).catch(() => undefined) : undefined
+    if (signal.aborted) return
+    const [evaluation, reviews] = await Promise.all([
+      evaluate('flyers',answers,remote,signal,wav,'practice').then(response => response.evaluation)
+        .catch(() => localEvaluation('flyers',answers)),
+      Promise.all(attempts.map(attempt => attempt.pending ?? attempt.review)),
+    ])
+    if (signal.aborted) return
+    const checkpoint = profile.park
+    let seconds = attempts.reduce((sum,a) => sum + a.seconds,0)
+    if (checkpoint && !attempts.some(a => a.review.turnId === turns[0].id)) {
+      // A resumed session has an observation, never a recoverable transcript.
+      reviews.unshift({...unscored(0,checkpoint.observation),score:checkpoint.score ?? null})
+      seconds += checkpoint.seconds
     }
     const message = result.outcome === 'Independent' ? 'You told me where the kite was without a hint.' : 'You finished both pictures.'
-    setSummary(message)
-    saveSession({
+    const session:Session = {
       id:crypto.randomUUID(),level:'flyers',part:1,set:1,variant:'today',mode:'practice',date:new Date().toISOString(),
-      seconds:(profile.park?.seconds ?? 0)+seconds,
-      observations:profile.park ? [profile.park.observation,result] : [result],
-      evaluation:{source:'local',score:null,criteria:[],parts:[],strengths:[message],tips:['Next time, describe a different place.'],
-        suggestions:['on the bench','above the tree','under'],upgrades:[],vocabulary:[]}
-    })
+      seconds, observations:checkpoint ? [checkpoint.observation,result] : [result],
+      evaluation:{...evaluation,turns:reviews,strengths:[message,...evaluation.strengths.filter(s=>s!==message)].slice(0,2)},
+    }
+    const recordings:Record<string,Blob> = {}
+    for (const {review,recording} of attempts) {
+      if (recording && review.recordingKey) recordings[review.recordingKey] = recording
+    }
+    saveSession(session)
+    setReport({session,recordings})
   }
+
+  function next() {
+    const signal = requests.current?.signal
+    if (!signal || signal.aborted || grading) return
+    stop()
+    audio.current?.pause()
+    const evidence = kind === 'self' ? 'self' : kind === 'human' ? 'human' : 'local'
+    const picture = history.current.filter(a => a.review.turnId === turn.id)
+    const last = picture.at(-1)?.answer
+    const result = observation ?? (last ? observe(localOutcome(last),'local') : observe('Unobserved',evidence))
+    if (!picture.length) history.current.push({seconds:0,review:unscored(index,result)})
+    if (index) {
+      clear()
+      void finish(result,signal)
+      return
+    }
+    savePark({observation:result,seconds:picture.reduce((sum,a) => sum+a.seconds,0),score:picture.at(-1)?.review.score ?? null})
+    change('choice')
+    setIndex(1)
+    setHelp(false)
+    setRepair(false)
+    play(prompts[1])
+  }
+
+  if (report) return <Report {...report} online={cloud} onFinish={close}/>
+  const success = observation?.outcome === 'Independent' || observation?.outcome === 'With a hint'
   return <main className="park" tabIndex={-1} ref={main} onKeyDown={e => {
     if (zoom) return
     if (e.key === 'Escape') {
       if (microphone) change('choice')
       else exit()
     }
-    if (!summary && !microphone && !(e.target instanceof HTMLInputElement)) {
+    if (!grading && !busy && !microphone && !(e.target instanceof HTMLInputElement)) {
       if (e.key.toLowerCase()==='r') repeat()
       if (e.key.toLowerCase()==='h') hint()
     }
   }}>
     <div className="flex items-center justify-between gap-2">
-      <h1>{summary ? 'Well done!' : 'Can you spot what changed?'}</h1>
+      <h1>Can you spot what changed?</h1>
       <button className="icon-btn shrink-0" aria-label="Close warm-up" onClick={exit}><X/></button>
     </div>
     <p>Today’s warm-up · 3 min</p>
-    <button className="park-art" disabled={microphone} aria-label="Enlarge the park picture" onClick={() => showZoom(true)}>
+    <button className="park-art" disabled={microphone || grading || busy} aria-label="Enlarge the park picture" onClick={() => showZoom(true)}>
       <ParkScene kite={!!index}/>
     </button>
     {zoom && <Zoom title="Your picture" dismiss={()=>showZoom(false)}><ParkScene kite={!!index}/></Zoom>}
-    {summary ? <>
-      <h2 role="status"><Star className="inline" fill="var(--gold)"/> {summary}</h2>
-      <p>Next time, try a new place.</p>
-      <div className="park-row"><button className="primary" onClick={close}>Finish</button>
-        <Link className="secondary" href="/exam/flyers?mode=practice&set=2&part=1">One more</Link></div>
-    </> : <>
-      <div aria-live="polite">
-        <p>{playing ? 'Ms Clara is speaking' : microphone ? 'Ms Clara says' : observation ? 'Nice work!' : 'Your turn'}</p>
+    {grading ? <h2 role="status">Preparing your picture report…</h2> : <>
+      <div aria-live="polite" ref={answerArea}>
+        <p>{playing ? 'Ms Clara is speaking' : microphone ? 'Ms Clara says' : success ? 'Nice work!' : 'Your turn'}</p>
         <h2>{question}</h2>
         {reply && <p>{reply}</p>}{notice && <p>{notice}</p>}
       </div>
-      {said && <section className="park-upgrade" aria-label="Your answer" aria-live="polite">
-        <div><strong>You said</strong><p>{said}</p></div>
-        {observation && <div><strong>The full sentence</strong><p>{models[index]}</p>
-          <button onClick={() => {audio.current?.pause();play(models[index],true)}}><Volume2 aria-hidden/>Hear the full sentence</button></div>}
-      </section>}
-      {clip && <audio aria-label="Listen to your answer" className="mx-auto max-w-full mt-3" ref={audio} controls src={clip} onPlay={stop}/>}
+      {clip && <audio aria-label="Listen to your answer" className="mx-auto max-w-full mt-3" ref={audio} controls src={clip}
+        onPlay={() => {stop();setListeningBack(true)}} onPause={() => setListeningBack(false)}
+        onEnded={() => setListeningBack(false)}/>}
+      {feedback && <div className="park-feedback">
+        <InstantFeedback review={feedback} level="flyers" online={cloud} disabled={playing || listeningBack} onBusyChange={setBusy}/>
+      </div>}
       {microphone ? <ParkMicrophone words={turn.words} checked={checked} setChecked={setChecked} consent={consent}
         setConsent={setConsent} onAnswer={recorded} onSwitch={change}/> :
-      observation ? <div className="park-row">
-        <button className="primary" onClick={next}>{index ? 'Finish pictures' : 'Next picture'}<ArrowRight/></button>
-        <button className="secondary" onClick={() => {setRepair(true);change('choice')}}>Try again</button>
+      success ? <div className="park-row">
+        <button className="primary" disabled={busy} onClick={next}>{index ? 'Finish pictures' : 'Next picture'}<ArrowRight/></button>
+        <button className="secondary" disabled={busy} onClick={() => {setHelp(true);setRepair(true);change('choice')}}>Try again</button>
       </div> : <>
         {kind === 'choice' && <div className="park-row">
           <button className="primary" disabled={playing} onClick={() => change('mic')}><Mic/>Record my answer</button>
           <button className="secondary" onClick={() => setKind('text')}><Keyboard/>Type</button>
           <button className="secondary" onClick={() => setKind('human')}><Users/>Practise with someone</button>
         </div>}
-        {kind === 'text' ? <form className="park-row" onSubmit={e => {
-          e.preventDefault()
-          const text = String(new FormData(e.currentTarget).get('text')).trim()
-          const answer = {turnId:turn.id,text,helped:help,seconds:0,words:turn.words,part:1,prompt:question,input:'text' as const}
-          const response = localReply(answer,'practice')
-          if (response.feedback === turn.prompt) repeat()
-          else review(localOutcome(answer),response.feedback,/\b(sorry|actually|I mean)\b/i.test(text))
-          e.currentTarget.reset()
-        }}><input aria-label="Your answer" name="text" autoComplete="off" placeholder="Your answer" required maxLength={240}/><button className="primary">Check</button></form>
-        : kind === 'spoken' ? <button className="primary mt-4" onClick={() => change('mic')}><Mic/>Try again</button>
+        {kind === 'text' ? <>
+          {configured && <label className="park-permission">
+            <input type="checkbox" checked={online} disabled={busy} onChange={e => setOnline(e.target.checked)}/>
+            <span><strong>Grown-ups only</strong> · Allow OpenAI to process spoken and typed answers for live feedback this visit.</span>
+          </label>}
+          <form className="park-row" onSubmit={e => {
+            e.preventDefault()
+            const text = String(new FormData(e.currentTarget).get('text')).trim()
+            if (busy || !text) return
+            submit(text)
+            e.currentTarget.reset()
+          }}><input aria-label="Your answer" name="text" autoComplete="off" placeholder="Your answer" required maxLength={240}/><button disabled={busy} className="primary">Check</button></form>
+        </> : kind === 'spoken' ? <button disabled={busy} className="primary mt-4" onClick={() => change('mic')}><Mic/>Try again</button>
         : kind !== 'choice' && <>
           <p className="mt-4">{kind === 'human' ? 'Ask your partner' : 'Listen back'} · Did you say where the {index ? 'kite' : 'dog'} was?</p>
           <div className="park-row">
-            <button className="primary" onClick={() => review(help ? 'With a hint' : 'Independent')}>Yes</button>
-            <button className="secondary" onClick={() => {change('choice');review('Try again')}}>Try again</button>
+            <button className="primary" onClick={confirmAnswer}>Yes</button>
+            <button className="secondary" onClick={() => {change('choice');setRepair(true);hint()}}>Try again</button>
           </div>
         </>}
-        {help && <p>{starter[index]} <button onClick={() => {setReply(models[index]);play(models[index])}}>Hear an example</button></p>}
+        {help && !feedback && <p>{starter[index]} <button onClick={() => {setReply(models[index]);play(models[index])}}>Hear an example</button></p>}
         <div className="park-row">
-          <button onClick={repeat}><RotateCcw/>Say that again</button>
-          <button onClick={hint}><Lightbulb/>Help me start</button>
-          {kind !== 'choice' && <button onClick={() => change('choice')}>Change input</button>}
-          <button onClick={next}>Skip picture</button>
+          <button disabled={busy} onClick={repeat}><RotateCcw/>Say that again</button>
+          <button disabled={busy} onClick={hint}><Lightbulb/>Help me start</button>
+          {kind !== 'choice' && <button disabled={busy} onClick={() => change('choice')}>Change input</button>}
+          <button disabled={busy} onClick={next}>Skip picture</button>
         </div>
       </>}
     </>}
-    {!microphone && <Link className="park-full" href="/exam/flyers?mode=practice&set=1">Full A2 Flyers practice <ArrowRight size={18}/></Link>}
+    {!microphone && !grading && <Link className="park-full" href="/exam/flyers?mode=practice&set=1">Full A2 Flyers practice <ArrowRight size={18}/></Link>}
   </main>
 }

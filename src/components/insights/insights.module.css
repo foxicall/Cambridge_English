@@ -247,3 +247,53 @@ details.panel[open] { padding-bottom: 1.5rem; }
   .flashcard .actions button:nth-child(2) { padding-inline: 10px; min-width: 0; flex-shrink: 1; }
   .flashcard .actions button:nth-child(2) svg { display: none; }
 }
+
+.estimate { font-size: 1rem; font-weight: 700; color: var(--muted); }
+.turn, .rubric { border-top: 1px solid var(--line); margin-top: 1rem; }
+.turn { padding-block: .2rem; }
+.turn + .turn { margin-top: .15rem; }
+.turnButton {
+  width: 100%;
+  padding: .8rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  text-align: left;
+  gap: .5rem .85rem;
+}
+.turnButton:hover .turnPrompt { color: var(--blue); }
+.turnPrompt { flex: 1 1 18rem; min-width: 0; line-height: 1.45; }
+.turnMeta {
+  display: block;
+  color: var(--blue);
+  font-size: 1rem;
+  margin-bottom: .2rem;
+  font-weight: 800;
+}
+.chevron { color: var(--blue); margin-left: auto; }
+button[aria-expanded=true] > .chevron { transform: rotate(180deg); }
+.turn .fold { padding-block: .4rem 1rem; }
+.rubric { padding-top: 1.15rem; }
+.rubric blockquote {
+  border-inline-start: 3px solid var(--blue);
+  padding: .3rem .75rem;
+  margin-block: .65rem;
+}
+.rubric blockquote strong { color: var(--blue); margin-right: .35rem; }
+.page .rubricExample .textLink { margin-top: .3rem; text-align: left; padding: 0; }
+.rubricExample .fold { padding: .75rem 1rem; background: var(--soft); border-radius: 1rem; }
+.page .rubricExample p { color: var(--ink); font-weight: 700; margin: 0 0 .7rem; }
+@media screen {
+  .fold[data-open=false] { display: none; }
+}
+@media print {
+  .page { font-size: 10.5pt; line-height: 1.36; }
+  .turn, .rubric { break-inside: avoid; margin-top: .55rem; padding-top: .5rem; }
+  .turn .fold { padding: 0; }
+  .turn .chevron { display: none; }
+  .page .turnButton { display: flex; padding: 0 0 .5rem; min-height: 0; }
+  .turnPrompt, .turnMeta { font-size: 11pt; color: #000; }
+  .rubric blockquote { margin: .25rem 0; border-color: #666; }
+  .rubricExample .fold { padding: .3rem 0; background: #fff; }
+  .page .rubricExample p { margin-bottom: 0; }
+}

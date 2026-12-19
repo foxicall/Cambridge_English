@@ -362,3 +362,24 @@ html[data-reduced=true] .sp-orb::before, html[data-reduced=true] .sp-waves { dis
   .sp .sp-part { max-width: calc(100% - 58px) }
   .sp .sp-clock { order: 1; flex: 1 0 100%; border-radius: 20px }
 }
+.sp-result { scroll-margin-top: 16px }
+.sp-result:focus { outline: none }
+.sp-reply, .sp-story-select {
+  padding: 10px 14px;
+  background: var(--soft);
+  border-radius: 16px;
+  text-align: left;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.sp-reply strong { color: var(--blue); font-weight: 900; margin-right: 4px }
+.sp-reply svg { display: inline-block; vertical-align: middle; margin-right: 6px; color: var(--blue) }
+.sp-story-select select { background: var(--paper); padding-inline: 8px; border-radius: 10px }
+.sp-continue {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 max(8px, env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.sp-result button { scroll-margin-bottom: 110px }

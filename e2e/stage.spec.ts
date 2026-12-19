@@ -38,6 +38,18 @@ async function typeAnswer(page: Page, text: string) {
   await answer.press('Enter')
 }
 
+async function checkFeedback(page: Page, transcript: string, score: RegExp) {
+  const feedback = page.getByTestId('instant-feedback')
+  await expect(feedback.getByRole('status')).toContainText(score)
+  await expect(feedback.getByText('You said', { exact: true })).toBeVisible()
+  await expect(feedback.locator('p[dir="auto"]')).toHaveText(transcript)
+  await expect(feedback.getByText('What you did well', { exact: true })).toBeVisible()
+  await expect(feedback.getByText('Detailed advice', { exact: true })).toBeVisible()
+  await expect(feedback.getByText('Better example', { exact: true })).toBeVisible()
+  await expect(feedback.getByRole('button', { name: 'Hear example' })).toBeVisible()
+  await expect(feedback.getByRole('button', { name: 'Try saying it' })).toBeVisible()
+}
+
 async function noOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 }
@@ -59,12 +71,18 @@ test('practice with keys, a repetition, a hint and a fresh transfer item', async
   await page.keyboard.press('h')
   await expect(button(page, 'Help me start')).toHaveAttribute('aria-expanded', 'true')
   await typeAnswer(page, 'Under… sorry, on the bench.')
+  await checkFeedback(page, 'Under… sorry, on the bench.', /[1-5] shields?\b/)
+  await noOverflow(page)
   await button(page, 'Next').click()
+  await expect(page.getByTestId('instant-feedback')).toHaveCount(0)
   await expect(button(page, 'Help me start')).toHaveAttribute('aria-expanded', 'false')
   await typeAnswer(page, 'My kite is above the tree.')
+  await checkFeedback(page, 'My kite is above the tree.', /[1-5] shields?\b/)
   await button(page, 'See my report').click()
   await expect(button(page, 'Print report')).toBeVisible()
-  await button(page, 'Try saying it').first().click()
+  const reviews = page.locator('[data-turn-review]')
+  await expect(reviews).toHaveCount(2)
+  await reviews.first().getByRole('button', { name: 'Try saying it', exact: true }).click()
   await button(page, 'Start recording').click()
   await expect(button(page, 'Stop recording')).toBeVisible()
   await page.waitForTimeout(800)
@@ -75,6 +93,7 @@ test('practice with keys, a repetition, a hint and a fresh transfer item', async
   const saved = await page.evaluate(key => localStorage.getItem(key), storageKey)
   expect(saved).not.toContain('Under… sorry')
   expect(saved).not.toContain('My kite is above the tree')
+  expect(saved).not.toContain('blob:')
   expect(JSON.parse(saved!).profiles[0].sessions[0].observations).toMatchObject([
     { outcome: 'With a hint' }, { outcome: 'Independent' },
   ])
@@ -91,6 +110,7 @@ test('a complete KET mock changes roles and keeps coaching hidden', async ({ pag
   for (const [i, turn] of turns.entries()) {
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(i + 1))
     await expect(button(page, 'Help me start')).toHaveCount(0)
+    await expect(page.getByTestId('instant-feedback')).toHaveCount(0)
     if (turn.role === 'partner') await expect(page.getByRole('log')).toContainText('Simulated partner')
     await typeAnswer(page, turn.model)
   }
@@ -228,8 +248,8 @@ test('browser opt-in, live meter, interim and final speech, then private recover
   await recognise(page, first, true)
   await page.waitForTimeout(400)
   await page.keyboard.up('Space')
-  await expect(page.getByText('You said', { exact: true })).toBeVisible()
-  await expect(page.getByText(first, { exact: true })).toBeVisible()
+  await checkFeedback(page, first, /[1-5] shields?\b/)
+  await expect(page.getByTestId('instant-feedback').getByRole('button', { name: 'Hear my answer' })).toBeVisible()
   await expect(page.getByText('Under…', { exact: true })).toHaveCount(0)
   await button(page, 'Next').click()
   await button(page, 'Hold to talk').focus()
@@ -242,11 +262,19 @@ test('browser opt-in, live meter, interim and final speech, then private recover
   await expect(page.getByText(/couldn’t reach its speech service/)).toBeVisible()
   await button(page, 'Not sure').click()
   await expect(button(page, 'Print report')).toBeVisible()
-  await expect(page.getByText(first, { exact: false })).toBeVisible()
+  const reviews = page.locator('[data-turn-review]')
+  await expect(reviews).toHaveCount(2)
+  await expect(reviews.first().getByText(first, { exact: true })).toBeVisible()
+  await expect(reviews.first().getByRole('button', {name:'Hear my answer'})).toBeVisible()
   await expect(page.getByText('Unconfirmed phrase', { exact: false })).toHaveCount(0)
   const saved = await page.evaluate(key => localStorage.getItem(key), storageKey)
   expect(saved).not.toContain(first)
-  expect(JSON.parse(saved!).profiles[0].sessions[0].observations.at(-1).outcome).toBe('Unobserved')
+  const result = JSON.parse(saved!).profiles[0].sessions[0]
+  expect(result.observations.at(-1).outcome).toBe('Unobserved')
+  expect(result.evaluation.turns).toHaveLength(2)
+  expect(result.evaluation.turns[0].score).toBeGreaterThanOrEqual(1)
+  expect(result.evaluation.turns[1].score).toBeNull()
+  expect(saved).not.toContain('blob:')
   expect(calls).toEqual([])
 })
 
@@ -288,7 +316,9 @@ test('FCE drill completes exactly one practice question and stores its reference
   await button(page, 'Type').click()
   await button(page, 'Start practice').click()
   await expect(page.getByRole('heading', { name: 'Question drill' })).toBeVisible()
-  await typeAnswer(page, 'Schools should reward progress because it can motivate pupils to keep trying.')
+  const answer = 'Schools should reward progress because it can motivate pupils to keep trying.'
+  await typeAnswer(page, answer)
+  await checkFeedback(page, answer, /Band [0-5]\b/)
   await button(page, 'See my report').click()
   await expect(button(page, 'Print report')).toBeVisible()
   const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), storageKey)
@@ -297,6 +327,10 @@ test('FCE drill completes exactly one practice question and stores its reference
   expect(session).toMatchObject({ level: 'first', mode: 'practice', variant: 'drill', drillId: id })
   expect(session.observations).toHaveLength(1)
   expect(session.observations[0].turnId).toBe(id)
+  expect(session.evaluation.score).toBeGreaterThanOrEqual(0)
+  expect(session.evaluation.score).toBeLessThanOrEqual(5)
+  expect(session.evaluation.turns).toMatchObject([{turnId: id, score: expect.any(Number)}])
+  expect(JSON.stringify(session)).not.toContain(answer)
 })
 
 for (const [level, expected] of [
