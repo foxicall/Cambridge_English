@@ -1,11 +1,16 @@
+import { scenarioVocabulary } from '@/lib/gemini/vocabulary'
 import { habit } from '@/lib/habits'
 import type { Scenario } from '@/lib/qbank/build'
 import { rules } from '@/lib/rules'
 import { retellPrompt } from '@/lib/retell'
-import { durations, getExam, mockTurns, nextIndex, nextTurn, partNames, quickTurns, scaffold } from '@/lib/exam'
+import { findTurn, durations, getExam, mockTurns, nextIndex, nextTurn, partNames, quickTurns, scaffold } from '@/lib/exam'
 import type { Answer, Level, Mode, Observation, Preferences, Session, Turn, TurnReview } from '@/lib/types'
 import { callExaminer, evaluate, evaluateTurn, localOutcome, localTurn } from '@/lib/scoring'
 import { audioSample, speak, stopSpeaking, VoiceEngine, type VoiceProvider, type VoiceStatus } from '@/lib/voice'
+
+function speechHints(turn: Turn) {
+  return findTurn(turn.id) ? scenarioVocabulary(turn.id) : turn.words
+}
 
 export interface ExamProps {
   level: Level
@@ -391,7 +396,7 @@ export class SpeakingSession {
       const partner = line.name === partnerName
       this.set({ voice: 'speaking', speakingLine: offset + i, spokenCaption: '', childCaption: '' })
       try {
-        if (this.engine) await this.engine.speak(line.text, slow, listen, partner, this.view.turn.words)
+        if (this.engine) await this.engine.speak(line.text, slow, listen, partner, speechHints(this.view.turn))
         else await speak(line.text, slow ? 0.85 : this.speed, this.online, partner)
       } catch {
         if (generation !== this.generation) return
@@ -462,7 +467,7 @@ export class SpeakingSession {
     // Interrupt a queued introduction only on the learner's explicit tap.
     this.generation++
     this.set({ speakingLine: undefined, spokenCaption: '' })
-    this.engine?.listen(this.view.turn.words)
+    this.engine?.listen(speechHints(this.view.turn))
   }
   toggleMic() {
     if (this.view.phase !== 'turn' || this.view.paused) return

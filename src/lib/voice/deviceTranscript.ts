@@ -10,6 +10,30 @@ function usable(take: Blob) {
   return take.type === 'audio/wav' && take.size > header && take.size % 2 === 0
 }
 
+async function* pcmChunks(take: Blob, signal: AbortSignal) {
+  for (let position = header; position < take.size; position += bytesPerSecond) {
+    signal.throwIfAborted()
+    const buffer = await abortable(take.slice(position, position + bytesPerSecond).arrayBuffer(), signal)
+    yield new Int16Array(buffer)
+  }
+}
+
+// Apply one constant gain to the decoder input for very quiet phone recordings.
+// In a local comparison with the bundled British speech clips, extra gain
+// helped below −46 dBFS peak but increased recognition errors at −41 dBFS.
+// Check the whole take for louder syllables before boosting it. Stop scanning
+// typical recordings early, and never change the original playback or timing.
+export async function recognitionGain(take: Blob, signal: AbortSignal) {
+  let peak = 0
+  for await (const samples of pcmChunks(take, signal)) {
+    for (const sample of samples) {
+      peak = Math.max(peak, Math.abs(sample))
+      if (peak > 164) return 1 // above −46 dBFS
+    }
+  }
+  return peak >= 30 ? 32 : 1 // below the voice detector's floor, leave silence alone
+}
+
 export async function deviceTranscript(take: Blob, cancel: AbortSignal, ready: () => void) {
   if (!usable(take)) throw Error('Missing recording')
   let transcript = ''
@@ -86,9 +110,9 @@ async function recognise(model: Model, take: Blob, signal: AbortSignal, stop: ()
     }
     // Keep only one second in flight. Each chunk yields a partial hypothesis
     // or a complete segment. Flush the final words before removing the decoder.
-    for (let position = header; position < take.size; position += bytesPerSecond) {
-      const buffer = await abortable(take.slice(position, position + bytesPerSecond).arrayBuffer(), signal)
-      const chunk = Float32Array.from(new Int16Array(buffer), value => value / 32768)
+    const gain = await recognitionGain(take, signal)
+    for await (const samples of pcmChunks(take, signal)) {
+      const chunk = Float32Array.from(samples, value => value * gain / 32768)
       await send(() => decoder.acceptWaveformFloat(chunk, rate))
     }
     await send(() => decoder.retrieveFinalResult())

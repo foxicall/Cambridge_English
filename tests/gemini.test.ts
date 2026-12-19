@@ -67,9 +67,13 @@ test('Gemini turn sends the actual audio and trusted prompt, with a strict JSON 
   for (const [type,header,mimeType] of samples) {
     const bytes = Uint8Array.from(header.padEnd(100,'x'), s => s.charCodeAt(0))
     const [audio] = await prepareAudio([new Blob([bytes],{type})],false,signal)
+    remote.mock.mockImplementationOnce(async () => Response.json({status:'completed',
+      steps:[{type:'model_output',content:[{type:'text',text:supplied}]}]}))
     const review = await geminiTurn(credential,'key','practice',answer,audio,signal)
+    assert.equal(review.scoringModel,'gemini-4-hydrogen')
+    assert.equal(remote.mock.calls.at(-2)?.arguments[0], 'https://generativelanguage.googleapis.com/v1beta/interactions')
     const [url,init] = remote.mock.calls.at(-1)!.arguments
-    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent')
+    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent')
     assert.equal(new Headers(init?.headers).get('x-goog-api-key'),credential)
     assert.equal(init?.redirect,'error')
     assert.equal(init?.credentials,'omit')
@@ -79,6 +83,7 @@ test('Gemini turn sends the actual audio and trusted prompt, with a strict JSON 
     const task = JSON.parse(details.text)
     assert.equal(task.level,rules.key.label)
     assert.equal(task.tasks[0].prompt,turn.prompt)
+    assert.equal(task.tasks[0].transcript,supplied)
     assert.match(label.text,/index 0/)
     assert.deepEqual(media.inlineData,{mimeType,data:btoa(header.padEnd(100,'x'))})
     assert.equal(body.generationConfig.responseMimeType,'application/json')

@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { scoringModels } from '@/lib/gemini/models'
 import { audioSchema } from '@/lib/gemini/audio'
-import { geminiKey, professionalReview, selectedLevel } from '@/lib/server/gemini'
+import { geminiKey, professionalReview, selectedLevel, serverScorer } from '@/lib/server/gemini'
 import { geminiSession } from '@/lib/gemini/assess'
 import { localEvaluation, safeForReview } from '@/lib/scoring/local'
 import { evaluationSchema } from '@/lib/scoring/schema'
@@ -19,6 +20,7 @@ const standard = z.strictObject({
 
 const professional = z.strictObject({
   adultProfessional: z.literal(true),
+  scoringModel: z.enum(scoringModels).optional(),
   level: selectedLevel,
   mode: z.enum(['practice','exam']).default('practice'),
   answers: z.array(answerSchema).min(1).max(50),
@@ -33,7 +35,8 @@ export const POST = endpoint(z.union([standard,professional]), async (input, sig
   const {level, mode, answers} = input
   if ('adultProfessional' in input) {
     if (!geminiKey()) return json(evaluationSchema.parse(localEvaluation(level,answers)))
-    return professionalReview(signal, key=>geminiSession(key,level,mode,answers,input.clips,signal))
+    return professionalReview(signal, key =>
+      geminiSession(key, level, mode, answers, input.clips, signal, input.scoringModel ?? serverScorer()))
   }
   const { audio } = input
   if (configured()) {

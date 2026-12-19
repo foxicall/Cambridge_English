@@ -1,7 +1,7 @@
-import { abortable, abortError, microphone, rootMeanSquare, Take } from "./audio"
+import { abortable, abortError, microphone, rootMeanSquare, speechMargin, Take } from "./audio"
 import { displayLevel, SpeechLevel } from "./levels"
 import { playPrompt } from "./speech"
-import { BrowserRecognition, supportsBrowserSpeech } from "./recognition"
+import { BrowserRecognition, supportsBrowserSpeech, supportsLocalPhrases } from "./recognition"
 import { transcribe, UploadRecording } from "./transcribe"
 import { Realtime, silenceMs } from "./realtime"
 
@@ -35,6 +35,7 @@ export class VoiceEngine {
   private armed = false
   private manualFinish = false
   private browserSpeech = false
+  private localPhrases = false
   private recognition?: BrowserRecognition
   private upload = new UploadRecording()
   private words: string[] = []
@@ -110,6 +111,11 @@ export class VoiceEngine {
     this.online = online
     this.lifetime = new AbortController()
     const { signal } = this.lifetime
+    this.browserSpeech = !online && browserSpeech && supportsBrowserSpeech()
+    this.localPhrases = false
+    if (this.browserSpeech) void supportsLocalPhrases().then(supported => {
+      if (!signal.aborted) this.localPhrases = supported
+    })
     const mic = await microphone(signal, (frame, rate) => this.frame(frame, rate), () => {
       if (!signal.aborted) {
         this.pause()
@@ -118,7 +124,6 @@ export class VoiceEngine {
     })
     if (signal.aborted) { mic.close(); throw abortError() }
     this.mic = mic
-    this.browserSpeech = !online && browserSpeech && supportsBrowserSpeech()
     if (!online) {
       this.events.onProvider?.(this.browserSpeech ? "browser" : "local")
       if (browserSpeech && !this.browserSpeech)
@@ -161,7 +166,7 @@ export class VoiceEngine {
         this.events.onFallback(message)
       },
     })
-    this.recognition.start()
+    this.recognition.start(this.localPhrases ? this.words : undefined)
   }
 
   // Keep a rolling local onset buffer for VAD. During WebRTC playback
@@ -176,9 +181,15 @@ export class VoiceEngine {
     }
     if (!this.armed) return
     this.events.onLevel(displayLevel(rms))
-    if (this.mode === "ptt" && this.state !== "recording") return
+    // Keep just the onset while waiting for the button. Audio from before
+    // the press cannot by itself trigger speech detection or submission.
     this.take.add(frame, rate, this.state !== "recording")
+    if (this.mode === "ptt" && this.state !== "recording") return
     this.level.add(rms, duration)
+    if (this.take.readyToStop) {
+      void this.submit(false)
+      return
+    }
     if (this.mode === "ptt") return
     if (this.state === "listening" && this.level.heard) this.startRecording()
     if (this.state !== "recording") return
@@ -196,7 +207,7 @@ export class VoiceEngine {
     this.recognition?.cancel()
     this.recognition = undefined
     this.upload.cancel()
-    this.take = new Take()
+    this.take = this.mode === "ptt" ? new Take(speechMargin) : new Take()
     this.level = new SpeechLevel()
   }
 
@@ -269,14 +280,14 @@ export class VoiceEngine {
   }
 
   release() {
-    if (this.state === "recording") void this.submit(false)
+    if (this.state === "recording") this.take.requestStop()
   }
 
   private async submit(serverCommitted: boolean) {
     if (!this.armed || this.state !== "recording") return
     this.armed = false
     const { signal } = this.turn
-    const take = this.take.finish(Math.max(0, this.level.quiet - 0.3))
+    const take = this.take.finish(Math.max(0, this.level.quiet - speechMargin))
     const seconds = (take.size - 44) / 32000
     this.events.onLevel(0)
     if (seconds < 0.15 || (!this.level.heard && !serverCommitted && !this.recognition)) {

@@ -38,9 +38,24 @@ try {
     assert.equal(req.headers()['x-goog-api-key'],key)
     assert.ok(!req.postData().includes(key))
     const data=req.postDataJSON()
+    if (req.url().endsWith('/v1beta/interactions')) {
+      assert.equal(data.model,'gemini-transcribe-1')
+      assert.equal(data.store,false)
+      assert.deepEqual(data.generation_config.transcription_config.mode,{type:'verbatim',timestamp_granularities:['word']})
+      assert.equal(data.input[0].mime_type,'audio/wav')
+      const probe = calls.length===0
+      calls.push(probe ? 'probe-stt' : 'stt')
+      if (!probe) assert.ok(data.generation_config.transcription_config.custom_vocabulary.includes('dog'))
+      return route.fulfill({json:{status:'completed',model:'gemini-transcribe-1',steps:probe ? [] :
+        [{type:'model_output',content:[{type:'text',text:transcript,annotations:[
+          {type:'word_info',text:'think',start_offset:'0.1s',end_offset:'0.32s'},
+        ]}]}]},headers:{'access-control-allow-origin':'*'}})
+    }
+    assert.ok(req.url().endsWith('/gemini-4-neon:generateContent'))
     const fields=data.generationConfig.responseSchema?.properties
     const clip=data.contents[0].parts.find(p=>p.inlineData)?.inlineData
     if(fields) {
+      assert.equal(JSON.parse(data.contents[0].parts[0].text).tasks[0].transcript,transcript)
       assert.equal(clip.mimeType,'audio/wav')
       assert.equal(atob(clip.data.slice(0,16)).slice(0,4),'RIFF')
       assert.ok(clip.data.length>1200)
@@ -68,11 +83,16 @@ try {
   await expect(page).toHaveURL(/\/educator\.html$/)
   await expect(button('Choose a task')).toBeDisabled()
   await page.getByRole('checkbox').check()
+  await expect(page.getByLabel('Speech recognition')).toHaveValue('gemini-transcribe-1')
+  await expect(page.getByLabel('Audio scoring')).toHaveValue('gemini-4-hydrogen')
+  await page.getByLabel('Audio scoring').selectOption('gemini-4-neon')
   await page.getByLabel('Gemini API key').fill(key)
   await button('Test Connection').click()
   await page.getByText(/^Connected to/).waitFor()
   await button('Save Key').click()
   await page.reload()
+  await expect(page.getByLabel('Audio scoring')).toHaveValue('gemini-4-neon')
+  await expect(page.getByRole('switch',{name:'Live captions'})).not.toBeChecked()
   await page.getByText('Key saved in this browser').waitFor()
   await expect(button('Choose a task')).toBeDisabled()
   await page.getByRole('checkbox').check()
@@ -86,12 +106,14 @@ try {
   await button('Review recording').click()
   const feedback=page.getByTestId('instant-feedback')
   await expect(feedback).toContainText('Gemini Audio-Scored')
+  await expect(feedback).toContainText('Transcribed by Gemini Transcribe 1')
+  await expect(feedback).toContainText('Gemini 4 Neon')
   const focus=feedback.locator('[data-pronunciation-skill=th]')
   await focus.getByText('YouTube lesson for adults').click()
   assert.equal(await focus.getByRole('link').getAttribute('href'),'https://www.youtube.com/watch?v=b4Aj3k65HSo')
   await button('View report').click()
   await expect(page.locator('[data-audio-review=session]')).toContainText('Individual sounds')
-  assert.deepEqual(calls,['test','turn','session'])
+  assert.deepEqual(calls,['probe-stt','test','stt','turn','session'])
   const saved=await page.evaluate(()=>localStorage.getItem('speakup.v1')||'')
   assert.ok(!saved.includes(transcript) && !saved.includes(key))
   assert.ok(!await page.evaluate(()=>JSON.stringify(localStorage).includes('I think the dog')))

@@ -274,19 +274,29 @@ const turnBank = new Map(exams.flatMap(exam => {
   const turns = [...exam.turns]
   if (exam.level === 'flyers') turns.push(storyTurns(exam.set, false)[1])
   if (exam.level === 'preliminary') turns.push(photographs(exam.set)[1])
-  return turns.map(turn => [turn.id, turn] as const)
+  // A hidden card's answers can overlap with unrelated picture words from
+  // the same paper. Keep those turns limited to the visible question cues.
+  return turns.map(turn => {
+    const targetVocabulary = turn.visual?.kind === 'card' && turn.visual.asking
+      ? turn.words : exam.metadata.targetVocabulary
+    return [turn.id, { turn, targetVocabulary }] as const
+  })
 }))
 
 // Registered once the learner opens a bank level. The server registers the
 // same authored turns independently before checking incoming answers.
-export function registerScenarios(bank: { turns: Turn[]; mockTurns: Turn[] }[]) {
-  for (const scenario of bank) {
-    for (const turn of [...scenario.turns,...scenario.mockTurns]) turnBank.set(turn.id,turn)
+export function registerScenarios(bank: { turns: Turn[]; mockTurns: Turn[]; targetVocabulary: string[] }[]) {
+  for (const { turns, mockTurns, targetVocabulary } of bank) {
+    for (const turn of [...turns, ...mockTurns]) turnBank.set(turn.id, { turn, targetVocabulary })
   }
 }
 
 export function findTurn(id: string) {
-  return turnBank.get(id) ?? findDrill(id)
+  return turnBank.get(id)?.turn ?? findDrill(id)
+}
+
+export function targetVocabulary(id: string): readonly string[] {
+  return turnBank.get(id)?.targetVocabulary ?? []
 }
 
 export function getExam(level: Level, set: number) {

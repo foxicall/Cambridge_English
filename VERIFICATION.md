@@ -4,7 +4,7 @@ This report describes the six-level speaking tutor. It records checks against th
 
 ## What ran
 
-- `npm run lint`, `npm run typecheck`, `npm test` (103 tests), `npm run build` and `npm run test:e2e` (91 tests) passed.
+- `npm run lint`, `npm run typecheck`, `npm test` (133 tests), `npm run build` and `npm run test:e2e` (96 tests) passed.
 - `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test. The start URL and scope in the web app manifest resolved to the repository path and both home-screen icons decoded at their declared sizes.
 - Headless Chromium completed all 34 numbered mocks and six mixed mocks with typed inputs. It checked HTTP and console errors on home, practice, progress, vocabulary, Flyers, KET, PET, FCE, CAE and CPE. The API tests checked missing configuration and intercepted provider responses. The server returned a configuration flag and a controlled 503 for a valid session request without a key.
 - `npm run test:bank-browser` completed all 200 single-part practices and 1,044 typed turns on the static build at 360 pixels. Checked visuals, horizontal fit, response errors, browser errors, individual feedback cards, report turns and saved observations. In a separate phone emulation run on Next.js, new MP3 prompts decoded for all six tracks. The static build warns about the size of the speech index. The index loads on demand and the browser fetches audio packs as needed.
@@ -17,8 +17,9 @@ This report describes the six-level speaking tutor. It records checks against th
 ## Pronunciation and mobile audio
 
 - [pronunciation-reference.md](docs/pronunciation-reference.md) maps 14 skills to reviewed exercises and YouTube links. `tests/pronunciation.test.ts` verifies the documentation and app lookup. The source check covered title and channel metadata, selected BBC lesson transcripts and Cambridge examiner material. No complete YouTube viewing or caption review is claimed.
-- `tests/gemini.test.ts` and `tests/gemini-routes.test.ts` check both paths, all six rubrics, WAV, Ogg, MP4 and WebM, key handling, credential absence, evidence checks, unsupported audio and a retired model. `tests/educator-static.mjs` runs against the Pages assets in Chromium with synthetic audio, a temporary fake key and intercepted Google responses. It checks adult consent, saving and clearing the key, generation, the instant card, report, lesson mapping and local mode.
-- On the Next.js server a real Gemini request using a synthetic British voice returned a transcription, score and audio diagnostics. A two-answer WAV review and a complete 15-answer KET mock with WebM recordings returned the appropriate criteria. The provider refused the requested 2.5 Flash model for this project and served the new request through 3.5 Flash-Lite. These tests verify the integration. They cannot establish the accuracy of a pronunciation opinion or an official result.
+- The Gemini transcription, vocabulary, live, route and scoring tests cover verbatim word times, English language hints, trusted scenario terms, 16 kHz PCM, single-use credentials and both Gemini 4 scorers. Mocked responses exercise all six rubrics and the evidence checks. The static educator test uses synthetic audio, a temporary fake key and intercepted Google responses in Chromium. It checks consent, both connection probes, key storage and removal, model selection, recording, turn and report scores, lesson mapping and local mode.
+- Live checks used synthetic British speech. Gemini Transcribe 1 returned all eight words of “In my picture, a dolphin is swimming past.” with word times. Gemini Transcribe Live 1 produced interim and final captions. Gemini 4 Hydrogen encountered HTTP 503 and timeouts. Gemini 4 Neon returned HTTP 429 for the test project. Selecting Gemini Helium allowed a real turn review and a full rubric with audio evidence for pronunciation. The browser retry test reused the original transcript after an injected scoring error. These checks establish connectivity and data flow. Accuracy on children’s speech remains unmeasured.
+- Learner microphone checks cover clipping at the start and end of a turn, fallback recorder types, quiet recordings and optional on-device speech hints. Recognition accuracy can vary by device, language pack and acoustic conditions.
 - The learner app has no Gemini submission flow. `tests/listener.test.ts` and `e2e/park.spec.ts` check local playback, listener confirmation, rating, revision, removal, updated average and restored practice focus. `e2e/microphone.spec.ts` checks the three-second test, RMS bar, playback, consent errors, cancellation and track release. Input was simulated in Chromium. Physical Android Chrome and iOS Safari remain unverified.
 
 ## Instant feedback and reports
@@ -122,6 +123,7 @@ docs/SPEAKING_TUTOR.md
 docs/cambridge-speaking-exam-rules.md
 docs/pronunciation-reference.md
 docs/youtube-qbank-sources.md
+e2e/archived-mock.spec.ts
 e2e/audit.spec.ts
 e2e/bank-browser.spec.ts
 e2e/bank-paper.spec.ts
@@ -146,6 +148,8 @@ public/manifest.webmanifest
 public/mark.svg
 public/painting.webp
 public/picnic.webp
+public/recognition/NOTICE.txt
+public/recognition/english-0.15.tar.gz
 public/robot.webp
 public/speakup-192.png
 public/speakup-512.png
@@ -666,6 +670,7 @@ scripts/qbank.ts
 scripts/sync-rules.mjs
 scripts/voice/generate.py
 scripts/voice/prompts.ts
+src/app/api/educator/live/route.ts
 src/app/api/educator/test/route.ts
 src/app/api/evaluate-turn/route.ts
 src/app/api/evaluate/route.ts
@@ -689,6 +694,7 @@ src/app/progress/ScoreTrends.tsx
 src/app/progress/page.tsx
 src/app/progress/trends.module.css
 src/app/vocabulary/page.tsx
+src/components/DeviceTranscript.tsx
 src/components/Exam.tsx
 src/components/Header.tsx
 src/components/LevelSelect.module.css
@@ -737,8 +743,10 @@ src/components/illustrations/bank/Fce.tsx
 src/components/illustrations/bank/Pet.tsx
 src/components/illustrations/bank/Studio.tsx
 src/components/illustrations/index.tsx
+src/components/insights/ArchivedMock.tsx
 src/components/insights/InstantFeedback.tsx
 src/components/insights/ListenerReport.tsx
+src/components/insights/MockScoring.tsx
 src/components/insights/Playback.tsx
 src/components/insights/PronunciationCoach.tsx
 src/components/insights/Report.tsx
@@ -789,7 +797,11 @@ src/lib/gemini/assess.ts
 src/lib/gemini/audio.ts
 src/lib/gemini/client.ts
 src/lib/gemini/errors.ts
+src/lib/gemini/live.ts
+src/lib/gemini/models.ts
+src/lib/gemini/transcribe.ts
 src/lib/gemini/transport.ts
+src/lib/gemini/vocabulary.ts
 src/lib/habits.ts
 src/lib/higher.ts
 src/lib/progress.ts
@@ -800,6 +812,7 @@ src/lib/qbank/catalog.ts
 src/lib/qbank/load.ts
 src/lib/retell.ts
 src/lib/rules.ts
+src/lib/scoring/completePractice.ts
 src/lib/scoring/feedback.ts
 src/lib/scoring/index.ts
 src/lib/scoring/listener.ts
@@ -811,9 +824,11 @@ src/lib/server/assessor.ts
 src/lib/server/gemini.ts
 src/lib/server/http.ts
 src/lib/server/persona.ts
+src/lib/server/registerScenarios.ts
 src/lib/store.tsx
 src/lib/types.ts
 src/lib/voice/audio.ts
+src/lib/voice/deviceTranscript.ts
 src/lib/voice/index.ts
 src/lib/voice/levels.ts
 src/lib/voice/library.json
@@ -827,6 +842,7 @@ src/lib/voice/track.ts
 src/lib/voice/transcribe.ts
 src/static/Image.tsx
 src/static/Link.tsx
+src/static/UpdateNotice.tsx
 src/static/educator.tsx
 src/static/main.tsx
 src/static/navigation.ts
@@ -837,13 +853,17 @@ tests/educator-static.mjs
 tests/exam.test.ts
 tests/flyers-art.test.ts
 tests/gallery.test.ts
+tests/gemini-live.test.ts
 tests/gemini-routes.test.ts
+tests/gemini-stt.test.ts
+tests/gemini-vocabulary.test.ts
 tests/gemini.test.ts
 tests/habits.test.ts
 tests/higher-art.test.ts
 tests/history-feedback.test.ts
 tests/history.test.ts
 tests/listener.test.ts
+tests/mock-feedback.test.ts
 tests/progress.test.ts
 tests/pronunciation.test.ts
 tests/qbank-browser.mjs
@@ -852,7 +872,12 @@ tests/realtime.test.ts
 tests/rules.test.ts
 tests/scenes.test.ts
 tests/scoring.test.ts
+tests/speech-recognition.test.ts
+tests/static-drill.mjs
+tests/static-mock.mjs
+tests/static-update.mjs
 tests/static.mjs
+tests/story-feedback.test.ts
 tests/voice.test.ts
 tsconfig.json
 vercel.json

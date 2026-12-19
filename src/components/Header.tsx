@@ -61,7 +61,7 @@ export function SettingsButton() {
       <details className="mt-2">
         <summary>AI Scoring Settings</summary>
         <p>For grown-ups. A listener can rate a recorded answer in the report on this device. Learner sessions never send audio to Gemini.</p>
-        <p className="mt-3">Educators aged 18+ can review permitted adult recordings in the separate professional workspace. It has its own key settings and cannot open learner recordings.</p>
+        <p className="mt-3">Educators aged 18+ can review permitted adult recordings in the separate professional workspace. It offers Gemini Transcribe 1, live captions and Gemini audio scoring. It cannot open learner recordings.</p>
         <button type="button" className="secondary mt-4" onClick={() => {
           window.open(document.querySelector('base') ? new URL('educator.html', document.baseURI).href : '/educator',
             '_blank','noopener,noreferrer')

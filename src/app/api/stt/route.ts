@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { endpoint, json, openAI } from '@/lib/server/http'
+import '@/lib/server/registerScenarios'
+import { findTurn } from '@/lib/exam'
+import { prepareAudio } from '@/lib/gemini/audio'
+import { transcribeRecording } from '@/lib/gemini/transcribe'
+import { professionalReview, validateTranscriber } from '@/lib/server/gemini'
+import { configured, endpoint, json, openAI } from '@/lib/server/http'
 
 // Safari MediaRecorder may label the same AAC-in-MP4 recording mp4,
 // m4a or x-m4a and append codec parameters. Give Whisper the right suffix
@@ -20,7 +25,25 @@ const audio = z.strictObject({
   vocabulary: z.string().max(400).optional(),
 })
 
-export const POST = endpoint(audio, async ({ audio, vocabulary }, signal) => {
+// The adult workspace is a separate API client. A configured Google key
+// must never reroute a learner's existing OpenAI upload.
+const professional = z.strictObject({
+  adultProfessional: z.literal('true'),
+  turnId: z.string().min(1).max(100).refine(id => !!findTurn(id)),
+  audio: z.file().min(64).max(12_000_000).refine(file => extension(file) !== undefined),
+})
+
+export const POST = endpoint(z.union([professional, audio]), async (input, signal) => {
+  if ('adultProfessional' in input) {
+    return professionalReview(signal, async key => {
+      validateTranscriber()
+      // The transcription must cover the entire recording, never an excerpt.
+      const [clip] = await prepareAudio([input.audio], false, signal)
+      return transcribeRecording(key, input.turnId, clip, signal)
+    })
+  }
+  if (!configured()) return json({error: 'Online speaking needs OPENAI_API_KEY on the server. You can still practise by typing.'}, 503)
+  const { audio, vocabulary } = input
   const form = new FormData()
   form.set('file', audio, 'answer.' + extension(audio))
   form.set('model', process.env.OPENAI_STT_MODEL || 'whisper-1')
@@ -35,4 +58,4 @@ export const POST = endpoint(audio, async ({ audio, vocabulary }, signal) => {
   const result = z.object({ text: z.string().max(3000) }).parse(await response.json())
   if (!result.text.trim()) return json({ error: 'I couldn’t hear that. Can we try again?' }, 422)
   return json(result)
-}, { multipart: true, maxBytes: 8_010_000 })
+}, { requiresKey: false, multipart: true, maxBytes: 12_010_000 })

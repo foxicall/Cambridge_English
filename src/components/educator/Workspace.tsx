@@ -3,12 +3,17 @@
 import { ArrowRight, AudioLines, Check, KeyRound, ShieldCheck, Trash2, Unplug } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { educatorScorer, keyStorage, testAccess, type EducatorScorer } from '@/lib/gemini/client'
+import { defaultScorer, scoringModels, scoringNames, selectScorer, sttModel, type ScoringModel } from '@/lib/gemini/models'
 import Assessment from './Assessment'
 import styles from './workspace.module.css'
 
 type Host = 'server' | 'pages' | 'offline'
 
-export default function Workspace({host}:{host:Host}) {
+const modelStorage = 'speakup.educator.scoring-model'
+
+export default function Workspace({host, defaultModel = defaultScorer}: {host: Host; defaultModel?: ScoringModel}) {
+  const [model, setModel] = useState<ScoringModel>(defaultModel)
+  const [live, setLive] = useState(false)
   const pages = host === 'pages'
   const [scorer, setScorer] = useState<EducatorScorer>()
   const [approved, approve] = useState(false)
@@ -20,25 +25,29 @@ export default function Workspace({host}:{host:Host}) {
   const request = useRef<AbortController | null>(null)
 
   useEffect(()=>{
-    function readKey() {
-      try { setSaved(!!localStorage.getItem(keyStorage)) }
-      catch { setError('Local storage is unavailable. You can still review a transcript on this device.') }
+    function readSettings() {
+      try {
+        const choice = localStorage.getItem(modelStorage)
+        if (choice) setModel(selectScorer(choice))
+        if (pages) setSaved(!!localStorage.getItem(keyStorage))
+      } catch {
+        if (pages) setError('Local storage is unavailable. You can still review a transcript on this device.')
+      }
     }
+    readSettings()
     function storage(event:StorageEvent) {
       if (event.key && event.key !== keyStorage) return
       request.current?.abort()
       request.current = null
       setBusy(false)
-      readKey()
+      readSettings()
       setScorer(undefined)
       approve(false)
+      setLive(false)
       edit('')
       setNotice('Scoring settings changed in another tab. Check the settings again.')
     }
-    if (pages) {
-      readKey()
-      window.addEventListener('storage', storage)
-    }
+    if (pages) window.addEventListener('storage', storage)
     return ()=>{
       request.current?.abort()
       window.removeEventListener('storage', storage)
@@ -56,7 +65,10 @@ export default function Workspace({host}:{host:Host}) {
     request.current=null
     setBusy(false)
     try {
-      if (remove) localStorage.removeItem(keyStorage)
+      if (remove) {
+        localStorage.removeItem(keyStorage)
+        setLive(false)
+      }
       else localStorage.setItem(keyStorage,draft.trim())
       edit('')
       setSaved(!remove)
@@ -74,8 +86,8 @@ export default function Workspace({host}:{host:Host}) {
     resetMessage()
     try {
       const key = pages ? draft.trim() || localStorage.getItem(keyStorage) || '' : undefined
-      const model = await testAccess(key,call.signal)
-      if (!call.signal.aborted) setNotice('Connected to ' + model + '.' + (pages && draft.trim() ? ' Save this key to use it.' : ''))
+      const connected = await testAccess(key,call.signal,model)
+      if (!call.signal.aborted) setNotice('Connected to ' + connected + '.' + (pages && draft.trim() ? ' Save this key to use it.' : ''))
     } catch (err) {
       if (!call.signal.aborted) setError(err instanceof Error && err.name === 'Error' ? err.message : 'Could not test this key.')
     } finally {
@@ -93,6 +105,7 @@ export default function Workspace({host}:{host:Host}) {
     setScorer(undefined)
     resetMessage()
     approve(false)
+    setLive(false)
     window.scrollTo(0,0)
   }}/>
 
@@ -111,7 +124,7 @@ export default function Workspace({host}:{host:Host}) {
           <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer noopener">Read Google’s Gemini API terms</a>
         </div>
         <label className={styles.consent}>
-          <input type="checkbox" checked={approved} disabled={busy} onChange={e=>{approve(e.target.checked);resetMessage()}}/>
+          <input type="checkbox" checked={approved} disabled={busy} onChange={e=>{approve(e.target.checked);setLive(false);resetMessage()}}/>
           <span>I’m 18 or older, using this professionally, and have permission to process adult recordings with the selected service.</span>
         </label>
       </section>
@@ -134,7 +147,35 @@ export default function Workspace({host}:{host:Host}) {
           </div>
         </> : <p>{configured ? 'The server holds the credential. Your browser never receives it.' : 'The host can enable audio scoring by setting GEMINI_API_KEY on the server.'}</p>}
         {(pages || configured) && <>
-          <p>Uses Gemini 2.5 Flash. If Google has retired it for this project, the request uses 3.5 Flash-Lite. The connection test sends a short text prompt without audio.</p>
+          <div className={styles.models}>
+            <label className={styles.field}>Speech recognition
+              <select disabled value={sttModel} aria-label="Speech recognition">
+                <option value={sttModel}>Gemini Transcribe 1</option>
+              </select>
+            </label>
+            <p>Verbatim · Word timings · English (UK and US)</p>
+            <label className={styles.field}>Audio scoring
+              <select aria-label="Audio scoring" value={model} disabled={busy} onChange={event => {
+                const choice = selectScorer(event.target.value)
+                setModel(choice)
+                resetMessage()
+                try { localStorage.setItem(modelStorage, choice) }
+                catch { setNotice('This choice applies to this visit only.') }
+              }}>
+                {scoringModels.map(id => <option key={id} value={id}>{scoringNames[id]}</option>)}
+              </select>
+            </label>
+            <p>{model === 'gemini-4-neon' ? 'Deeper review for full mocks. Requires paid quota.' :
+              model === 'gemini-helium' ? 'Hydrogen’s successor. Available on free and paid projects.' :
+              'Fast feedback for individual answers and full reports. If busy, try Gemini Helium.'}</p>
+            <label className={styles.consent}>
+              <input type="checkbox" role="switch" checked={live} disabled={busy || !approved || !configured}
+                onChange={e=>setLive(e.target.checked)}/>
+              <span>Live captions</span>
+            </label>
+            <p>Optional. Gemini Transcribe Live 1 receives microphone audio as you speak, before you select Review recording.</p>
+          </div>
+          <p>Test both models with generated silence and a short text prompt. The microphone stays off.</p>
           <button type="button" className="secondary" disabled={!approved || busy || (pending ? !keyValid : !configured)}
             onClick={test}>{busy ? 'Testing…' : 'Test Connection'}</button>
         </>}
@@ -143,7 +184,7 @@ export default function Workspace({host}:{host:Host}) {
         <div className={styles.start}>
           <p>{configured ? 'Gemini Audio-Scored' : 'On-Device Estimate · Transcript only'}</p>
           <button type="button" className="primary" disabled={!approved || busy || pending}
-            onClick={()=>{setScorer(educatorScorer(!configured ? 'local' : pages ? 'browser' : 'server'));window.scrollTo(0,0)}}>
+            onClick={()=>{setScorer(educatorScorer(!configured ? 'local' : pages ? 'browser' : 'server', model, live));window.scrollTo(0,0)}}>
             Choose a task <ArrowRight size={18} aria-hidden/>
           </button>
         </div>

@@ -1,3 +1,4 @@
+import { scoringModels } from '../gemini/models'
 import { z } from 'zod'
 import { pronunciationSkills } from '../pronunciation'
 
@@ -18,6 +19,7 @@ export const pronunciationSchema = z.strictObject({
 
 const audioReview = {
   provider: z.literal('gemini').optional(),
+  scoringModel: z.enum(scoringModels).optional(),
   pronunciation: pronunciationSchema.optional(),
 }
 

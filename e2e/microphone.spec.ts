@@ -243,7 +243,7 @@ for (const place of ['exam', 'park'] as const) {
     await expect(cue).toBeHidden()
     await expect(meter).toBeHidden()
     expect(await page.evaluate(() => window.testMic.constraints)).toMatchObject({
-      audio: {echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false,
+      audio: {sampleRate:{min:16000, ideal:48000}, channelCount:1, echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false,
     })
     await grant()
     await expect(cue).toBeInViewport()

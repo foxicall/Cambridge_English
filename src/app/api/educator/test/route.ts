@@ -1,11 +1,17 @@
 import { z } from 'zod'
-import { checkConnection } from '@/lib/gemini/transport'
+import { checkConnection } from '@/lib/gemini/transcribe'
+import { scoringModels } from '@/lib/gemini/models'
 import { endpoint } from '@/lib/server/http'
-import { professionalReview } from '@/lib/server/gemini'
+import { professionalReview, serverScorer, validateTranscriber } from '@/lib/server/gemini'
 
-export const POST = endpoint(z.strictObject({adultProfessional:z.literal(true)}), async (_,signal) =>
-  professionalReview(signal, async key => {
-    const model = await checkConnection(key, signal)
-    return { connected:true, model }
+const probe = z.strictObject({
+  adultProfessional: z.literal(true),
+  scoringModel: z.enum(scoringModels).optional(),
+})
+
+export const POST = endpoint(probe, ({scoringModel}, signal) =>
+  professionalReview(signal, key => {
+    validateTranscriber()
+    return checkConnection(key, signal, scoringModel ?? serverScorer())
   }),
-{requiresKey:false,perMinute:10,maxBytes:128})
+{requiresKey:false, perMinute:10, maxBytes:256})

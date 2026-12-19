@@ -1,4 +1,4 @@
-const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]
+const candidates = ["audio/webm;codecs=opus", "audio/mp4", "audio/wav", "audio/webm"]
 
 export function recordingFormat(supports: (type: string) => boolean) {
   return candidates.find(supports)

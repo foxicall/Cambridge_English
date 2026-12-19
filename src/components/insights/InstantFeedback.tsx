@@ -67,6 +67,7 @@ export function FeedbackBody({ review, level, recording, player, archived, disab
             <div className={styles.answer}>
               <strong>{said ? 'You said' : 'Your recording'}</strong>
               {said && <p dir="auto">{said}</p>}
+              {professional && review.transcription && <small>Transcribed by Gemini Transcribe 1</small>}
               {recording && <Playback player={player} sound={recording} label="Hear my answer"/>}
             </div>
             <ArrowRight aria-hidden className={styles.arrow} size={20} />

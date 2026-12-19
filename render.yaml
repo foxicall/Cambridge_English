@@ -13,6 +13,10 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: GEMINI_STT_MODEL
+        value: gemini-transcribe-1
+      - key: GEMINI_SCORING_MODEL
+        value: gemini-4-hydrogen
       - key: DEFAULT_EXAM_LEVEL
         value: flyers
       - key: DEFAULT_ACCENT

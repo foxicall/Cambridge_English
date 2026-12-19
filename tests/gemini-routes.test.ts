@@ -37,6 +37,9 @@ test('professional routes accept a supported audio container and use only the se
     audible:true,transcript:question.model,score:4,quote:'walk',strength:'You identified the mode of transport.',
     advice:['Explain why you walk.'],pronunciation:{...pronunciation,score:3},
   }))
+  mock.mock.mockImplementationOnce(async()=>Response.json({
+    status:'completed',steps:[{type:'model_output',content:[{type:'text',text:question.model}]}],
+  }))
   const response=await turn(request({...args,answer:{...answer,text:''},audio}))
   assert.equal(response.status,200)
   const review=turnReviewSchema.parse(await response.json())
@@ -83,18 +86,26 @@ test('missing credentials, unapproved requests, invalid audio and duplicates nev
   assert.equal(remote.mock.callCount(),0)
 })
 
-test('a text-only connection test checks generation, retries a retired model and never echoes provider errors',async t=>{
+test('connection test exercises Transcribe and the selected scorer without recording or silent substitution',async t=>{
   key(t,'fixture-credential')
   const remote=t.mock.method(globalThis,'fetch',async()=>reply({ok:true}))
-  remote.mock.mockImplementationOnce(async()=>new Response(null,{status:404}))
-  const result=await probe(request({adultProfessional:true}))
-  assert.deepEqual(await result.json(),{connected:true,model:'gemini-3.5-flash-lite'})
+  remote.mock.mockImplementationOnce(async()=>Response.json({status:'completed'}))
+  const result=await probe(request({adultProfessional:true,scoringModel:'gemini-4-neon'}))
+  assert.deepEqual(await result.json(),{connected:true,model:'gemini-4-neon',sttModel:'gemini-transcribe-1'})
   const [first,second]=remote.mock.calls.map(call=>call.arguments)
-  assert.match(String(first[0]),/gemini-2\.5-flash:generateContent$/)
-  assert.match(String(second[0]),/gemini-3\.5-flash-lite:generateContent$/)
-  assert.doesNotMatch(String(first[1]?.body),/inlineData|fixture-credential/)
+  assert.match(String(first[0]),/v1beta\/interactions$/)
+  assert.match(String(second[0]),/gemini-4-neon:generateContent$/)
+  const stt=JSON.parse(String(first[1]?.body))
+  assert.equal(stt.model,'gemini-transcribe-1')
+  assert.ok(Buffer.from(stt.input[0].data,'base64').subarray(44).every(byte=>byte===0))
+  assert.doesNotMatch(String(second[1]?.body),/inlineData|fixture-credential/)
   remote.mock.mockImplementationOnce(async()=>new Response('sensitive-provider-error',{status:403}))
   const failure=await probe(request({adultProfessional:true}))
-  assert.deepEqual(await failure.json(),{code:'key-refused'})
-  assert.equal(remote.mock.callCount(),3)
+  assert.deepEqual(await failure.json(),{code:'key-refused', stage:'transcription'})
+  remote.mock.mockImplementationOnce(async()=>Response.json({status:'completed'}))
+  remote.mock.mockImplementationOnce(async()=>new Response('provider-error',{status:404}),4)
+  const missing=await probe(request({adultProfessional:true}))
+  assert.deepEqual(await missing.json(),{code:'unavailable-model', stage:'scoring'})
+  assert.equal((await probe(request({adultProfessional:true,scoringModel:'other'}))).status,400)
+  assert.equal(remote.mock.callCount(),5)
 })

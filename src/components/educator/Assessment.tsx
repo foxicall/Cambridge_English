@@ -7,6 +7,7 @@ import InstantFeedback from '@/components/insights/InstantFeedback'
 import Report from '@/components/insights/Report'
 import { selection } from '@/lib/drills'
 import { getExam, mockTurns, setNumbers } from '@/lib/exam'
+import { scoringNames } from '@/lib/gemini/models'
 import type { EducatorScorer } from '@/lib/gemini/client'
 import { levels, rules } from '@/lib/rules'
 import { localEvaluation, localTurn } from '@/lib/scoring/local'
@@ -105,15 +106,21 @@ function duration(seconds: number) {
 }
 
 type InputProps = {
+  turnId: string
+  captions?: EducatorScorer['captions']
   cloud: boolean
   pending: boolean
-  submit: (text: string, seconds: number, blob?: Blob) => void
+  submit: (text: string, seconds: number, blob?: Blob, onTranscript?: (text:string)=>void) => void
 }
 
 // Cancelling a recording discards it. An explicit Stop keeps the take for
 // private playback. Leaving the page never submits a recording.
-function ResponseInput({ cloud, pending, submit }: InputProps) {
+function ResponseInput({ cloud, pending, submit, captions, turnId }: InputProps) {
   const [transcript, setTranscript] = useState('')
+  const [caption, setCaption] = useState('')
+  const [captionFailed, setCaptionFailed] = useState(false)
+  const stop = useRef<AbortController | null>(null)
+  const live = useRef<AbortController | null>(null)
   const [blob, setBlob] = useState<Blob>()
   const [status, setStatus] = useState<'idle' | 'opening' | 'recording'>('idle')
   const [elapsed, setElapsed] = useState(0)
@@ -139,12 +146,15 @@ function ResponseInput({ cloud, pending, submit }: InputProps) {
 
   useEffect(() => {
     function discard() {
+      live.current?.abort()
+      live.current = null
       const task = active.current
       active.current = null
       task?.abort()
     }
     function hide() {
       player.current?.pause()
+      live.current?.abort()
       if (!active.current) return
       discard()
       setStatus('idle')
@@ -161,6 +171,10 @@ function ResponseInput({ cloud, pending, submit }: InputProps) {
   }, [])
 
   function reset(recording?: Blob) {
+    live.current?.abort()
+    setCaption('')
+    setCaptionFailed(false)
+    if (cloud) setTranscript('')
     setBlob(recording)
     setError('')
     seconds.current = 0
@@ -172,6 +186,9 @@ function ResponseInput({ cloud, pending, submit }: InputProps) {
     reset()
     const task = new AbortController()
     active.current = task
+    const finish = stop.current = new AbortController()
+    const stream = live.current = new AbortController()
+    let preview: ReturnType<NonNullable<EducatorScorer['captions']>> | undefined
     setStatus('opening')
     const volume = new SpeechLevel()
     let length = 0
@@ -187,15 +204,27 @@ function ResponseInput({ cloud, pending, submit }: InputProps) {
           seconds.current = Math.floor(length)
           setElapsed(seconds.current)
         }
-      })
+      }, finish.signal, captions ? (samples, rate) => {
+        if (stream.signal.aborted) return
+        try {
+          preview ??= captions(turnId, stream.signal, setCaption, () => setCaptionFailed(true))
+          preview.push(samples, rate)
+        } catch {
+          stream.abort()
+          setCaptionFailed(true)
+        }
+      } : undefined)
       if (active.current !== task) return
+      preview?.finish()
       if (!volume.heard) {
+        stream.abort()
         setError('No clear speech reached the microphone. Check your input and record again.')
         return
       }
       seconds.current = length
       setBlob(take)
     } catch (failure) {
+      stream.abort()
       if (active.current === task && (!task.signal.aborted || length > 0))
         setError(failure instanceof Error ? failure.message : 'Could not record. Check microphone access and try again.')
     } finally {
@@ -210,7 +239,7 @@ function ResponseInput({ cloud, pending, submit }: InputProps) {
     event.preventDefault()
     if (capturing || pending || (cloud ? !blob : !transcript.trim())) return
     player.current?.pause()
-    submit(transcript.trim(), blob ? seconds.current : 0, blob)
+    submit(transcript.trim(), blob ? seconds.current : 0, blob, setTranscript)
   }}>
     <div className={css.label}><AudioLines size={20} aria-hidden/> Adult recording</div>
     {capturing ? <>
@@ -219,7 +248,7 @@ function ResponseInput({ cloud, pending, submit }: InputProps) {
         <meter ref={meter} aria-label="Microphone volume" min={0} max={100} value={0}/>
         <strong>{duration(elapsed)}</strong>
       </div>}
-      <button type="button" className="secondary" onClick={() => active.current?.abort()}>
+      <button type="button" className="secondary" onClick={() => status === 'recording' ? stop.current?.abort() : active.current?.abort()}>
         <Square size={16} fill="currentColor" aria-hidden/>{status === 'recording' ? 'Stop recording' : 'Cancel'}
       </button>
     </> : blob ? <>
@@ -254,12 +283,21 @@ function ResponseInput({ cloud, pending, submit }: InputProps) {
       <p>WebM, MP4, M4A, Ogg or WAV · up to 12 MB</p>
     </>}
     {error && <p className={css.error} role="alert">{error}</p>}
-    <label>Transcript {cloud && <span>· optional</span>}
-      <textarea value={transcript} maxLength={3000} rows={3} required={!cloud} disabled={pending}
-        placeholder={cloud ? 'Leave blank for Gemini to transcribe.' : 'Enter the answer for an on-device estimate.'}
+    {captions && !transcript && (capturing || caption || captionFailed) && <div className={css.preview}>
+      <strong>Gemini Transcribe Live 1 · Preview</strong>
+      <p role="status">{captionFailed ? 'Live captions are unavailable. You can still submit the complete recording.' :
+        caption || (capturing ? 'Waiting for speech…' : 'No caption received.')}</p>
+    </div>}
+    {cloud && transcript && <div className={css.preview}>
+      <strong>Transcribed by Gemini Transcribe 1</strong>
+      <p>{transcript}</p>
+    </div>}
+    {!cloud && <label>Transcript
+      <textarea value={transcript} maxLength={3000} rows={3} required disabled={pending}
+        placeholder="Enter the answer for an on-device estimate."
         onChange={event => setTranscript(event.target.value)}/>
-    </label>
-    <p>{cloud ? 'Review sends the audio, prompt and transcript to Google. Leave out names and private details.' :
+    </label>}
+    <p>{cloud ? 'Review sends the complete recording to Gemini Transcribe 1. Gemini 4 then checks the audio and exact words against the task. Leave out private details.' :
       'Your transcript is assessed on this device. Audio is for playback only.'}</p>
     <button className="primary" type="submit" disabled={capturing || pending || (cloud ? !blob : !transcript.trim())}>
       Review recording <ArrowRight size={18} aria-hidden/>
@@ -267,7 +305,8 @@ function ResponseInput({ cloud, pending, submit }: InputProps) {
   </form>
 }
 
-export default function Assessment({ scorer, onExit }: Props) {
+export default function Assessment({ scorer: initialScorer, onExit }: Props) {
+  const [scorer, setScorer] = useState(initialScorer)
   const [plan, start] = useState<Plan>()
   const [history, setHistory] = useState<Attempt[]>([])
   const [index, chooseTurn] = useState(0)
@@ -335,7 +374,7 @@ export default function Assessment({ scorer, onExit }: Props) {
     if (error) setFailure(error instanceof Error ? error.message : 'Review unavailable. Please try again.')
   }
 
-  async function submit(text: string, seconds: number, blob?: Blob) {
+  async function submit(text: string, seconds: number, blob?: Blob, onTranscript?: (text:string)=>void) {
     if (!plan || !turn || request.current) return
     const answer: Answer = {
       turnId: turn.id, prompt: turn.prompt, part: turn.part, words: turn.words, helped: false,
@@ -344,7 +383,7 @@ export default function Assessment({ scorer, onExit }: Props) {
     const call = begin('turn')
     try {
       const review = local ? localTurn(plan.level,answer) :
-        await scorer.turn(plan.level,plan.mode,answer,blob,call.signal)
+        await scorer.turn(plan.level,plan.mode,answer,blob,call.signal,onTranscript)
       if (call.signal.aborted) return
       if (!review.said || review.score === null) throw Error('There was no clear answer to assess. Please try again.')
       const next = plan.turns[index + 1]
@@ -386,7 +425,8 @@ export default function Assessment({ scorer, onExit }: Props) {
       <button className={css.link} onClick={() => { cancel(); onExit() }}>
         <ChevronLeft size={20} aria-hidden/> Exit assessment
       </button>
-      <span className={css.badge}>{!cloud ? 'On-device estimate' : scorer.kind === 'server' ? 'Gemini · Server' : 'Gemini · Your key'}</span>
+      <span className={css.badge}>{!cloud ? 'On-device estimate' : scoringNames[scorer.model] +
+        (scorer.kind === 'server' ? ' · Server' : ' · Your key')}</span>
     </div>
     {!plan || !turn ? <Setup start={start}/> : <>
       <header className={css.header}>
@@ -421,17 +461,24 @@ export default function Assessment({ scorer, onExit }: Props) {
             <p>{turn.prompt}</p>
             {(turn.visual || turn.cover) && <ExamVisual turn={turn} mock={mock}/>}
           </div>
-          <ResponseInput key={'response-' + turn.id} cloud={cloud} pending={!!pending} submit={submit}/>
+          <ResponseInput key={'response-' + turn.id} turnId={turn.id} captions={cloud ? scorer.captions : undefined}
+            cloud={cloud} pending={!!pending} submit={submit}/>
         </>}
         {pending && <div className={css.status}>
-          <p role="status">{pending === 'session' ? 'Preparing the full report…' : 'Reviewing the answer…'}</p>
+          <p role="status">{pending === 'session' ? 'Preparing the full report…' : cloud ? 'Transcribing and checking the recording…' : 'Reviewing the answer…'}</p>
           <button className={css.link} onClick={cancel}>Cancel review</button>
         </div>}
         {failure && <div className={css.error} role="alert">
           <p>{failure}</p>
-          {cloud && <button className={css.link} onClick={() => { setLocal(true); setFailure('') }}>
-            Use on-device estimate
-          </button>}
+          {cloud && <div className={css.recovery}>
+            {scorer.model !== 'gemini-helium' && <button className={css.link} onClick={() => {
+              setScorer(scorer.withModel('gemini-helium'))
+              setFailure('')
+            }}>Switch to Gemini Helium</button>}
+            <button className={css.link} onClick={() => { setLocal(true); setFailure('') }}>
+              Use on-device estimate
+            </button>
+          </div>}
         </div>}
       </div>
     </>}

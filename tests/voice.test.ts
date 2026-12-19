@@ -7,7 +7,7 @@ import { BrowserRecognition, supportsBrowserSpeech } from '../src/lib/voice/reco
 import { recordingFormat, transcribe, UploadRecording } from '../src/lib/voice/transcribe'
 import { displayLevel, SpeechLevel } from '../src/lib/voice/levels'
 import clips from '../src/lib/voice/library.json'
-import { audioSample, rootMeanSquare, splitTake, Take } from '../src/lib/voice/audio'
+import { audioSample, rootMeanSquare, speechMargin, splitTake, Take } from '../src/lib/voice/audio'
 
 test('the volume bar stays empty for silence and responds to quiet audio', () => {
   assert.equal(displayLevel(0), 0)
@@ -74,6 +74,30 @@ test('VAD pre-roll is bounded and local WAV takes retain one second across sampl
     assert.equal(audio.readInt16LE(44), 8192)
     assert.equal(audio.length, 32044)
     assert.equal(answer.finish().size, 44)
+  }
+})
+
+test('push to talk keeps the first and last 300 ms and drops older microphone frames', async () => {
+  for (const rate of [16000, 44100, 48000]) {
+    const answer = new Take(speechMargin)
+    const width = 1024
+    const frames = Math.ceil(0.3 * rate / width)
+    const frame = (volume: number) => new Float32Array(width).fill(volume)
+    for (let n = 0; n < 200; ++n) answer.add(frame(1), rate, true)
+    for (let n = 0; n < frames; ++n) answer.add(frame(0.25), rate, true)
+    answer.add(frame(0.5), rate)
+    answer.requestStop()
+    for (let n = 0; n < frames; ++n) {
+      assert.equal(answer.readyToStop, false)
+      answer.requestStop() // A duplicate release cannot extend the tail.
+      answer.add(frame(-0.25), rate)
+    }
+    assert.equal(answer.readyToStop, true)
+    const samples = new Int16Array(await answer.finish().arrayBuffer(), 44)
+    assert.ok(samples.subarray(0, 4800).every(sample => sample === 8192))
+    assert.ok(samples.subarray(-4800).every(sample => sample === -8192))
+    assert.equal(samples.length, Math.floor((2 * frames + 1) * width * 16000 / rate))
+    assert.equal(answer.readyToStop, false)
   }
 })
 
@@ -161,8 +185,9 @@ test('an incomplete, interrupted or cancelled recognition never becomes a scored
 
 test('MediaRecorder selects Opus where supported or MP4 on iPad, and sends the topic words to STT', async t => {
   assert.equal(recordingFormat(() => true), 'audio/webm;codecs=opus')
-  assert.equal(recordingFormat(type => !type.includes('opus')), 'audio/webm')
-  assert.equal(recordingFormat(type => type === 'audio/mp4'), 'audio/mp4')
+  assert.equal(recordingFormat(type => !type.includes('opus')), 'audio/mp4')
+  assert.equal(recordingFormat(type => !type.includes('opus') && type !== 'audio/mp4'), 'audio/wav')
+  assert.equal(recordingFormat(type => type === 'audio/webm'), 'audio/webm')
   assert.equal(recordingFormat(() => false), undefined)
   const posted: string[] = []
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
@@ -213,7 +238,7 @@ test('a phone rejecting its advertised MIME types still uses its native recorder
   })
   const recording = new UploadRecording()
   recording.start({} as MediaStream)
-  assert.deepEqual(attempts, ['audio/webm;codecs=opus','audio/webm','audio/mp4','default'])
+  assert.deepEqual(attempts, ['audio/webm;codecs=opus','audio/mp4','audio/wav','audio/webm','default'])
   const result = await recording.finish()
   assert.equal(result?.type, 'audio/mp4')
   assert.equal(result?.size, 96)

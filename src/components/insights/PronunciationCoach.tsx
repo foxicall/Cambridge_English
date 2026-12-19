@@ -1,10 +1,11 @@
 import { AudioLines, ExternalLink, Monitor, Play } from 'lucide-react'
 import { useState } from 'react'
 import { lessonFor, pronunciationSkills, skillLabels, type PronunciationSkill } from '@/lib/pronunciation'
+import { scoringNames } from '@/lib/gemini/models'
 import type { Level, TurnReview } from '@/lib/types'
 import css from './pronunciation.module.css'
 
-type Review = Pick<TurnReview, 'provider' | 'source' | 'pronunciation'>
+type Review = Pick<TurnReview, 'provider' | 'source' | 'pronunciation' | 'scoringModel'>
 
 export function scoringLabel(review: Review) {
   if (review.provider === 'gemini') return review.pronunciation ? 'Gemini Audio-Scored' : 'Gemini Text Review'
@@ -17,8 +18,11 @@ export function ScoringBadge({ review, professional }: { review: Review; profess
   return (
     <span className={css.provider}>
       <span className={css.badge} data-audio={audio}><Icon size={18} aria-hidden />{scoringLabel(review)}</span>
+      {professional && review.scoringModel && <span className={css.hint}>
+        {scoringNames[review.scoringModel]}
+      </span>}
       {professional && review.source === 'local' &&
-        <span className={css.hint}>(Add Gemini API Key for Audio Pronunciation Scoring)</span>}
+        <span className={css.hint}>Transcript only · Pronunciation needs an audio review.</span>}
     </span>
   )
 }

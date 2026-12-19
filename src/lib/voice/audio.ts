@@ -229,7 +229,10 @@ export async function microphone(signal: AbortSignal, receive: Receive, interrup
   signal.addEventListener("abort", close, { once: true })
   try {
     resume()
-    const preferred = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    const preferred: MediaTrackConstraints = {
+      sampleRate: { min: 16000, ideal: 48000 }, channelCount: 1,
+      echoCancellation: true, noiseSuppression: true, autoGainControl: true,
+    }
     // Reopen once with device defaults if none of the readers got frames.
     // An actual denial or silence never triggers another permission request.
     for (const audio of [preferred, true] as const) {
@@ -273,9 +276,10 @@ export async function microphone(signal: AbortSignal, receive: Receive, interrup
   }
 }
 
-// Little-endian PCM is accepted by Whisper and plays on mobile Safari too.
+// Use the same 16 kHz mono PCM for playback, transcription and scoring.
 const rate = 16000
 const headerSize = 44
+export const speechMargin = 0.3
 function wave(data: Blob) {
   const header = new ArrayBuffer(headerSize)
   const view = new DataView(header)
@@ -315,12 +319,21 @@ export function* splitTake(take: Blob) {
 export class Take {
   private frames: Float32Array[] = []
   private sourceRate = rate
+  private remaining = Infinity
+
+  // VAD needs time to recognise speech in addition to the leading margin.
+  constructor(private preRoll = 0.55) {}
+
+  // Count real samples, including any buffered by a slow mobile decoder.
+  // A second release must not restart this countdown.
+  requestStop() { this.remaining = Math.min(this.remaining, speechMargin) }
+  get readyToStop() { return this.remaining <= 0 }
 
   add(frame: Float32Array, sampleRate: number, rolling = false) {
     this.sourceRate = sampleRate
     this.frames.push(frame)
-    // Keep the onset intact while local or server VAD decides speech began.
-    if (rolling && this.frames.length * frame.length > sampleRate * 0.55)
+    this.remaining -= frame.length / sampleRate
+    if (rolling && (this.frames.length - 1) * frame.length >= Math.round(sampleRate * this.preRoll))
       this.frames.shift()
   }
 
@@ -349,6 +362,7 @@ export class Take {
       output.setInt16(j * 2, Math.round(sample * 32767), true)
     }
     this.frames = []
+    this.remaining = Infinity
     return wave(new Blob([pcm]))
   }
 }
@@ -358,6 +372,8 @@ export async function recordLocal(
   maxSeconds = 30,
   onStart?: () => void,
   onLevel?: (rms: number, frameSeconds: number) => void,
+  finishSignal?: AbortSignal,
+  onSamples?: (samples: Float32Array, sampleRate: number) => void,
 ) {
   const take = new Take()
   let elapsed = 0
@@ -367,20 +383,26 @@ export async function recordLocal(
   // Measure from the first real frames. Permission sheets and slow decoders
   // must not shorten the sample, and a stalled device cannot trap the user.
   const mic = await microphone(signal, (samples, sampleRate) => {
-    if (elapsed >= maxSeconds) return
+    if (elapsed >= maxSeconds || take.readyToStop) return
     const seconds = samples.length / sampleRate
     elapsed += seconds
     take.add(samples, sampleRate)
+    // A caption client can transfer its buffer without detaching the WAV take.
+    onSamples?.(samples.slice(), sampleRate)
     onLevel?.(rootMeanSquare(samples), seconds)
-    if (elapsed >= maxSeconds) stop()
+    if (elapsed >= maxSeconds || take.readyToStop) stop()
   }, () => {
     disconnected = true
     stop()
   })
   const timeout = window.setTimeout(() => stop(), (maxSeconds + 2) * 1000)
+  // Only a deliberate stop gets a tail. Cancellation and pagehide close
+  // the microphone immediately, even during those final few frames.
+  const finish = () => take.requestStop()
   try {
-    if (signal.aborted) throw abortError()
+    if (signal.aborted || finishSignal?.aborted) throw abortError()
     signal.addEventListener("abort", stop, { once: true })
+    finishSignal?.addEventListener("abort", finish, { once: true })
     onStart?.()
     await done
     const recording = take.finish(0, maxSeconds)
@@ -388,6 +410,7 @@ export async function recordLocal(
     return recording
   } finally {
     signal.removeEventListener("abort", stop)
+    finishSignal?.removeEventListener("abort", finish)
     clearTimeout(timeout)
     mic.close()
   }

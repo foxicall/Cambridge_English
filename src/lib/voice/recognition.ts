@@ -2,8 +2,12 @@
 // The caller must obtain permission from a grown-up before starting a turn.
 type Alternatives = ArrayLike<{ transcript: string }> & { isFinal: boolean }
 type ResultEvent = { results: ArrayLike<Alternatives> }
+type Phrase = { phrase: string; boost: number }
 type Recognizer = {
   lang: string
+  processLocally?: boolean
+  quality?: string
+  phrases?: Phrase[]
   interimResults: boolean
   continuous: boolean
   onresult: ((event: ResultEvent) => void) | null
@@ -14,7 +18,19 @@ type Recognizer = {
   stop(): void
   abort(): void
 }
-type Constructor = new () => Recognizer
+type Constructor = {
+  new (): Recognizer
+  available?: (options: { langs: string[]; processLocally: boolean; quality: string }) => Promise<string>
+}
+
+const language = "en-GB"
+
+function phraseConstructor() {
+  if (typeof window === "undefined") return
+  return (window as Window & {
+    SpeechRecognitionPhrase?: new (phrase: string, boost: number) => Phrase
+  }).SpeechRecognitionPhrase
+}
 
 function engine() {
   if (typeof window === "undefined") return
@@ -24,6 +40,18 @@ function engine() {
 
 export function supportsBrowserSpeech() {
   return typeof engine() === "function"
+}
+
+// Chromium rejects phrases on network recognition. Check the installed pack
+// after browser-speech consent, without starting a download or delaying a turn.
+export async function supportsLocalPhrases() {
+  try {
+    return !!phraseConstructor() && await engine()?.available?.({
+      langs: [language], processLocally: true, quality: "dictation",
+    }) === "available"
+  } catch {
+    return false
+  }
 }
 
 type RecognitionEvents = {
@@ -54,17 +82,41 @@ export class BrowserRecognition {
 
   constructor(private events: RecognitionEvents, private create = engine()) {}
 
-  start() {
+  start(terms?: readonly string[]): void {
     if (this.done || this.recognizer) return
+    let heard = false
+    let hinted = false
+    const retryWithoutPhrases = () => {
+      // Retry at most once. Restarting mid-answer would discard the first
+      // words, so keep the recording for review if speech has begun.
+      if (!hinted || heard || this.resolve || this.done) return false
+      this.detach()
+      this.start([])
+      return true
+    }
     try {
       if (!this.create) return this.fail("unsupported")
       const recognizer = this.recognizer = new this.create()
-      recognizer.lang = "en-GB"
+      recognizer.lang = language
       recognizer.interimResults = true
       recognizer.continuous = true
-      recognizer.onspeechstart = this.events.started
+      if (terms && "processLocally" in recognizer) {
+        recognizer.processLocally = true
+        if ("quality" in recognizer) recognizer.quality = "dictation"
+        const Hint = phraseConstructor()
+        if (terms.length && Hint && "phrases" in recognizer) {
+          // A light bias for topic words, never a fixed list of valid answers.
+          hinted = true
+          recognizer.phrases = terms.slice(0, 1000).map(word => new Hint(word, 1.5))
+        }
+      }
+      recognizer.onspeechstart = () => {
+        heard = true
+        this.events.started()
+      }
       recognizer.onresult = event => {
         if (this.done) return
+        heard = true
         const results = Array.from(event.results)
         const text = results.reduce((prefix, result) => {
           const part = result[0]?.transcript ?? ""
@@ -77,14 +129,17 @@ export class BrowserRecognition {
         if (text.trim()) this.events.started()
         this.events.caption(text)
       }
-      recognizer.onerror = event => this.fail(event.error)
+      recognizer.onerror = event => {
+        if (event.error === "phrases-not-supported" && retryWithoutPhrases()) return
+        this.fail(event.error)
+      }
       recognizer.onend = () => {
         if (!this.final || this.pending) return this.fail("no-speech")
         this.close(this.final)
       }
       recognizer.start()
     } catch {
-      this.fail("unsupported")
+      if (!retryWithoutPhrases()) this.fail("unsupported")
     }
   }
 
@@ -107,15 +162,19 @@ export class BrowserRecognition {
     this.events.fallback(explanation(reason))
   }
 
-  private close(text: string) {
-    clearTimeout(this.deadline)
-    this.done = true
-    this.final = text
+  private detach() {
     if (this.recognizer) {
       this.recognizer.onend = this.recognizer.onerror = this.recognizer.onspeechstart = this.recognizer.onresult = null
       try { this.recognizer.abort() } catch { /* Some engines already stopped. */ }
       this.recognizer = undefined
     }
+  }
+
+  private close(text: string) {
+    clearTimeout(this.deadline)
+    this.done = true
+    this.final = text
+    this.detach()
     this.resolve?.(text)
   }
 

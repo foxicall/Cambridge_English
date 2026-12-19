@@ -1,3 +1,4 @@
+import type { ScoringModel } from './gemini/models'
 import type { PronunciationSkill } from './pronunciation'
 import type { Level, Mode } from './exam'
 export type { Level, Mode, Turn, Exam } from './exam'
@@ -25,6 +26,7 @@ export type PronunciationReview = {
 }
 export type TurnReview = {
   provider?: 'gemini'
+  scoringModel?: ScoringModel
   pronunciation?: PronunciationReview
   turnId: string
   part: number
@@ -36,6 +38,7 @@ export type TurnReview = {
   advice: string[]
   example: string
   better?: string
+  transcription?: {model: 'gemini-transcribe-1'; words: {text:string; start:number; end:number}[]}
   recordingKey?: string
   // In-memory only. A blank recording can be transcribed, a redacted answer cannot.
   needsTranscript?: boolean
@@ -52,6 +55,7 @@ export type Criterion = {
 }
 export type Evaluation = {
   provider?: 'gemini'
+  scoringModel?: ScoringModel
   pronunciation?: PronunciationReview
   listener?: {score: number; skill?: PronunciationSkill}
   turns?: TurnReview[]

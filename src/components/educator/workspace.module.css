@@ -17,8 +17,8 @@
 .settings p {color:var(--muted)}
 .status {font-weight:800}
 .settings .status[data-ready=true],.settings .success {color:var(--green)}
-.field {display:grid;gap:.3rem;font-weight:800}
-.field input {min-width:0;min-height:50px;font-size:1rem; border:1px solid var(--muted);padding:.7rem .85rem;border-radius:.8rem}
+.field {display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;font-weight:800}
+.field input, .field select {min-width:0;min-height:50px;font-size:1rem; border:1px solid var(--muted);padding:.7rem .85rem;border-radius:.8rem}
 .actions {flex-wrap:wrap;gap:.6rem 1.25rem}
 .actions button {font-weight:800;justify-content:center}
 .actions button:disabled {opacity:.55}
@@ -31,3 +31,8 @@
  .brand span {margin-left:0}
  .privacy {margin-top:1rem}
 }
+
+.models {border-block:1px solid var(--line);padding:1rem 0;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.models p {margin-top:-.65rem;font-size:.95rem}
+.field select {color:var(--ink);background:var(--paper);width:100%;text-overflow:ellipsis}
+.field select:disabled {opacity:1;background:var(--soft);border-color:transparent}

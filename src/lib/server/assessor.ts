@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { findTurn, registerScenarios } from '@/lib/exam'
-import { allScenarios } from '@/lib/qbank/all'
+import { findTurn } from '@/lib/exam'
+import './registerScenarios'
 import { rules } from '@/lib/rules'
 import { retellPrompt } from '@/lib/retell'
 import type { Answer, Level, Mode, Turn, TurnReview } from '@/lib/types'
@@ -11,8 +11,6 @@ import {
 import { evaluationSchema, turnReviewSchema } from '@/lib/scoring/schema'
 import { boundaries } from './persona'
 import { openAI } from './http'
-
-registerScenarios(allScenarios)
 
 const answerInput = z.strictObject({
   turnId: z.string().min(1).max(100),

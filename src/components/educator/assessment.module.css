@@ -130,3 +130,6 @@
   .panel > button, .actions button, .response > button:last-child { width: 100%; }
   .level { gap: .5rem; }
 }
+
+.recovery { display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; margin-top:.5rem }
+.recovery button { min-height:48px }

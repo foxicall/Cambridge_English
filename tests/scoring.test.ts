@@ -406,3 +406,74 @@ test('a rubric observation stays paired to the cited task, even when the server 
   assert.equal(report.criteria[0].example,answers[1].text)
   assert.doesNotMatch(JSON.stringify(report),/mismatched observation/)
 })
+
+test('Neon scores the recorded verbatim words and retries grading without a second transcription', async t => {
+  const { educatorScorer, keyStorage } = await import('../src/lib/gemini/client')
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', { configurable:true,
+    value:{ getItem:(name: string) => name === keyStorage ? 'fake-secret' : null } })
+  t.after(()=>{
+    if (original) Object.defineProperty(globalThis, 'localStorage', original)
+    else Reflect.deleteProperty(globalThis, 'localStorage')
+  })
+  const question = getExam('flyers',6).turns[0]
+  const text = 'Um, in my picture the dolphin swim past.'
+  const spoken = {...answer(question.id, ''),input:'voice' as const}
+  const clip = new Blob(['RIFF....WAVE','w'.repeat(100)],{type:'audio/wav'})
+  const scorer = educatorScorer('browser','gemini-4-neon')
+  const signal = new AbortController().signal
+  const calls: string[] = []
+  let first = true
+  const feedback = {
+    sounds:'The last sound in past is quiet.', stress:'You stress dolphin.',
+    intonation:'Your voice falls on past.', rhythm:'You link the words swim past.',
+    issues:[{skill:'final',word:'past',advice:'Let the last consonant close the word.'}],
+  }
+  t.mock.method(globalThis,'fetch',async (url: string, init: RequestInit)=>{
+    const body = JSON.parse(String(init?.body))
+    assert.equal(new Headers(init?.headers).get('x-goog-api-key'),'fake-secret')
+    calls.push(String(url).split('/').at(-1)!)
+    if (String(url).endsWith('/interactions')) {
+      assert.equal(body.model,'gemini-transcribe-1')
+      return Response.json({status:'completed',steps:[
+        {type:'model_output',content:[{type:'text',text,annotations:[
+          {type:'word_info',text:'Um',start_offset:'0s',end_offset:'0.25s'},
+        ]}]},
+      ]})
+    }
+    const parts = body.contents[0].parts
+    assert.equal(JSON.parse(parts[0].text).tasks[0].transcript,text)
+    assert.equal(parts[2].inlineData.data,btoa(await clip.text()))
+    if (first) {
+      first=false
+      return new Response(null,{status:429})
+    }
+    const mark = body.generationConfig.responseSchema.properties.criteria ? {
+      audible:true,turnScores:[3],pronunciation:feedback,
+      criteria:rules.flyers.criteria.map(name=>({
+        name,index:0,score:3,quote:'dolphin',note:'You named the dolphin.',advice:'Stress the action swim.',
+      })),
+    } : {
+      audible:true,transcript:text,quote:'dolphin',score:3,strength:'You named the animal.',
+      advice:['Try adding an s to swim.'],pronunciation:{...feedback,score:3},
+    }
+    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[
+      {thought:true,text:'excluded'},{text:JSON.stringify(mark)},
+    ]}}]})
+  })
+  const run = ()=>scorer.turn('flyers','exam',spoken,clip,signal)
+  await assert.rejects(run(),/quota/)
+  const turn = await run()
+  assert.equal(turn.said,text)
+  assert.equal(turn.pronunciation?.score,3)
+  assert.equal(turn.transcription?.words[0].end,0.25)
+  const alternative = scorer.withModel('gemini-helium')
+  const switched = await alternative.turn('flyers','exam',spoken,clip,signal)
+  assert.equal(switched.scoringModel,'gemini-helium')
+  assert.equal(switched.said,text)
+  const report = await scorer.session('flyers','exam',[{...spoken,text}],[clip],signal)
+  assert.equal(report.scoringModel,'gemini-4-neon')
+  assert.equal(report.pronunciation?.issues[0].skill,'final')
+  assert.deepEqual(calls,['interactions','gemini-4-neon:generateContent','gemini-4-neon:generateContent',
+    'gemini-helium:generateContent','gemini-4-neon:generateContent'])
+})
