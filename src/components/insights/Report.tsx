@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Lightbulb, Printer, Shield, Sparkles, Star } from 'lucide-react'
 import { drillHref, findDrill, nextDrill } from '@/lib/drills'
 import { bankRows, pickScenario, scenarioHref, selectionTitle } from '@/lib/qbank/catalog'
@@ -24,6 +24,7 @@ type Props = {
   archived?: boolean
   topic?: string
   professional?: boolean
+  completePractice?: (player: ReviewAudio) => ReactNode
   listenerControl?: (player: ReviewAudio) => ReactNode
 }
 
@@ -75,9 +76,10 @@ function LearnerReport(props: Props) {
 }
 
 function ReportContent({
-  session, recordings = {}, topic, archived = false, onFinish, listenerControl, professional, player, profile,
+  session, recordings = {}, topic, archived = false, onFinish, listenerControl, completePractice, professional, player, profile,
 }: Props & { player: ReviewAudio; profile?: Profile }) {
   const { level, evaluation: result } = session
+  const listener = useRef<HTMLDivElement>(null)
   const exam = getExam(level, session.set)
   const flyers = level === 'flyers'
   const park = session.variant === 'today'
@@ -88,6 +90,12 @@ function ReportContent({
   const evidence = { self: 'Self-review', human: 'Partner review', local: 'Local check', ai: 'AI review' }
   const reviewTypes = new Set(observed.map(o => evidence[o.evidence]))
   const drill = findDrill(session.drillId)
+  const quick = !professional && !park && session.mode === 'practice' && !!(drill || session.part)
+  const accepted = new Map(reviews.map(review => [review.turnId, review]))
+  const scored = [...accepted.values()].filter(review => review.score !== null).length
+  const manualOnly = quick && result.score === null && observed.some(o => o.evidence === 'self' || o.evidence === 'human')
+  const retryHref = '/exam/' + rules[level].slug + '?' + (drill ? 'drill=' + drill.id :
+    session.scenarioIds ? 'scenario=' + session.scenarioIds[0] : 'part=' + session.part + '&set=' + session.set)
   const next = profile && session.scenarioIds && session.part
     ? pickScenario(bankRows.filter(row => row.level === level && row.part === session.part),profile.seenScenarios)
     : undefined
@@ -110,22 +118,41 @@ function ReportContent({
       <section className={css.panel + ' ' + css.result}>
         <div>
           <p className={css.kicker}>{labels[level]} · {sessionLabel(session)}</p>
-          <h1>{profile ? archived ? profile.name + '’s report' : 'Well done, ' + profile.name + '!' : 'Speaking report'}</h1>
+          <h1>{!profile || quick ? 'Speaking report' : archived ? profile.name + '’s report' : 'Well done, ' + profile.name + '!'}</h1>
           <p>{!park && <>{selectionTitle(session.scenarioIds) ?? drill?.topic ?? exam.title} · </>}{dateLabel(session.date)}</p>
           {session.seconds > 0 && <p>{duration(session.seconds)} of speaking</p>}
-          <ScoringBadge review={result} professional={professional}/>
+          {manualOnly ? <p><strong>{[...reviewTypes].join(' · ')}</strong></p> : <ScoringBadge review={result} professional={professional}/>}
           {result.listener && <p>Listener-rated pronunciation</p>}
         </div>
-        <div className={css.award}>
+        <div className={css.award} role="status">
           {result.score === null ? (
             <><Star size={50} aria-hidden fill="var(--gold)" strokeWidth={1.5} />Session complete</>
           ) : (
             <><Awards flyers={flyers} score={result.score}/>{scoreLabel(session)}
               <span className={css.estimate}>Practice estimate</span></>
           )}
+          {quick && accepted.size > 0 && <span className={css.estimate}>
+            {scored} of {accepted.size} {accepted.size === 1 ? 'answer' : 'answers'} scored
+          </span>}
         </div>
+        {quick && listenerControl && !result.listener && <button type="button" className={css.textLink}
+          onClick={() => {
+            const control = listener.current?.querySelector('details')
+            if (!control) return
+            control.open = true
+            control.querySelector('summary')?.focus()
+            control.scrollIntoView({block: 'start'})
+          }}>Ask a grown-up to rate pronunciation <ArrowRight size={18} aria-hidden/></button>}
       </section>
 
+      {completePractice && <section className={css.panel + ' ' + css.noPrint}>{completePractice(player)}</section>}
+      {manualOnly && archived && <section className={css.panel}>
+        <h2>Get a score next time</h2>
+        <p>This check saved your progress without the words you said. Try the same task with speech recognition or type your answers for a score.</p>
+        <div className={css.actions}>
+          <Link className="primary" href={retryHref}>Try this activity again <ArrowRight size={18} aria-hidden/></Link>
+        </div>
+      </section>}
       <div className={css.pair}>
         <section className={css.panel}>
           <h2><Sparkles aria-hidden color="var(--green)" />{professional ? 'Strengths' : 'Superpowers'}</h2>
@@ -214,7 +241,7 @@ function ReportContent({
               {example && <ModelExample player={player} example={example}
                 label={(flyers ? '5-shield model' : 'Band 5 model') + (index >= 0 ? ' · Turn ' + (index + 1) : '')}/>}
               {!professional && name === 'Pronunciation' && <>
-                {listenerControl?.(player)}
+                {listenerControl && <div ref={listener}>{listenerControl(player)}</div>}
                 <PronunciationLibrary key={result.listener?.skill} focus={result.listener?.skill}/>
               </>}
             </article>

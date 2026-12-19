@@ -13,7 +13,7 @@
 }
 .listener form p { color: var(--ink); margin: 0; }
 .listener label { font-weight: 800; }
-.listener select {
+.listener select, .complete textarea, .complete select {
   width: 100%;
   background: var(--paper);
   color: var(--ink);
@@ -21,6 +21,15 @@
   border-radius: .75rem;
   padding: .45rem;
 }
+.complete form, .complete label {
+  display: grid;
+  gap: .65rem;
+  grid-template-columns: minmax(0, 1fr);
+  font-weight: 800;
+}
+.complete label, .complete .buttons { margin-top: .8rem; }
+.complete textarea { resize: vertical; font-weight: 600; }
+.complete select { min-height: 48px; }
 .buttons, .options { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
 .options label { display: grid; gap: .3rem; min-width: 0; flex: 1 1 15rem; }
 .check {

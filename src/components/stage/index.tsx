@@ -126,8 +126,8 @@ function Preflight({ session }: Props) {
         <h1>{check ? 'Let’s check your mic' : voice ? 'Your mic is ready!' : 'Ready to begin?'}</h1>
         {notice && <p className="sp-note" role="alert">{notice}</p>}
         <p className="sp-instruction" role="status">
-          {input === 'text' ? 'Read each question and type your answer.'
-            : input === 'partner' ? 'Speak to a friend or grown-up. No microphone needed.'
+          {input === 'text' ? 'Type your answers for a score, tips and examples.'
+            : input === 'partner' ? 'Speak to a friend or grown-up for a listener check. Choose Type for a scored report.'
             : checked ? input === 'vad' ? 'Just speak when it’s your turn. I’ll listen.' : 'Hold the mic or space bar while you speak.'
             : 'Tap Check microphone. Wait for the volume bar, then speak.'}
         </p>
@@ -161,18 +161,23 @@ function Preflight({ session }: Props) {
           </label>
         )}
         {voice && !aiEnabled && supported && (
-          <label className="sp-opt-in">
+          <label className="sp-opt-in sp-score-option">
             <input type="checkbox" checked={browserSpeech} onChange={e => allowBrowser(e.target.checked)} />
-            <span><strong>Grown-ups only</strong> · Allow browser speech recognition this session. Audio may go to the browser’s speech service.</span>
+            <span><strong>Score my spoken answers</strong>
+              Grown-ups only · Allow browser speech recognition this session. Audio may go to the browser’s speech service.</span>
           </label>
         )}
+        {voice && !aiEnabled && <p className="sp-scoring-note" role="status">
+          {browserEnabled ? 'We’ll score the words your browser recognises. You can type any it misses.'
+            : <>{!supported && 'Speech recognition is unavailable. '}For a private score, listen back and type what you said after each recording.</>}
+        </p>}
         <button className="primary sp-start-action" onClick={check ? () => session.check() : begin}>
           {check ? <><Mic /> Check microphone</> : <>{mode === 'exam' ? 'Start exam' : 'Start practice'} <ArrowRight /></>}
         </button>
         {voice && <TestMyMic onReady={() => session.acceptMicTest()}/>}
         <div className="sp-privacy">
           {input === 'partner' || input === 'text' ? <span>Your microphone will stay off.</span> :
-            <span>{!aiEnabled && !browserEnabled && (supported ? 'Listen back and check your answer. ' : 'Speech recognition is unavailable here. You can listen back or type. ')}Recordings stay in memory until you leave.</span>}
+            <span>Recordings stay in memory until you leave.</span>}
           {!configured && <details>
             <summary>About online AI <CircleHelp size={16} aria-hidden /></summary>
             For live AI conversation, a grown-up can set <code>OPENAI_API_KEY</code> in the server’s <code>.env.local</code> file and restart the app. You can practise here without a key.
@@ -316,10 +321,29 @@ function Take({ blob }: { blob: Blob }) {
 }
 
 function Review({ session }: Props) {
-  const { take, turn } = session.snapshot()
+  const { take, turn, draft } = session.snapshot()
   const [reviewer, setReviewer] = useState<'self' | 'human'>(take ? 'self' : 'human')
-  const [transcribe, setTranscribe] = useState(false)
-  if (transcribe) return <AnswerBox session={session} />
+  const practice = session.props.mode === 'practice'
+  const [manual, setManual] = useState(!practice)
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = panel.current
+    if (node && node.getBoundingClientRect().bottom > window.innerHeight) node.scrollIntoView({block: 'nearest'})
+  }, [take, manual])
+  if (take && !manual) return (
+    <div className="sp-review" ref={panel}>
+      <div className="sp-row"><Take blob={take} /></div>
+      <p>{practice ? 'Add your words for a score' : 'Add your words to the report'}</p>
+      <span>There’s no transcript yet. Listen back and type exactly what you said.</span>
+      <AnswerBox session={session} scoring={practice} />
+      <div className="sp-row">
+        <button type="button" className="secondary" onClick={() => session.retry()}>
+          <RotateCcw size={18} aria-hidden/> Try again
+        </button>
+        {!draft.trim() && <button type="button" className="sp-quiet" onClick={() => setManual(true)}>Self-review without a score</button>}
+      </div>
+    </div>
+  )
   const question = turn.visual?.kind === 'card' && turn.visual.asking ? 'Did you ask for the missing detail?'
     : turn.visual?.kind === 'difference' ? 'Did you explain what changed?'
     : turn.phase === 'comparison' ? 'Did you compare the two pictures?'
@@ -330,8 +354,9 @@ function Review({ session }: Props) {
     : turn.visual?.kind === 'story' ? 'Did you tell this part of the story?'
     : 'Was your answer clear to the listener?'
   return (
-    <div className="sp-review">
+    <div className="sp-review" ref={panel}>
       {take && <div className="sp-row"><Take blob={take} /></div>}
+      {take && <p>Self-review records your progress without a language score.</p>}
       <label>Checked by
         <select value={reviewer} onChange={e => setReviewer(e.target.value === 'self' ? 'self' : 'human')}>
           <option value="self">Me · Self-review</option>
@@ -345,12 +370,12 @@ function Review({ session }: Props) {
         <button className="sp-quiet" onClick={() => session.review(reviewer, 'again')}>Practise later</button>
         <button className="sp-quiet" onClick={() => session.review(reviewer, 'unsure')}>Not sure</button>
       </div>
-      {take && <button className="sp-quiet" onClick={() => setTranscribe(true)}>Type what I said</button>}
+      {take && <button className="sp-quiet" onClick={() => setManual(false)}>Type what I said for a score</button>}
     </div>
   )
 }
 
-function AnswerBox({ session }: Props) {
+function AnswerBox({ session, scoring }: Props & { scoring?: boolean }) {
   const { draft, take, phase, index } = session.snapshot()
   const field = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
@@ -359,10 +384,7 @@ function AnswerBox({ session }: Props) {
   const label = take ? 'Type what you said' : 'Type your answer'
   return (
     <>
-      {take && <div className="sp-row"><Take blob={take} /><button className="secondary" onClick={() => session.retry()}>
-        <RotateCcw size={19} /> Retry
-      </button></div>}
-      <form className="sp-answer" onSubmit={e => { e.preventDefault(); void session.submit() }}>
+      <form className={scoring ? 'sp-answer sp-score-answer' : 'sp-answer'} onSubmit={e => { e.preventDefault(); void session.submit() }}>
         <textarea aria-label={label} placeholder={label + '…'} ref={field} rows={2} maxLength={3000} value={draft}
           onChange={e => session.edit(e.target.value)}
           onKeyDown={e => {
@@ -371,7 +393,10 @@ function AnswerBox({ session }: Props) {
               void session.submit()
             }
           }} />
-        <button className="primary" aria-label="Send answer" disabled={!draft.trim()}><Send size={23} /></button>
+        <button className="primary" aria-label={scoring ? undefined : 'Send answer'} disabled={!draft.trim()}>
+          {scoring && (session.snapshot().turn.visual?.kind === 'story' ? 'Add to my story' : 'Score my answer')}
+          <Send size={scoring ? 19 : 23} aria-hidden />
+        </button>
       </form>
     </>
   )

@@ -55,8 +55,13 @@ export const coaching = {
   reverse: 'Try the contrast from the other direction. Start with “In your picture” and then say what changes in yours.',
   phrase: 'The short contrast works. Try adding the subject from the picture to make a whole sentence.',
   missing: 'Keep the question focused on one missing fact. Listen for the reply before asking about another box.',
+  opening: 'Look at the first two pictures. Say what changes in the second one.',
   role: 'Name the person who acts next. Explain how their action changes the story.',
   sequence: 'Begin with “Then” or “After that” and say who did what in this picture.',
+  endingScene: 'Tell your listener how the story ends. You could start with “Finally”.',
+  action: 'Name someone or something in the picture. Add a verb to say what they do.',
+  storyDetail: 'Choose one action from the picture. Add a detail about where or how it happens.',
+  retell: 'Try telling two pictures together. Pause briefly between the two events.',
   peer: 'Pick up one of the other speaker’s points and give one short reason for your own view.',
   explain: 'Connect the comparison to the question. Point out one visible clue for each inference.',
   inference: 'Explain the comparison with “might” and point out a visible clue that supports it.',
@@ -101,6 +106,25 @@ export function safeArchiveAdvice(text: string) {
   if (permitted.has(text)) return true
   const word = text.match(/^Listen for “([^”]+)”/)?.[1]
   return Boolean(word && targets.has(word) && text === audioTip(word))
+}
+
+// A self-check gives us the task, but no words to assess. Offer one
+// exercise from the authored prompt without claiming a mistake or success.
+export function untranscribedAdvice(turn: Turn): string {
+  const picture = turn.visual
+  if (picture?.kind === 'story') {
+    if (picture.active === picture.panels.length) return coaching.endingScene
+    return picture.active === 2 ? coaching.opening : coaching.role
+  }
+  if (picture?.kind === 'difference') return coaching.position
+  if (picture?.kind === 'card') return picture.asking ? coaching.missing : coaching.direct
+  if (turn.phase === 'response' || turn.phase === 'comment') return coaching.peer
+  if (turn.phase === 'comparison') return picture?.kind === 'selection' ? coaching.select : coaching.compare
+  if (turn.phase === 'description' || picture?.kind === 'photo') return coaching.continuous
+  if (turn.phase === 'decision') return coaching.decision
+  if (turn.phase === 'longTurn') return coaching.argument
+  if (turn.role === 'partner' || turn.phase === 'discussion') return coaching.invite
+  return coaching.direct
 }
 
 const infinitives: Record<string, string> = {
@@ -179,10 +203,15 @@ export type Detail = {
 export function taskAdvice(level: Level, row: Detail) {
   const { turn, text, matched, develops, compares, engages, asks, sentence } = row
   const picture = turn.visual
+  if (picture?.kind === 'story') {
+    if (row.limitedContext) return untranscribedAdvice(turn)
+    if (/\b(then|next|after|finally|suddenly|at the end)\b/i.test(text)) return coaching.retell
+    if (!sentence && !row.modelAnswer) return untranscribedAdvice(turn)
+    return picture.active === picture.panels.length ? coaching.endingScene : coaching.sequence
+  }
   if (row.modelAnswer) {
     if (picture?.kind === 'card') return picture.asking ? coaching.modelQuestion : coaching.swap
     if (picture?.kind === 'difference') return coaching.contrast
-    if (picture?.kind === 'story') return coaching.role
     return level === 'flyers' || level === 'key' ? coaching.extend : coaching.paraphrase
   }
   if (picture?.kind === 'difference') {
@@ -213,11 +242,6 @@ export function taskAdvice(level: Level, row: Detail) {
     }
     if (picture.asking) return coaching.missing
     return coaching.swap
-  }
-  if (picture?.kind === 'story') {
-    return /\b(then|next|after|finally|suddenly)\b/i.test(text)
-      ? coaching.role
-      : coaching.sequence
   }
   if (turn.phase === 'response' || turn.phase === 'comment')
     return coaching.peer
@@ -274,7 +298,7 @@ export function highlight(row: Detail) {
   const term = row.topic.find(value => value.length >= 3 && snippet.toLowerCase().includes(value.toLowerCase()))
   if (term) return 'You used “' + term + '” in ' + quote
   if (row.compares) return 'You brought two ideas together in ' + quote
-  if (row.engages) return 'You included the other speaker in ' + quote
+  if (row.engages && row.turn.visual?.kind !== 'story') return 'You included the other speaker in ' + quote
   const word = row.text.match(link)?.[0]
   if (word) return 'You used “' + word + '” to link ideas in ' + quote
   if (row.sentence) return 'Your sentence includes a verb in ' + quote

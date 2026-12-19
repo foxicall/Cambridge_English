@@ -2,10 +2,11 @@ import test from 'node:test'
 import { strict as assert } from 'node:assert'
 import { scoreHistory } from '../src/components/insights/history'
 import { drills } from '../src/lib/drills'
-import { getExam, mockTurns } from '../src/lib/exam'
+import { getExam, mockTurns, quickTurns } from '../src/lib/exam'
 import { addSession, archivedSession, backupSchema, initialBackup } from '../src/lib/progress'
 import { bankRows } from '../src/lib/qbank/catalog'
 import { loadScenarios } from '../src/lib/qbank/load'
+import { retellPrompt } from '../src/lib/retell'
 import { levels, rules } from '../src/lib/rules'
 import { localEvaluation } from '../src/lib/scoring/local'
 import type { Level, Session, Turn } from '../src/lib/types'
@@ -108,4 +109,63 @@ test('an adaptive question saves only the wording choice and resolves the exact 
     assert.equal(JSON.stringify(saved).includes(prompt), false)
     assert.equal(archivedSession(saved).evaluation.turns![0].prompt, prompt)
   }
+})
+
+function legacyPractice(level: Level, turns: Turn[]): Session {
+  const session = attempt(level, [])
+  delete session.evaluation.turns
+  session.observations = turns.map(turn => ({
+    turnId: turn.id, part: turn.part, evidence: 'self', outcome: 'Independent',
+  }))
+  return session
+}
+
+test('legacy Flyers self-reviews recover all three story prompts, examples and tips without inventing scores', () => {
+  const exam = getExam('flyers', 1)
+  const story = quickTurns(exam, 3)
+  const session = legacyPractice('flyers', story)
+  session.part = 3
+  const extra = mockTurns(exam).find(t => t.part === 3 && !story.some(s => s.id === t.id))!
+  const first = session.observations![0]
+  Object.assign(first, {prompt: 'Untrusted text', example: 'Untrusted text', score: 5, said: 'Untrusted text'})
+  session.observations!.push({...first, turnId: extra.id}, {...first, turnId: 'flyers-2-3-1'})
+  const saved = restored(session)
+  const report = archivedSession(saved).evaluation
+  assert.equal(saved.evaluation.turns, undefined)
+  assert.ok(!JSON.stringify(saved).includes(story[0].model))
+  assert.equal(report.score, null)
+  assert.ok(report.criteria.every(c => c.score === null && !c.evidence))
+  assert.deepEqual(report.turns?.map(t => [t.prompt, t.example]), story.map(t => [t.prompt, t.model]))
+  assert.ok(report.turns!.every(t => t.score === null && !t.said && !t.strength && t.advice.length))
+  assert.ok(report.tips.length > 0)
+  assert.doesNotMatch(JSON.stringify(report), /Untrusted text|partner|What do you think/i)
+})
+
+test('legacy manual reviews resolve drills, retell wording and loaded practice scenarios only', async () => {
+  const drill = drills.find(t => t.level === 'key')!
+  const old = legacyPractice('key', [drill])
+  old.variant = 'drill'
+  old.drillId = drill.id
+  old.evaluation.turns = []
+  old.observations![0].evidence = 'human'
+  assert.equal(archivedSession(restored(old)).evaluation.turns?.[0].example, drill.model)
+
+  const row = bankRows.find(r => r.level === 'flyers' && r.part === 3)!
+  const [scenario] = await loadScenarios('flyers', [row.id])
+  const session = legacyPractice('flyers', scenario.turns)
+  session.part = row.part
+  session.scenarioIds = [row.id]
+  session.variant = 'retell'
+  const report = archivedSession(restored(session)).evaluation
+  assert.deepEqual(report.turns?.map(t => t.prompt), scenario.turns.map(retellPrompt))
+})
+
+test('legacy recovery leaves mocks, the park, assessed sessions and automatic observations alone', () => {
+  const old = legacyPractice('flyers', quickTurns(getExam('flyers', 1), 1))
+  const excluded: Session[] = [
+    {...old, mode:'exam'}, {...old, variant:'today'},
+    {...old, evaluation:{...old.evaluation, score:3}},
+    {...old, observations:old.observations!.map(o => ({...o, evidence:'local'}))},
+  ]
+  for (const session of excluded) assert.equal(archivedSession(restored(session)).evaluation.turns, undefined)
 })

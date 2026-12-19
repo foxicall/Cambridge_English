@@ -3,13 +3,14 @@ import { findDrill, drills } from './drills'
 import { findTurn, getExam, mockTurns, quickTurns, setCounts, setNumbers, partNames } from './exam'
 import { retellPrompt } from './retell'
 import { pronunciationSkills } from './pronunciation'
+import { untranscribedAdvice } from './scoring/feedback'
 import { describeListenerRating } from './scoring/listener'
 import { safeArchiveAdvice } from './scoring/local'
 import bankWords from '../data/bank-words.json'
 import { levels, rules } from './rules'
 export { levels, levelNames } from './rules'
 import { z } from 'zod'
-import type { Level, Preferences, Profile, Session } from './types'
+import type { Level, Preferences, Profile, Session, Turn, TurnReview } from './types'
 
 export const avatars = ['fox', 'bear', 'panda', 'rabbit', 'cat', 'owl'] as const
 export const storageKey = 'speakup.v1'
@@ -118,12 +119,33 @@ const sessionSchema = z.object({
     }
   })
 
+// Early practice reports kept only observations. Use their IDs to show the
+// original tasks without inferring language scores from a self-check.
+function legacyPracticeReviews(session: Session, quick: Turn[]): TurnReview[] {
+  const {mode, variant, evaluation, observations, scenarioIds, drillId, level, set, part} = session
+  if (mode !== 'practice' || variant === 'today' || evaluation.turns?.length ||
+      evaluation.score !== null || !observations?.length) return []
+  const paper = scenarioIds || drillId ? undefined : part ? quick : getExam(level, set).turns
+  return observations.flatMap(observation => {
+    const {turnId, evidence} = observation
+    if ((evidence !== 'self' && evidence !== 'human') || !belongsToSession(session, observation)) return []
+    const turn = paper ? paper.find(t => t.id === turnId) : findTurn(turnId)
+    if (!turn || turn.part !== observation.part || (scenarioIds && /-exam-\d+$/.test(turnId))) return []
+    return [{
+      turnId, part: turn.part, score: null, source: 'local', strength: '',
+      prompt: variant === 'retell' ? retellPrompt(turn) : turn.prompt,
+      example: turn.model, advice: [untranscribedAdvice(turn)],
+    }]
+  })
+}
+
 // Resolve references only when a report opens. In particular, even when a
 // learner repeats a model word for word, its text never enters local storage.
 export function archivedSession(session: Session): Session {
   const {level, set, part, evaluation} = session
   const quick = part && !session.scenarioIds ? quickTurns(getExam(level, set), part) : []
-  const turns = evaluation.turns?.map(review => {
+  const recovered = legacyPracticeReviews(session, quick)
+  const turns = recovered.length ? recovered : evaluation.turns?.map(review => {
     const turn = quick.find(t => t.id === review.turnId) ?? findTurn(review.turnId)
     if (!turn) return review
     const {wording} = review as z.output<typeof turnSchema>
@@ -135,7 +157,10 @@ export function archivedSession(session: Session): Session {
   const criteria = evaluation.criteria.map(c => ({
     ...c, example: turns?.find(t => t.turnId === c.turnId)?.example,
   }))
-  return {...session, evaluation: describeListenerRating({...evaluation, turns, criteria})}
+  const tips = recovered.length
+    ? [...new Set(recovered.flatMap(turn => turn.advice))].slice(0, 2)
+    : evaluation.tips
+  return {...session, evaluation: describeListenerRating({...evaluation, turns, criteria, tips})}
 }
 
 export const parkSchema = z.object({
@@ -170,22 +195,26 @@ export function initialBackup(level: Level): Backup {
   }
 }
 
-export function addSession(profile: Profile, session: Session): Profile {
-  if (profile.sessions.some(s => s.id === session.id)) return profile
-  const summary = sessionSchema.parse(session)
-  const { evaluation } = summary
+function mergeWords(profile: Profile, {evaluation}: Session) {
   const words = new Map(profile.words.map(w => [w.toLowerCase(), w]))
   for (const word of [...evaluation.suggestions, ...evaluation.vocabulary]) {
     if (word.trim()) words.set(word.trim().toLowerCase(), word.trim())
   }
-  return {...profile, park:session.variant === 'today' ? undefined : profile.park, words: [...words.values()], sessions: [summary, ...profile.sessions]}
+  return [...words.values()]
 }
 
-// A listener can revise the report that is still open. Apply the same
-// privacy filter as initial save, without duplicating a session or its words.
-export function updateListenerReport(profile: Profile, session: Session): Profile {
+export function addSession(profile: Profile, session: Session): Profile {
+  if (profile.sessions.some(s => s.id === session.id)) return profile
   const summary = sessionSchema.parse(session)
-  return {...profile, sessions: profile.sessions.map(item => item.id === summary.id ? summary : item)}
+  return {...profile, park:session.variant === 'today' ? undefined : profile.park, words: mergeWords(profile, summary), sessions: [summary, ...profile.sessions]}
+}
+
+// A listener can add a transcript or rate pronunciation in the open
+// report. Keep one session and apply the original privacy filter.
+export function updateListenerReport(profile: Profile, session: Session): Profile {
+  if (!profile.sessions.some(s => s.id === session.id)) return profile
+  const summary = sessionSchema.parse(session)
+  return {...profile, words: mergeWords(profile, summary), sessions: profile.sessions.map(item => item.id === summary.id ? summary : item)}
 }
 
 // Count calendar days in the learner's time zone, including daylight saving changes.

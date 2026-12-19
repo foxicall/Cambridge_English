@@ -113,7 +113,9 @@ test('late permission and quiet speech get a full check, then hands-free records
     return new Int16Array(bytes, 44).some(sample => Math.abs(sample) > 20)
   })
   expect(audible).toBe(true)
-  await expect(button('Yes')).toBeVisible()
+  await expect(page.getByRole('textbox', {name:'Type what you said'})).toBeVisible()
+  await expect(button('Self-review without a score')).toBeVisible()
+  await expect(button('Yes')).toHaveCount(0)
 })
 
 test('park detects silence, explains how to retry and waits for sound', async ({ page }) => {

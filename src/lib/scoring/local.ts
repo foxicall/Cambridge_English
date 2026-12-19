@@ -2,7 +2,7 @@ import { findTurn } from '@/lib/exam'
 import { retellPrompt } from '@/lib/retell'
 import type { Answer, Criterion, Evaluation, Level, Mode, Outcome, Turn, TurnReview } from '@/lib/types'
 import { repair, upgrade } from './recast'
-import { checkForm, coaching, highlight, linkAdvice, pronunciationAdvice, taskAdvice } from './feedback'
+import { checkForm, coaching, highlight, linkAdvice, pronunciationAdvice, taskAdvice, untranscribedAdvice } from './feedback'
 export { safeArchiveAdvice } from './feedback'
 import {
   average, criterionNames, practiceAverage, unobservedGlobal, unobservedPronunciation, wholePerformance,
@@ -319,6 +319,14 @@ function analyse(level: Level, answer: Answer) {
       ? answer.prompt : turn?.prompt ?? 'Speaking practice',
     example: turn?.model ?? 'Could you repeat the question, please?',
   }
+  if (turn && answer.input === 'voice' && !answer.text.trim()) {
+    const review: TurnReview = {
+      ...base, score: null,
+      strength: 'There’s no transcript for this turn. Compare your answer with the example.',
+      advice: [untranscribedAdvice(turn)],
+    }
+    return { review, untranscribed: turn }
+  }
   if (!turn || !safeForReview(answer.text)) {
     const privateAnswer = unsuitable.test(answer.text) || privateDetail.test(answer.text)
     const review: TurnReview = {
@@ -332,7 +340,7 @@ function analyse(level: Level, answer: Answer) {
   const scores = marks(level, row)
   const score = average(level, criterionNames(level).map(name => scores[name] ?? null))
   const task = taskAdvice(level, row)
-  const advice = turn.expected ? [row.form?.advice ?? task] :
+  const advice = turn.expected || turn.visual?.kind === 'story' ? [row.form?.advice ?? task] :
     row.modelAnswer ? [task] : [...new Set([row.form?.advice ?? task, row.form ? task : linkAdvice(row)])]
   const improved = row.modelAnswer ? undefined : row.form?.better ?? upgrade(turn, row.text, row.matched)
   const better = improved && improved.length <= 400 && safeForReview(improved) &&
@@ -350,12 +358,27 @@ export function localTurn(level: Level, answer: Answer): TurnReview {
 
 type Sample = { row: Row; review: TurnReview; scores: Record<string, number> }
 
-function criterion(level: Level, name: string, samples: Sample[], turns: TurnReview[]): Criterion {
+function criterion(level: Level, name: string, samples: Sample[], first?: ReturnType<typeof analyse>): Criterion {
   if (!samples.length) {
-    const first = turns[0]
+    const untranscribed = first?.untranscribed
+    if (untranscribed) {
+      const reference = { turnId: untranscribed.id, example: untranscribed.model }
+      if (name === 'Pronunciation') return {
+        name, score: null, ...reference, note: 'A grown-up can rate how clear your words sound after listening.',
+        advice: pronunciationAdvice(untranscribed),
+      }
+      if (name === 'Global Achievement') return { ...unobservedGlobal(), ...reference, advice: coaching.whole }
+      return {
+        name, score: null, ...reference,
+        note: 'A language score needs the words you said. Try speech recognition or type your answer.',
+        advice: untranscribed.visual?.kind === 'story' && name === 'Vocabulary & Grammar'
+          ? coaching.action : untranscribedAdvice(untranscribed),
+      }
+    }
+    const review = first?.review
     return {
       name, score: null, note: 'No clear answer was available for this skill.',
-      advice: first?.advice[0] ?? coaching.retry, ...(first && { turnId: first.turnId, example: first.example }),
+      advice: review?.advice[0] ?? coaching.retry, ...(review && { turnId: review.turnId, example: review.example }),
     }
   }
   const grammar = name.includes('Grammar') || name === 'Grammatical Resource'
@@ -377,6 +400,20 @@ function criterion(level: Level, name: string, samples: Sample[], turns: TurnRev
   }
   const score = average(level, samples.map(item => item.scores[name]))
   const task = taskAdvice(level, row)
+  if (row.turn.visual?.kind === 'story') {
+    if (interaction) return {
+      name, score, ...reference,
+      note: row.anchored || row.modelAnswer ? 'You included a detail from this part of the story.'
+        : 'Help your listener follow the story by naming something in this picture.',
+      advice: task,
+    }
+    return {
+      name, score, ...reference,
+      note: row.form ? 'Check the verb in this part of the story.' :
+        row.sentence || row.modelAnswer ? 'You used a verb to describe the picture.' : 'Try telling this part in one sentence.',
+      advice: row.form?.advice ?? (row.sentence || row.modelAnswer ? coaching.storyDetail : coaching.action),
+    }
+  }
   if (interaction) return {
     name, score, ...reference,
     note: row.turn.expected ? row.matched ? 'You supplied the detail this turn needed.' : 'The task asks for a different detail.' :
@@ -410,14 +447,17 @@ export function localEvaluation(level: Level, answers: Answer[]): Evaluation {
   const results = answers.map(answer => analyse(level, answer))
   const turns = results.map(result => result.review)
   const samples = results.filter((result): result is Sample => Boolean(result.row))
-  const criteria = criterionNames(level).map(name => criterion(level, name, samples, turns))
+  const criteria = criterionNames(level).map(name => criterion(level, name, samples, results[0]))
   const parts = [...new Set(turns.map(turn => turn.part))].map(part => ({
     part, score: average(level, turns.filter(turn => turn.part === part).map(turn => turn.score)),
   }))
   const vocabulary = [...new Set(samples.flatMap(sample => sample.row.topic))]
     .filter(word => !functionWords.has(word)).slice(0, 8)
   const strengths = samples.slice(0, 2).map(sample => sample.review.strength)
-  const tips = [...new Set(turns.flatMap(turn => turn.advice))].slice(0, 2)
+  // When only some recordings have words, lead with feedback on the
+  // answers we could actually assess. Every turn keeps its own exercise.
+  const tipSources = samples.length ? samples.map(sample => sample.review) : turns
+  const tips = [...new Set(tipSources.flatMap(turn => turn.advice))].slice(0, 2)
   if (!tips.length) tips.push(coaching.retry)
   const upgrades = turns.flatMap(({ turnId, said, better }) => said && better ? [{ turnId, said, better }] : []).slice(0, 5)
   return {

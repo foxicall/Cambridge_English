@@ -113,6 +113,16 @@
 }
 .sp-opt-in input, .sp-extra input { width: 23px; height: 23px; flex-shrink: 0; accent-color: var(--blue) }
 .sp-opt-in strong { font-weight: 900 }
+.sp-score-option {
+  padding: 12px 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin-bottom: 8px;
+}
+.sp-score-option strong { display: block; color: var(--blue); font-size: 1.1rem }
+.sp-score-option:has(:checked) { border-color: var(--blue) }
+.sp-scoring-note { margin: 0 0 14px; font-weight: 700; color: var(--muted); }
 .sp .sp-start-action { width: 100%; min-height: 60px; font-size: 1.2rem }
 .sp .sp-privacy { font-weight: 650; font-size: 1rem; color: var(--muted); margin-top: 14px }
 .sp-privacy summary { color: var(--blue); list-style: none; font-weight: 850; gap: 6px }
@@ -211,6 +221,9 @@
 }
 .sp-answer textarea::placeholder { color: var(--muted) }
 .sp-answer .primary { min-width: 56px; min-height: 56px; padding: 0; }
+.sp-score-answer { flex-direction: column; margin-inline: auto; max-width: 32rem }
+.sp-score-answer .primary { width: 100%; padding: 8px 12px }
+.sp-review > span { color: var(--muted); font-weight: 650 }
 .sp-actions { gap: 4px 14px; margin-top: 8px; }
 .sp-actions button, .sp-quiet {
   background: none;

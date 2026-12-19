@@ -49,7 +49,8 @@ export default function TurnAccordion({ reviews, level, archived, professional, 
                 onClick={() => toggle(index)} aria-controls={contentId}>
                 <span className={css.turnPrompt}>
                   <span className={css.turnMeta}>
-                    Part {review.part} · Turn {index + 1} · {professional ? scoringLabel(review) : review.source === 'ai' ? 'AI review' : 'Local check'}
+                    Part {review.part} · Turn {index + 1} · {professional ? scoringLabel(review) :
+                      review.score === null ? 'Practice' : review.source === 'ai' ? 'AI review' : 'Local check'}
                   </span>
                   {review.prompt}
                 </span>
