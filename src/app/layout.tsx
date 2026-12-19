@@ -6,6 +6,8 @@ import {configured} from '@/lib/server/http'
 import './globals.css'
 
 export const metadata: Metadata = {
+  manifest: '/manifest.webmanifest',
+  icons: {apple: '/speakup-192.png'},
   title: 'SpeakUp · Cambridge English speaking practice',
   description: 'Practise speaking English with pictures, stories and a friendly partner. Independent practice for A2 Flyers, A2 Key, B1 Preliminary and B2 First for Schools.',
 }

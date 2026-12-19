@@ -29,6 +29,20 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url())
   }
   await page.goto(base)
+  const manifestUrl = await page.locator('link[rel=manifest]').evaluate(link => link.href)
+  assert.equal(manifestUrl, base + 'manifest.webmanifest')
+  const manifest = await (await page.request.get(manifestUrl)).json()
+  assert.equal(new URL(manifest.start_url, manifestUrl).href, base)
+  assert.equal(new URL(manifest.scope, manifestUrl).href, base)
+  for (const icon of manifest.icons) {
+    const size = await page.evaluate(async src => {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      return image.width + 'x' + image.height
+    }, new URL(icon.src, manifestUrl).href)
+    assert.equal(size, icon.sizes)
+  }
   await button('Start speaking').waitFor()
   assert.equal(await page.evaluate(() => document.baseURI), base)
   assert.ok(await page.locator('header img').first().evaluate(image => image.naturalWidth > 0))

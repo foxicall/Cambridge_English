@@ -44,14 +44,20 @@ The routes are `/`, `/practice`, `/progress`, `/vocabulary`, `/exam/flyers`, `/e
 
 Hosting is separate from pushing the repository. Each origin has separate browser storage. Export a backup before moving from a preview to a permanent URL.
 
-### Static GitHub Pages option
+### GitHub Pages
+
+[Open SpeakUp](https://foxicall.github.io/Cambridge_English/). In **Settings → Pages**, use **GitHub Actions** as the source. The [Pages workflow](.github/workflows/pages.yml) builds and publishes the static site on pushes to `main`. You can also run it manually from **Actions → Publish SpeakUp to GitHub Pages**. Only the contents of `dist/` are uploaded.
+
+To refresh a home-screen installation, finish the current exercise, close the app and reopen it. Saved progress stays in the same browser on the same site. When moving from a private preview to Pages, export the progress backup from **My progress** and import it on the new site. Avoid clearing site data.
+
+To check the site locally before publishing, run these commands.
 
 ```sh
 npm run build:static
 node tests/static.mjs
 ```
 
-Publish the contents of `dist/` as a GitHub Pages artifact under `/Cambridge_English/`. This Vite build shares the React lessons and uses hash routes, for example `/Cambridge_English/#/exam/ket`. It offers local recording, optional browser recognition, self-checks, typed practice, partner practice and reports. The static site has no API or credentials. Changing the repository path requires updating the Vite base and HTML base together.
+This Vite build shares the React lessons and uses hash routes, for example `/Cambridge_English/#/exam/ket`. It offers local recording, optional browser recognition, self-checks, typed practice, partner practice and reports. The static site has no API or credentials. Changing the repository path requires updating the Vite base and HTML base together.
 
 ## Privacy and voice
 

@@ -5,7 +5,7 @@ This report describes the four-level speaking tutor. It records checks against t
 ## What ran
 
 - `npm run lint`, `npm run typecheck`, `npm test` (58 tests), `npm run build` and `npm run test:e2e` (43 tests) passed. The production dependency audit found no known vulnerabilities.
-- `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test.
+- `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test. The start URL and scope in the web app manifest resolved to the repository path and both home-screen icons decoded at their declared sizes.
 - Headless Chromium completed all 26 mocks with typed inputs. It checked HTTP and console errors on home, practice, progress, vocabulary, Flyers, KET, PET and FCE. The API tests checked missing configuration and intercepted provider responses. The server returned a configuration flag and a controlled 503 for a valid session request without a key.
 - The production server listened on all IPv4 interfaces on port 3000. Both localhost and the machine's network address returned HTTP 200.
 - The only repository specification in `docs/` was [SPEAKING_TUTOR.md](docs/SPEAKING_TUTOR.md). Its park transfer activity, mock format, evidence rules, optional sources, interaction design, local privacy, habit recommendations and static build are mapped below. The timed Flyers mock uses the handbook’s five panels and five questions. Full practice has four panels and eight personal questions. Quick practice uses four panels. A worked card example precedes five facts per role.
@@ -90,6 +90,7 @@ Output of `git ls-files` for this release.
 
 ```text
 .env.example
+.github/workflows/pages.yml
 .gitignore
 AGENTS.md
 README.md
@@ -108,10 +109,13 @@ playwright.config.ts
 postcss.config.mjs
 public/adventures.webp
 public/first.webp
+public/manifest.webmanifest
 public/mark.svg
 public/painting.webp
 public/picnic.webp
 public/robot.webp
+public/speakup-192.png
+public/speakup-512.png
 public/speech/00662276c96e.bin
 public/speech/018268a96e9e.bin
 public/speech/02f896c39037.bin
