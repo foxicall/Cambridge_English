@@ -105,7 +105,8 @@ function Preflight({ session }: Props) {
   const topic = findDrill(drill?.id)?.topic
   const aiEnabled = configured && online && input !== 'partner'
   const browserEnabled = voice && !aiEnabled && supported && browserSpeech
-  const begin = () => session.start(aiEnabled, preferences.speed, preferences.captions, browserEnabled)
+  const privateMock = mode === 'exam' && voice && !aiEnabled && !browserEnabled
+  const begin = () => session.start(aiEnabled, preferences.speed, preferences.captions, browserEnabled, privateMock)
   if (phase === 'checking') return (
     <section className="sp-start sp-panel">
       <MicCheck listening={status === 'listening'} cancel={() => session.cancelCheck()} />
@@ -164,17 +165,22 @@ function Preflight({ session }: Props) {
         {voice && !aiEnabled && supported && (
           <label className="sp-opt-in sp-score-option">
             <input type="checkbox" checked={browserSpeech} onChange={e => allowBrowser(e.target.checked)} />
-            <span><strong>Score my spoken answers</strong>
+            <span><strong>{mode === 'exam' ? 'Use browser speech recognition' : 'Score my spoken answers'}</strong>
               Grown-ups only · Allow browser speech recognition this session. Audio may go to the browser’s speech service.</span>
           </label>
         )}
         {voice && !aiEnabled && <p className="sp-scoring-note" role="status">
-          {browserEnabled ? 'We’ll score the words your browser recognises. You can type any it misses.'
+          {privateMock ? <><strong>For grown-ups</strong> · Start with on-device scoring to transcribe the recordings after the exam.
+            Audio stays here. The first download is about 45 MB.</>
+            : browserEnabled ? 'We’ll score the words your browser recognises. You can type any it misses.'
             : <>For a private score, choose <strong>Transcribe on device</strong> after recording or type your words.</>}
         </p>}
         <button className="primary sp-start-action" onClick={check ? () => session.check() : begin}>
-          {check ? <><Mic /> Check microphone</> : <>{mode === 'exam' ? 'Start exam' : 'Start practice'} <ArrowRight /></>}
+          {check ? <><Mic /> Check microphone</> :
+            <>{privateMock ? 'Start exam and score on device' : mode === 'exam' ? 'Start exam' : 'Start practice'} <ArrowRight /></>}
         </button>
+        {privateMock && checked && <button className="sp-quiet" type="button"
+          onClick={() => session.start(false, preferences.speed, preferences.captions)}>Record for self-review only</button>}
         {voice && <TestMyMic onReady={() => session.acceptMicTest()}/>}
         <div className="sp-privacy">
           {input === 'partner' || input === 'text' ? <span>Your microphone will stay off.</span> :
@@ -325,12 +331,22 @@ function Review({ session }: Props) {
   const { take, turn, draft } = session.snapshot()
   const [reviewer, setReviewer] = useState<'self' | 'human'>(take ? 'self' : 'human')
   const practice = session.props.mode === 'practice'
-  const [manual, setManual] = useState(!practice)
+  const [manual, setManual] = useState(!practice && !session.scoringOnDevice)
   const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const node = panel.current
     if (node && node.getBoundingClientRect().bottom > window.innerHeight) node.scrollIntoView({block: 'nearest'})
   }, [take, manual])
+  if (take && session.scoringOnDevice && turn.visual?.kind === 'card' && turn.visual.asking) return (
+    <div className="sp-review" ref={panel}>
+      <p>Did you ask for the missing detail?</p>
+      <div className="sp-row">
+        <button className="primary" onClick={() => session.review('self', 'yes')}>Yes <Check size={19} /></button>
+        <button className="secondary" onClick={() => session.retry()}>Try again</button>
+        <button className="sp-quiet" onClick={() => session.review('self', 'unsure')}>Move on</button>
+      </div>
+    </div>
+  )
   if (take && !manual) return (
     <div className="sp-review" ref={panel}>
       <div className="sp-row"><Take blob={take} /></div>
@@ -497,7 +513,7 @@ function Controls({ session }: Props) {
       )}
       {(input === 'vad' || input === 'ptt') && (
         <div className="sp-source">
-          <span role="status">{providers[provider]}</span>
+          <span role="status">{session.scoringOnDevice ? 'On-device scoring after the exam' : providers[provider]}</span>
           {phase === 'turn' && (voice === 'recording' || voice === 'listening') && <Meter />}
         </div>
       )}

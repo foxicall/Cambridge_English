@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { getExam } from '../src/lib/exam'
+import { getExam, mockTurns } from '../src/lib/exam'
 import { rules } from '../src/lib/rules'
 import { storageKey } from '../src/lib/progress'
 
@@ -115,6 +115,48 @@ test('a complete KET mock changes roles and keeps coaching hidden', async ({ pag
     await typeAnswer(page, turn.model)
   }
   await expect(button(page, 'Print report')).toBeVisible()
+})
+
+test('a failed speech pack keeps the other 24 mock answers scored and the missing take editable', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await microphone(page)
+  await page.route('**/recognition/*.tar.gz', route => route.fulfill({status:503, body:''}))
+  await open(page, 'flyers?mode=exam&set=6')
+  await button(page, 'Hold to talk').click()
+  await button(page, 'Check microphone').click()
+  await button(page, 'Start exam and score on device').click()
+  await button(page, 'Hold to talk').focus()
+  await page.keyboard.down('Space')
+  await button(page, 'Release to send').waitFor()
+  await page.waitForTimeout(450)
+  await page.keyboard.up('Space')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
+  await button(page, 'Type instead').click()
+  const turns = mockTurns(getExam('flyers',6))
+  for (const turn of turns.slice(1)) {
+    await typeAnswer(page, turn.model)
+    if (turn.visual?.kind === 'card' && turn.visual.asking) await button(page, 'Next').click()
+  }
+  await expect(page.getByText('24 of 25 answers scored')).toBeVisible()
+  await expect(page.getByText(/speech pack couldn’t finish/)).toBeVisible()
+  await expect(button(page, 'Score remaining recordings')).toBeVisible()
+  await page.getByText('Check my answers', {exact:true}).click()
+  await expect(button(page, 'Play answer 1')).toBeVisible()
+  const field = page.getByLabel('What did you say?')
+  await field.fill('A shark is swimming past.')
+  await button(page, 'Score this answer').click()
+  await expect(page.getByText('25 of 25 answers scored')).toBeVisible()
+  const first = page.locator('[data-turn-review="1"]')
+  await expect(first).toContainText('2 shields')
+  await field.fill(turns[0].model)
+  await button(page, 'Update score').click()
+  await expect(first).toContainText('5 shields')
+  await noOverflow(page)
+  const saved = await page.evaluate(key => localStorage.getItem(key)!, storageKey)
+  expect(saved).not.toContain(turns[0].model)
+  const history = JSON.parse(saved).profiles[0].sessions
+  expect(history).toHaveLength(1)
+  expect(history[0].evaluation.turns[0].score).toBe(5)
 })
 
 test('partner review works after microphone denial without any AI requests', async ({ page }) => {

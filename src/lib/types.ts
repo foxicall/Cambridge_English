@@ -37,6 +37,8 @@ export type TurnReview = {
   example: string
   better?: string
   recordingKey?: string
+  // In-memory only. A blank recording can be transcribed, a redacted answer cannot.
+  needsTranscript?: boolean
   archiveAdvice?: string[]
 }
 export type Criterion = {

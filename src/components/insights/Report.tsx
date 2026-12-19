@@ -24,6 +24,7 @@ type Props = {
   archived?: boolean
   topic?: string
   professional?: boolean
+  archiveRecovery?: ReactNode
   completePractice?: (player: ReviewAudio) => ReactNode
   listenerControl?: (player: ReviewAudio) => ReactNode
 }
@@ -76,7 +77,7 @@ function LearnerReport(props: Props) {
 }
 
 function ReportContent({
-  session, recordings = {}, topic, archived = false, onFinish, listenerControl, completePractice, professional, player, profile,
+  session, recordings = {}, topic, archived = false, onFinish, listenerControl, completePractice, archiveRecovery, professional, player, profile,
 }: Props & { player: ReviewAudio; profile?: Profile }) {
   const { level, evaluation: result } = session
   const listener = useRef<HTMLDivElement>(null)
@@ -91,11 +92,15 @@ function ReportContent({
   const reviewTypes = new Set(observed.map(o => evidence[o.evidence]))
   const drill = findDrill(session.drillId)
   const quick = !professional && !park && session.mode === 'practice' && !!(drill || session.part)
+  const mock = !professional && session.mode === 'exam'
+  const showCoverage = quick || mock
   const accepted = new Map(reviews.map(review => [review.turnId, review]))
   const scored = [...accepted.values()].filter(review => review.score !== null).length
-  const manualOnly = quick && result.score === null && observed.some(o => o.evidence === 'self' || o.evidence === 'human')
+  const manualOnly = showCoverage && result.score === null && observed.some(o => o.evidence === 'self' || o.evidence === 'human')
+  const total = accepted.size || (mock ? observed.length : 0)
   const retryHref = '/exam/' + rules[level].slug + '?' + (drill ? 'drill=' + drill.id :
-    session.scenarioIds ? 'scenario=' + session.scenarioIds[0] : 'part=' + session.part + '&set=' + session.set)
+    session.scenarioIds ? (session.part ? 'scenario=' : 'paper=') + session.scenarioIds.join(',') :
+    (session.part ? 'part=' + session.part + '&' : '') + 'set=' + session.set) + (mock ? '&mode=exam' : '')
   const next = profile && session.scenarioIds && session.part
     ? pickScenario(bankRows.filter(row => row.level === level && row.part === session.part),profile.seenScenarios)
     : undefined
@@ -118,26 +123,27 @@ function ReportContent({
       <section className={css.panel + ' ' + css.result}>
         <div>
           <p className={css.kicker}>{labels[level]} · {sessionLabel(session)}</p>
-          <h1>{!profile || quick ? 'Speaking report' : archived ? profile.name + '’s report' : 'Well done, ' + profile.name + '!'}</h1>
+          <h1>{!profile || showCoverage ? 'Speaking report' : archived ? profile.name + '’s report' : 'Well done, ' + profile.name + '!'}</h1>
           <p>{!park && <>{selectionTitle(session.scenarioIds) ?? drill?.topic ?? exam.title} · </>}{dateLabel(session.date)}</p>
           {session.seconds > 0 && <p>{duration(session.seconds)} of speaking</p>}
-          {manualOnly ? <p><strong>{[...reviewTypes].join(' · ')}</strong></p> : <ScoringBadge review={result} professional={professional}/>}
+          {manualOnly ? <p><strong>{[...reviewTypes].join(' · ')}</strong></p> :
+            (!mock || result.score !== null) && <ScoringBadge review={result} professional={professional}/>}
           {result.listener && <p>Listener-rated pronunciation</p>}
         </div>
         <div className={css.award} role="status">
-          {quick && result.score === null ? (
+          {showCoverage && result.score === null ? (
             <span>{completePractice ? 'Add your words for a score' : 'No language score yet'}</span>
           ) : result.score === null ? (
             <><Star size={50} aria-hidden fill="var(--gold)" strokeWidth={1.5} />Session complete</>
           ) : (
             <><Awards flyers={flyers} score={result.score}/>{scoreLabel(session)}
-              <span className={css.estimate}>Practice estimate</span></>
+              <span className={css.estimate}>{showCoverage && scored < total ? 'Partial estimate' : 'Practice estimate'}</span></>
           )}
-          {quick && accepted.size > 0 && <span className={css.estimate}>
-            {scored} of {accepted.size} {accepted.size === 1 ? 'answer' : 'answers'} scored
+          {showCoverage && total > 0 && <span className={css.estimate}>
+            {scored} of {total} {total === 1 ? 'answer' : 'answers'} scored
           </span>}
         </div>
-        {quick && listenerControl && !result.listener && <button type="button" className={css.textLink}
+        {showCoverage && listenerControl && !result.listener && (!mock || result.score !== null) && <button type="button" className={css.textLink}
           onClick={() => {
             const control = listener.current?.querySelector('details')
             if (!control) return
@@ -148,13 +154,13 @@ function ReportContent({
       </section>
 
       {completePractice && <section className={css.panel + ' ' + css.noPrint}>{completePractice(player)}</section>}
-      {manualOnly && archived && <section className={css.panel}>
+      {archiveRecovery ?? ((manualOnly || (mock && result.score === null)) && archived && <section className={css.panel}>
         <h2>Get a score next time</h2>
         <p>This check saved your progress without the words you said. Try the same task with speech recognition or type your answers for a score.</p>
         <div className={css.actions}>
           <Link className="primary" href={retryHref}>Try this activity again <ArrowRight size={18} aria-hidden/></Link>
         </div>
-      </section>}
+      </section>)}
       <div className={css.pair}>
         <section className={css.panel}>
           <h2><Sparkles aria-hidden color="var(--green)" />{professional ? 'Strengths' : 'Superpowers'}</h2>

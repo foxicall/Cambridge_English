@@ -21,6 +21,18 @@ The [speaking rules and sample videos](docs/cambridge-speaking-exam-rules.md) gi
 
 ## Scores and reports
 
+### Spoken mock exam
+
+Open [Underwater discoveries · A2 Flyers set 6](https://foxicall.github.io/Cambridge_English/?v=mock-scoring#/exam/flyers?mode=exam&set=6). Choose **Hands-free** or **Hold to talk**, leave browser recognition off and check the microphone. A grown-up can choose **Start exam and score on device**. The first use downloads about 45 MB, so Wi-Fi helps. Answer each prompt. When you ask the examiner for a fact in Part 2, confirm you asked before the examiner gives the reply. Feedback stays hidden until the end.
+
+The microphone turns off after the final answer. Keep the page open while the speech pack checks each recording. The report shows **On-Device Estimate**, shields or a band, and the number of answers scored. **Check my answers** lets you replay a take, correct any misheard words and update the score. A grown-up can listen and rate pronunciation separately. Scores in **My progress** update in the same session. No audio or transcript goes into the backup.
+
+**Stop and review** keeps any finished transcripts for the open report. If a download fails or you chose **Record for self-review only**, use **Score all recordings** or **Score remaining recordings** before leaving. You can also type the exact words under **Check my answers**. A partial estimate covers only answers with usable words. Speaking time and self-checks alone cannot earn shields.
+
+If an older unscored mock is still open, keep that tab open. In another tab of the same browser, open [My progress](https://foxicall.github.io/Cambridge_English/?v=mock-scoring#/progress) and select the matching numbered mock under **Session history**. On eligible old reports, a grown-up can open **Add my answers** and enter the exact words heard under **All my recordings** in the original tab. Check all available answers before saving once. The browser cannot recover recordings after the original report closes.
+
+### Quick practice
+
 Try the [A2 Flyers School drill](https://foxicall.github.io/Cambridge_English/?v=local-speech#/exam/flyers?drill=flyers-drill-1&topic=School). For a private score, leave **Score my spoken answers** off. Check your microphone, start practice and record your answer. Choose **Transcribe on device**, check the words against the recording, correct any mistakes and tap **Score my answer**. **See my report** shows the **On-Device Estimate**, shields or band, feedback and a model answer. You can also type your answer without downloading anything.
 
 The first private transcription downloads about 45 MB from the same site. Use Wi-Fi if possible. [Vosk and its small US English model](public/recognition/NOTICE.txt) run in a worker. The browser can cache the model in IndexedDB. This step keeps the recording on the device. Transcription can miss words, particularly with different accents, children's voices or background noise. On devices with limited memory or storage, you can cancel, play the recording and type what you said.
@@ -132,6 +144,7 @@ npm run build:static
 node tests/static.mjs
 node tests/static-update.mjs
 node tests/static-drill.mjs
+node tests/static-mock.mjs
 node tests/educator-static.mjs
 ```
 

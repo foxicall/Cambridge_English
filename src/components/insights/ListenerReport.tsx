@@ -4,13 +4,14 @@ import { CheckCircle2, Headphones, Square } from 'lucide-react'
 import { useId, useState, type ComponentProps } from 'react'
 import { pronunciationSkills, skillLabels, type PronunciationSkill } from '@/lib/pronunciation'
 import { rules } from '@/lib/rules'
-import { addPracticeWords, missingRecordings } from '@/lib/scoring/completePractice'
+import { addMockWords, addPracticeWords, editableRecordings, missingRecordings } from '@/lib/scoring/completePractice'
 import { describeListenerRating, listeningSamples, withListenerRating, type ListenerRating, type Sample } from '@/lib/scoring/listener'
 import { useStore } from '@/lib/store'
 import type { Level } from '@/lib/types'
 import type { ReviewAudio } from './useReviewAudio'
 import { Playback } from './Playback'
 import DeviceTranscript from '@/components/DeviceTranscript'
+import { MockCorrections, MockGrading } from './MockScoring'
 import Report from './Report'
 import css from './listener.module.css'
 
@@ -152,10 +153,12 @@ function AddWords({ missing, player, score }: {
   </div>
 }
 
-export default function ListenerReport(props: ComponentProps<typeof Report>) {
+export default function ListenerReport({scoreOnDevice = false, ...props}: ComponentProps<typeof Report> & {scoreOnDevice?: boolean}) {
   const { profile, saveListenerReport } = useStore()
   const { recordings = {} } = props
   const [session, revise] = useState(props.session)
+  const [grading, grade] = useState(scoreOnDevice)
+  const [issue, explain] = useState<'failed' | 'cancelled' | 'unclear'>()
   const spoken = session.evaluation.criteria.find(item => item.name === 'Pronunciation')
   const samples = listeningSamples(session, recordings)
   if (!samples.length || spoken?.score !== null) return <Report {...props}/>
@@ -167,15 +170,28 @@ export default function ListenerReport(props: ComponentProps<typeof Report>) {
     ? withListenerRating(base, value, listeningSamples(base, recordings)[0]) : base
   const result = mark(rating)
   const missing = missingRecordings(session, recordings)
+  const editable = editableRecordings(session, recordings)
+  function update(updated?: typeof session) {
+    if (!updated) return false
+    revise(updated)
+    saveListenerReport(mark(rating, updated))
+    window.scrollTo(0, 0)
+    return true
+  }
+  if (grading && session.mode === 'exam' && missing.length) {
+    return <MockGrading missing={missing} onFinish={(texts, reason) => {
+      update(addMockWords(session, recordings, texts, 'recogniser'))
+      explain(reason ?? 'unclear')
+      grade(false)
+    }}/>
+  }
   return <Report {...props} session={{...result, evaluation: describeListenerRating(result.evaluation)}}
-    completePractice={missing.length ? player => <AddWords player={player} missing={missing} score={(index, text) => {
-      const updated = addPracticeWords(session, recordings, index, text)
-      if (!updated) return false
-      revise(updated)
-      saveListenerReport(mark(rating, updated))
-      window.scrollTo(0, 0)
-      return true
-    }}/> : undefined}
+    completePractice={editable.length ? player => <MockCorrections
+      player={player} session={session} recordings={editable} pending={missing} issue={issue}
+      retry={() => { grade(true); window.scrollTo(0, 0) }}
+      save={(index, text) => update(addMockWords(session, recordings, new Map([[index, text]])))}
+    /> : missing.length ? player => <AddWords player={player} missing={missing}
+      score={(index, text) => update(addPracticeWords(session, recordings, index, text))}/> : undefined}
     listenerControl={player => <ListenerForm {...{player, samples, rating}} level={session.level}
       save={value => saveListenerReport(mark(value))}/>}/>
 }

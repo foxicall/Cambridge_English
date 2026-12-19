@@ -16,7 +16,7 @@ export interface ExamProps {
   scenarios?: Scenario[]
   onScenarioStart?: (id:string)=>void
   onDrillStart?: () => void
-  onComplete: (session: Session, recordings: Record<string, Blob>) => void
+  onComplete: (session: Session, recordings: Record<string, Blob>, scoreOnDevice: boolean) => void
 }
 export type Input = 'vad' | 'ptt' | 'text' | 'partner'
 type Phase = 'ready' | 'checking' | 'connecting' | 'turn' | 'review' | 'marking' | 'feedback' | 'grading'
@@ -113,6 +113,7 @@ export class SpeakingSession {
   private revealUntil = 0
   private online = false
   private browserSpeech = false
+  private deviceScoring = false
   private recognisedAt = 0
   private speed = 1
   private response = ''
@@ -164,6 +165,7 @@ export class SpeakingSession {
   get started() {
     return this.view.phase !== 'ready' && this.view.phase !== 'checking'
   }
+  get scoringOnDevice() { return this.deviceScoring }
   get timeLeft() {
     const { turn, elapsed } = this.view
     const limit = turn.phaseSeconds ?? durations[this.props.level][turn.part - 1]
@@ -245,7 +247,13 @@ export class SpeakingSession {
         this.takeSeconds = seconds
         this.set({ take: blob, childCaption: '', voice: 'idle' })
         if (text.trim()) void this.submit(text, true)
-        else this.set({ phase: 'review', captions: true })
+        else if (this.deviceScoring) {
+          // Wait until the end to recognise the recordings. On the exchange
+          // card, check that the learner asked before giving the hidden fact.
+          const picture = this.view.turn.visual
+          if (picture?.kind === 'card' && picture.asking) this.set({ phase: 'review' })
+          else this.deferRecording()
+        } else this.set({ phase: 'review', captions: true })
       },
       onFallback: message => {
         if (this.engine !== engine) return
@@ -300,11 +308,12 @@ export class SpeakingSession {
     this.set({ phase: 'ready', notice: '', voice: 'idle' })
   }
 
-  async start(online: boolean, speed: number, captions: boolean, browserSpeech = false) {
+  async start(online: boolean, speed: number, captions: boolean, browserSpeech = false, scoreOnDevice = false) {
     if (this.view.phase !== 'ready') return
     if (this.checks.signal.aborted) this.checks = new AbortController()
     this.online = online && this.view.input !== 'partner'
     this.browserSpeech = !this.online && browserSpeech
+    this.deviceScoring = scoreOnDevice && !this.online && !this.browserSpeech && this.props.mode === 'exam'
     this.speed = speed
     this.set({ captions: captions || this.props.mode === 'practice' || this.view.input === 'text' })
     await this.connect()
@@ -533,7 +542,8 @@ export class SpeakingSession {
     const recordingKey = take ? turn.id + '-take-' + this.attempts.length : undefined
     if (recordingKey && take) this.recordings[recordingKey] = take
     const attempt: Attempt = {
-      review: { ...localTurn(level, answer), recordingKey },
+      review: { ...localTurn(level, answer), recordingKey,
+        ...(recordingKey && !answer.text.trim() && { needsTranscript: true }) },
       picture: turn.visual?.kind === 'story' ? turn.visual.active : undefined,
     }
     this.attempts.push(attempt)
@@ -569,12 +579,21 @@ export class SpeakingSession {
   }
   setFeedbackBusy = (busy: boolean) => { this.feedbackBusy = busy }
 
+  private deferRecording() {
+    this.pending = this.untranscribed()
+    this.addAttempt(this.pending)
+    this.advance()
+  }
+
   review(evidence: 'self' | 'human', result: 'yes' | 'again' | 'unsure') {
     const { phase, turn } = this.view
     if (phase !== 'review' || this.view.paused) return
     const outcome = result === 'unsure' ? 'Unobserved' : result === 'again' ? 'Try again'
       : this.helped ? 'With a hint' : 'Independent'
-    this.manual = { turnId: turn.id, part: turn.part, evidence, outcome }
+    // Confirming that a question was asked does not mark it correct.
+    if (!(this.deviceScoring && this.view.take)) {
+      this.manual = { turnId: turn.id, part: turn.part, evidence, outcome }
+    }
     this.pending = this.untranscribed()
     this.addAttempt(this.pending)
     if (result === 'yes' && turn.visual?.kind === 'card' && turn.visual.asking && turn.expected) {
@@ -752,7 +771,7 @@ export class SpeakingSession {
       observations: this.observations, variant: drill ? 'drill' : this.view.retell ? 'retell' : undefined,
       drillId: drill?.id, scenarioIds: this.props.scenarios?.map(item => item.id),
       seconds: Math.round(this.answers.reduce((sum, answer) => sum + answer.seconds, 0)),
-    }, this.recordings)
+    }, this.recordings, this.deviceScoring)
   }
 
   pause = () => {

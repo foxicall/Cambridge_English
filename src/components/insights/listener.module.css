@@ -30,6 +30,16 @@
 .complete label, .complete .buttons { margin-top: .8rem; }
 .complete textarea { resize: vertical; font-weight: 600; }
 .complete select { min-height: 48px; }
+.complete summary svg { display: inline; vertical-align: middle; margin: 0 .25rem; }
+.grading {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+  max-width: 34rem;
+  margin: 8vh auto;
+}
+.grading progress { width: 100%; accent-color: var(--blue); }
 .buttons, .options { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
 .options label { display: grid; gap: .3rem; min-width: 0; flex: 1 1 15rem; }
 .check {

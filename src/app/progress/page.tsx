@@ -12,6 +12,7 @@ import { selectionTitle } from '@/lib/qbank/catalog'
 import { getExam, partNames, setCounts } from '@/lib/exam'
 import { useSearchParams } from 'next/navigation'
 import Report from '@/components/insights/Report'
+import ArchivedMock, { archivedMockTurns } from '@/components/insights/ArchivedMock'
 import Resources from '@/components/insights/Resources'
 import SkillHistory from '@/components/SkillHistory'
 import { useStore } from '@/lib/store'
@@ -176,9 +177,11 @@ function ArchivedReport({session, online}: {session: Session; online: boolean}) 
   }, [level, scenarioIds])
 
   if (state === 'loading') return <main className={css.page} role="status">Finding your questions and examples…</main>
+  const turns = archivedMockTurns(session)
   return <>
     {state === 'offline' && <p role="alert" className="storage-notice">Your scores are here. Reconnect and reload to see the questions and examples.</p>}
-    <Report session={archivedSession(session)} online={online} archived />
+    <Report session={archivedSession(session)} online={online} archived
+      archiveRecovery={turns.length ? <ArchivedMock session={session} turns={turns}/> : undefined}/>
   </>
 }
 

@@ -76,7 +76,7 @@ test('report recovery only grades accepted manual recordings and preserves the o
     })),
   }
   assert.deepEqual(missingRecordings(session, clips).map(item => item.index), [1,3])
-  assert.deepEqual(missingRecordings({...session, mode: 'exam'}, clips), [])
+  assert.deepEqual(missingRecordings({...session, mode: 'exam'}, clips).map(item => item.index), [1,3])
   assert.deepEqual(missingRecordings(session, {}), [])
   assert.equal(addPracticeWords(session, clips, 0, first.model), undefined)
   assert.equal(addPracticeWords(session, clips, 1, 'silence'), undefined)
