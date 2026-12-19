@@ -10,6 +10,7 @@ import Progress from '@/app/progress/page'
 import Vocabulary from '@/app/vocabulary/page'
 import Exam from '@/components/Exam'
 import { useLocation } from './navigation'
+import UpdateNotice from './UpdateNotice'
 import Link from './Link'
 
 function Page() {
@@ -39,6 +40,7 @@ function Page() {
 createRoot(document.getElementById('root')!).render(
   <Provider configured={false} level="flyers">
     <Header />
+    <UpdateNotice />
     <Page />
   </Provider>,
 )

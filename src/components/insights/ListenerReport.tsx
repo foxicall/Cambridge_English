@@ -10,6 +10,7 @@ import { useStore } from '@/lib/store'
 import type { Level } from '@/lib/types'
 import type { ReviewAudio } from './useReviewAudio'
 import { Playback } from './Playback'
+import DeviceTranscript from '@/components/DeviceTranscript'
 import Report from './Report'
 import css from './listener.module.css'
 
@@ -129,6 +130,7 @@ function AddWords({ missing, player, score }: {
     <div className={css.buttons}>
       <Playback player={player} sound={current.sound} label={'Play answer ' + (current.index + 1)}/>
     </div>
+    {!draft.trim() && <DeviceTranscript key={current.index} take={current.sound} onText={edit}/>}
     <form onSubmit={event => {
       event.preventDefault()
       player.stop()
@@ -137,6 +139,7 @@ function AddWords({ missing, player, score }: {
       warn(false)
       choose(undefined)
     }}>
+      {draft.trim() && <span role="status">Check the words before scoring this answer.</span>}
       <label>What did you say?
         <textarea value={draft} rows={3} maxLength={3000} required onChange={event => {
           edit(event.target.value)

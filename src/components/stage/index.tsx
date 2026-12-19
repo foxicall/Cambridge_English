@@ -14,6 +14,7 @@ import { rules } from '@/lib/rules'
 import { supportsBrowserSpeech } from '@/lib/voice'
 import { useStore } from '@/lib/store'
 import { MicCheck, TestMyMic } from '@/components/MicCheck'
+import DeviceTranscript from '@/components/DeviceTranscript'
 import { SettingsButton } from '@/components/Header'
 import ExamVisual from '@/components/illustrations'
 import InstantFeedback from '@/components/insights/InstantFeedback'
@@ -169,7 +170,7 @@ function Preflight({ session }: Props) {
         )}
         {voice && !aiEnabled && <p className="sp-scoring-note" role="status">
           {browserEnabled ? 'We’ll score the words your browser recognises. You can type any it misses.'
-            : <>{!supported && 'Speech recognition is unavailable. '}For a private score, listen back and type what you said after each recording.</>}
+            : <>For a private score, choose <strong>Transcribe on device</strong> after recording or type your words.</>}
         </p>}
         <button className="primary sp-start-action" onClick={check ? () => session.check() : begin}>
           {check ? <><Mic /> Check microphone</> : <>{mode === 'exam' ? 'Start exam' : 'Start practice'} <ArrowRight /></>}
@@ -334,7 +335,9 @@ function Review({ session }: Props) {
     <div className="sp-review" ref={panel}>
       <div className="sp-row"><Take blob={take} /></div>
       <p>{practice ? 'Add your words for a score' : 'Add your words to the report'}</p>
-      <span>There’s no transcript yet. Listen back and type exactly what you said.</span>
+      {draft.trim() ? <span role="status">Check the words below. Correct anything you didn’t say before sending.</span>
+        : session.useOnlineSpeech ? <span>Listen back and type exactly what you said.</span>
+        : <DeviceTranscript take={take} onText={text => session.edit(text)}/>}
       <AnswerBox session={session} scoring={practice} />
       <div className="sp-row">
         <button type="button" className="secondary" onClick={() => session.retry()}>

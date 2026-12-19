@@ -76,6 +76,8 @@ details.panel[open] { padding-bottom: 1.5rem; }
   gap: .5rem;
 }
 .textLink:hover { text-decoration: underline; }
+.result .textLink { flex-wrap: nowrap; }
+.result .textLink svg { flex: none; }
 .panel .actions,
 .panel .textLink:not(.actions .textLink) { margin-top: 1rem; }
 .page .kicker {

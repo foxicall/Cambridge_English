@@ -125,7 +125,9 @@ function ReportContent({
           {result.listener && <p>Listener-rated pronunciation</p>}
         </div>
         <div className={css.award} role="status">
-          {result.score === null ? (
+          {quick && result.score === null ? (
+            <span>{completePractice ? 'Add your words for a score' : 'No language score yet'}</span>
+          ) : result.score === null ? (
             <><Star size={50} aria-hidden fill="var(--gold)" strokeWidth={1.5} />Session complete</>
           ) : (
             <><Awards flyers={flyers} score={result.score}/>{scoreLabel(session)}

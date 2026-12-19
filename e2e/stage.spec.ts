@@ -299,6 +299,10 @@ test('typing the words of a private take scores the answer and keeps its recordi
   await page.waitForTimeout(450)
   await page.keyboard.up('Space')
   const text = 'I would take maths outside because we could measure our garden in pairs.'
+  await page.route('**/recognition/*.tar.gz', route => route.fulfill({status: 503, body: ''}))
+  await button(page, 'Transcribe on device').click()
+  await expect(page.getByText(/couldn’t open the speech pack/)).toBeVisible()
+  await expect(button(page, 'Score my answer')).toBeDisabled()
   await page.getByRole('textbox',{name:'Type what you said'}).fill(text)
   await button(page, 'Score my answer').click()
   await checkFeedback(page, text, /Band [0-5]/)
@@ -357,6 +361,10 @@ test('a recording-only story can be completed from playback without losing a lis
     await button(page, 'Yes').click()
   }
   await expect(page.getByText('0 of 3 answers scored')).toBeVisible()
+  await expect(button(page, 'Transcribe on device')).toBeVisible()
+  await button(page, 'Transcribe on device').click()
+  await button(page, 'Cancel transcription').click()
+  await expect(button(page, 'Transcribe on device')).toBeVisible()
   await expect(page.locator('[data-turn-review]')).toHaveCount(3)
   await noOverflow(page)
   await button(page, 'Ask a grown-up to rate pronunciation').click()

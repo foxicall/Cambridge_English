@@ -21,9 +21,13 @@ The [speaking rules and sample videos](docs/cambridge-speaking-exam-rules.md) gi
 
 ## Scores and reports
 
-For a scored [A2 Flyers picture story](https://foxicall.github.io/Cambridge_English/#/exam/flyers?part=3&set=1), a grown-up can turn on **Score my spoken answers** before starting in a supported browser. The browser may send audio to its speech service. To keep the recording private, leave that option off and type the words you hear on playback. You can also choose **Type** at the start. Finish all three pictures, then select **See my report**.
+Try the [A2 Flyers School drill](https://foxicall.github.io/Cambridge_English/?v=local-speech#/exam/flyers?drill=flyers-drill-1&topic=School). For a private score, leave **Score my spoken answers** off. Check your microphone, start practice and record your answer. Choose **Transcribe on device**, check the words against the recording, correct any mistakes and tap **Score my answer**. **See my report** shows the **On-Device Estimate**, shields or band, feedback and a model answer. You can also type your answer without downloading anything.
 
-**Self-review without a score** records how independently you answered. If you choose it after recording, use **Complete your score** in the open on-device practice report. Play each recording, add the words you said and select **Score this answer**. The score, advice and examples update in that same session. A grown-up can rate pronunciation after listening. Once you leave, earlier recordings and transcripts cannot be restored. Older self-reviews show available task prompts, tips, model answers and a link to try the activity again.
+The first private transcription downloads about 45 MB from the same site. Use Wi-Fi if possible. [Vosk and its small US English model](public/recognition/NOTICE.txt) run in a worker. The browser can cache the model in IndexedDB. This step keeps the recording on the device. Transcription can miss words, particularly with different accents, children's voices or background noise. On devices with limited memory or storage, you can cancel, play the recording and type what you said.
+
+For the [A2 Flyers picture story](https://foxicall.github.io/Cambridge_English/#/exam/flyers?part=3&set=1), add the words for each picture and finish all three turns, then select **See my report**. In supported browsers a grown-up can turn on **Score my spoken answers** before starting for automatic recognition. The browser may send audio to its speech service.
+
+**Self-review without a score** records how independently you answered. If you choose it after recording, use **Complete your score** in the open on-device practice report. Play each recording, transcribe or type the words you said and select **Score this answer**. The score, advice and examples update in that same session. A grown-up can rate pronunciation after listening. Once you leave, earlier recordings and transcripts cannot be restored. Older self-reviews show available task prompts, tips, model answers and a link to try the activity again.
 
 Try [a Flyers picture task](https://foxicall.github.io/Cambridge_English/#/exam/flyers?part=1&set=1&mode=practice) or [a quick drill](https://foxicall.github.io/Cambridge_English/#/exam/flyers?drill=flyers-drill-1). Choose **Type** or allow recognition with a grown-up. Submit an answer to see the score, the words that helped you, a specific next step and an example. Choose **Hear example** for British English audio. **Try saying it** lets you record and replay a private imitation. To have another answer marked, choose **Try again**.
 
@@ -119,13 +123,15 @@ Hosting is separate from pushing the repository. Each origin has separate browse
 
 [Open SpeakUp](https://foxicall.github.io/Cambridge_English/). In **Settings → Pages**, use **GitHub Actions** as the source. The [Pages workflow](.github/workflows/pages.yml) builds and publishes the static site on pushes to `main`. You can also run it manually from **Actions → Publish SpeakUp to GitHub Pages**. Only the contents of `dist/` are uploaded.
 
-To refresh a home-screen installation, finish the current exercise, close the app and reopen it. Saved progress stays in the same browser on the same site. When moving from a private preview to Pages, export the progress backup from **My progress** and import it on the new site. Avoid clearing site data.
+To refresh a home-screen installation, finish the current exercise and tap **Update SpeakUp** when offered on Home, Quick practice or My progress. The app checks the published version when you return to a menu. It never refreshes an active lesson or report. For older installations without this button, open [a fresh copy](https://foxicall.github.io/Cambridge_English/?v=local-speech) in the same browser. Saved progress stays in that browser on the same site. When moving from a private preview to Pages, export the progress backup from **My progress** and import it on the new site. Avoid clearing site data.
 
 To check the site locally before publishing, run these commands.
 
 ```sh
 npm run build:static
 node tests/static.mjs
+node tests/static-update.mjs
+node tests/static-drill.mjs
 node tests/educator-static.mjs
 ```
 

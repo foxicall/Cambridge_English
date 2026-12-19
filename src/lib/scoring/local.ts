@@ -340,7 +340,7 @@ function analyse(level: Level, answer: Answer) {
   const scores = marks(level, row)
   const score = average(level, criterionNames(level).map(name => scores[name] ?? null))
   const task = taskAdvice(level, row)
-  const advice = turn.expected || turn.visual?.kind === 'story' ? [row.form?.advice ?? task] :
+  const advice = turn.expected || turn.visual?.kind === 'story' || (task === coaching.reason && row.links) ? [row.form?.advice ?? task] :
     row.modelAnswer ? [task] : [...new Set([row.form?.advice ?? task, row.form ? task : linkAdvice(row)])]
   const improved = row.modelAnswer ? undefined : row.form?.better ?? upgrade(turn, row.text, row.matched)
   const better = improved && improved.length <= 400 && safeForReview(improved) &&
@@ -392,7 +392,10 @@ function criterion(level: Level, name: string, samples: Sample[], first?: Return
   const reference = {
     turnId: review.turnId, evidence: row.text.slice(0, 130), example: review.example,
   }
-  if (name === 'Pronunciation') return { ...unobservedPronunciation(), ...reference, advice: pronunciationAdvice(row.turn) }
+  if (name === 'Pronunciation') return {
+    ...unobservedPronunciation(), ...reference, advice: pronunciationAdvice(row.turn),
+    note: 'This estimate checks the words you used. A grown-up can listen to you and rate how clear they sound.',
+  }
   if (name === 'Global Achievement') {
     const rows = samples.map(item => item.row)
     const whole = enoughEvidence(rows.map(item => item.answer)) ? globalMark(level, rows) : unobservedGlobal()
@@ -418,8 +421,11 @@ function criterion(level: Level, name: string, samples: Sample[], first?: Return
     name, score, ...reference,
     note: row.turn.expected ? row.matched ? 'You supplied the detail this turn needed.' : 'The task asks for a different detail.' :
       row.asks ? 'You gave the other speaker a chance to answer.' :
-      row.engages ? 'You referred to the other speaker’s view.' : 'Try to connect your reply more closely to the question.',
-    advice: row.modelAnswer || row.turn.expected || row.turn.visual || row.turn.role === 'partner' ? task : coaching.direct,
+      row.engages ? 'You referred to the other speaker’s view.' :
+      row.anchored || row.modelAnswer ? 'You included a detail that connects your answer to the question.' :
+      'Try to connect your reply more closely to the question.',
+    advice: row.modelAnswer || row.turn.expected || row.turn.visual || row.turn.role === 'partner' ? task :
+      row.anchored && row.sentence ? coaching.extend : coaching.direct,
   }
   if (name === 'Discourse Management') return {
     name, score, ...reference,

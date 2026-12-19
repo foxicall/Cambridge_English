@@ -1,6 +1,11 @@
 import { levelFromSlug, rules } from '@/lib/rules'
 import { useMemo, useSyncExternalStore } from 'react'
 
+// Hash links resolve against <base>. Keep the fresh document URL after
+// an update so the next tap cannot reload a cached copy of the old app.
+const base = document.querySelector('base')
+if (base && location.search) base.href = location.href.split('#')[0]
+
 // Hash routes survive reloads on static hosts without server rewrites.
 function subscribe(listener: () => void) {
   window.addEventListener('hashchange', listener)
