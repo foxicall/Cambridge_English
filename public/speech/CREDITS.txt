@@ -1,0 +1,16 @@
+British English practice clips
+
+These original exercise lines were synthesised locally with Piper 1.9.2,
+using the en_GB-alba-medium voice. The recordings were paced for young
+learners, encoded as MP3 and grouped for delivery. No child was recorded.
+
+Model card
+https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/alba/medium/MODEL_CARD
+
+Training corpus
+Cassia Valentini-Botinhao and Junichi Yamagishi (2019). Alba speech corpus.
+University of Edinburgh. https://doi.org/10.7488/ds/2506
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+The browser receives the generated speech clips only. The model, synthesiser
+and source recordings are not included.

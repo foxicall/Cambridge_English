@@ -1,0 +1,11 @@
+.park {max-width:690px;padding:24px 20px;margin:auto;text-align:center;outline:none;box-shadow:none}
+.park h1 {font-size:clamp(1.35rem,5vw,2rem)}
+.park p {color:var(--muted);font-size:1.06rem}
+.park h2 {font-size:1.35rem;margin:6px auto}
+.park-art {margin:16px auto;border-radius:22px;overflow:hidden;max-width:min(100%,65vh)}
+.park-art svg {width:100%;display:block}
+.park-row,.park-full {display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto}
+.park button:not(.primary,.secondary,.icon-btn),.park-full {display:inline-flex;gap:6px;align-items:center;color:var(--blue);font-weight:800;min-height:48px}
+.park input {max-width:100%;min-height:50px;border:1px solid var(--muted);border-radius:14px;padding:10px;background:var(--paper)}
+body:has(.park) .site-head {display:none}
+.park-art {width:100%;display:block;cursor:zoom-in}

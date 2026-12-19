@@ -1,0 +1,668 @@
+[
+  {
+    "title": "After-school clubs",
+    "interview": [
+      {
+        "prompt": "How do you usually get to school?",
+        "rephrase": "Tell me about your journey to school.",
+        "choice": "Do you walk or go by bus?",
+        "starters": [
+          "I usually …",
+          "On school days I …"
+        ],
+        "words": [
+          "walk",
+          "journey",
+          "bus"
+        ],
+        "model": "I usually walk to school with a friend.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What do you enjoy most about the school day?",
+        "rephrase": "Which part of the day do you like?",
+        "choice": "Do you like lessons or break time best?",
+        "starters": [
+          "The best part is …",
+          "I enjoy …"
+        ],
+        "words": [
+          "lesson",
+          "break",
+          "playground"
+        ],
+        "model": "The best part is break time because I meet my friends.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What do you usually do when you get home?",
+        "rephrase": "Tell me about your afternoon.",
+        "choice": "Do you have a snack or do your homework first?",
+        "starters": [
+          "When I get home, I …",
+          "First I …"
+        ],
+        "words": [
+          "snack",
+          "relax",
+          "homework"
+        ],
+        "model": "First I have a snack, and then I do my homework.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Who do you like spending your free time with?",
+        "rephrase": "Tell me who you like being with.",
+        "choice": "Do you like being with friends or family?",
+        "starters": [
+          "I like spending time with …",
+          "I usually meet …"
+        ],
+        "words": [
+          "cousins",
+          "friends",
+          "family"
+        ],
+        "model": "I like spending time with my cousins because they make me laugh.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What did you do with them last weekend?",
+        "rephrase": "Tell me one thing about last weekend.",
+        "choice": "Did you go out or stay at home?",
+        "starters": [
+          "Last weekend we …",
+          "On Saturday I …"
+        ],
+        "words": [
+          "went",
+          "visited",
+          "played"
+        ],
+        "model": "On Saturday we played a game of football in the park.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Tell me about something new you’d like to learn.",
+        "rephrase": "Which new skill sounds interesting to you?",
+        "choice": "Would you like to learn a sport or an instrument?",
+        "starters": [
+          "I’d like to learn …",
+          "It would be fun to …"
+        ],
+        "words": [
+          "learn",
+          "skill",
+          "practise"
+        ],
+        "model": "I’d like to learn the piano so I can play my favourite song.",
+        "role": "examiner"
+      }
+    ],
+    "items": [
+      "Science",
+      "Drama",
+      "Tennis",
+      "Art",
+      "Music"
+    ],
+    "discussion": [
+      {
+        "prompt": "Here are five after-school clubs. Which one looks interesting to you?",
+        "rephrase": "Choose a club and tell me why.",
+        "choice": "Would you prefer science or art?",
+        "starters": [
+          "I’d choose …",
+          "I think …"
+        ],
+        "words": [
+          "club",
+          "interesting",
+          "experiment"
+        ],
+        "model": "I’d choose science because I love doing experiments.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "I like drama because I love acting. What do you think of it?",
+        "rephrase": "How do you feel about acting on stage?",
+        "choice": "Would acting be fun or a bit scary?",
+        "starters": [
+          "I agree because …",
+          "I’m not sure because …"
+        ],
+        "words": [
+          "stage",
+          "acting",
+          "nervous"
+        ],
+        "model": "I’m not sure because I feel nervous on stage.",
+        "role": "partner"
+      },
+      {
+        "prompt": "Science sounds fun too. Ask me what I’d like to do there.",
+        "rephrase": "Find out what I want to try in science club.",
+        "choice": "Will you ask about experiments or making things?",
+        "starters": [
+          "What would you …",
+          "Would you like to …"
+        ],
+        "words": [
+          "try",
+          "experiment",
+          "make"
+        ],
+        "model": "What experiment would you like to try?",
+        "role": "partner"
+      },
+      {
+        "prompt": "I’d love to make a rocket. Would you prefer that or playing tennis?",
+        "rephrase": "Compare science and tennis.",
+        "choice": "Would you rather build something or play a sport?",
+        "starters": [
+          "I’d rather …",
+          "For me …"
+        ],
+        "words": [
+          "rocket",
+          "play",
+          "prefer"
+        ],
+        "model": "I’d rather play tennis because it keeps me fit.",
+        "role": "partner"
+      },
+      {
+        "prompt": "I’m not very sporty. How about art or music?",
+        "rephrase": "Which creative club sounds better?",
+        "choice": "Would you rather draw or sing?",
+        "starters": [
+          "I’d prefer …",
+          "What about …"
+        ],
+        "words": [
+          "creative",
+          "draw",
+          "sing"
+        ],
+        "model": "What about music? We could sing together.",
+        "role": "partner"
+      },
+      {
+        "prompt": "We can only join one club. Ask if I agree with your choice.",
+        "rephrase": "Suggest one club for us both.",
+        "choice": "Shall we pick drama or something else?",
+        "starters": [
+          "Shall we …",
+          "How about …"
+        ],
+        "words": [
+          "together",
+          "choose",
+          "agree"
+        ],
+        "model": "Shall we try science? We both want to make things.",
+        "role": "partner"
+      },
+      {
+        "prompt": "Is it better to try a new club with a friend or on your own? Why?",
+        "rephrase": "Tell me how you like to try new things.",
+        "choice": "Would you go alone or with someone?",
+        "starters": [
+          "I think it’s better to …",
+          "I’d go …"
+        ],
+        "words": [
+          "alone",
+          "friend",
+          "confident"
+        ],
+        "model": "I’d go with a friend because I’d feel more confident.",
+        "role": "examiner"
+      }
+    ]
+  },
+  {
+    "title": "A free Saturday",
+    "interview": [
+      {
+        "prompt": "What time do you usually get up at the weekend?",
+        "rephrase": "Tell me when your weekend starts.",
+        "choice": "Do you get up early or late?",
+        "starters": [
+          "I get up …",
+          "On Saturdays I …"
+        ],
+        "words": [
+          "early",
+          "late",
+          "morning"
+        ],
+        "model": "On Saturdays I usually get up at nine.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What’s your favourite thing to have for breakfast?",
+        "rephrase": "Tell me about a breakfast you enjoy.",
+        "choice": "Do you like toast or cereal?",
+        "starters": [
+          "For breakfast I …",
+          "My favourite is …"
+        ],
+        "words": [
+          "toast",
+          "cereal",
+          "fruit"
+        ],
+        "model": "For breakfast I like toast with jam and some fruit.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What do you do to keep fit?",
+        "rephrase": "Tell me about a way you move your body.",
+        "choice": "Do you walk or play a sport?",
+        "starters": [
+          "I keep fit by …",
+          "I often …"
+        ],
+        "words": [
+          "exercise",
+          "run",
+          "swim"
+        ],
+        "model": "I keep fit by swimming twice a week.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Where do you like to go with friends?",
+        "rephrase": "Tell me about a place you visit together.",
+        "choice": "Do you like going to the park or the cinema?",
+        "starters": [
+          "We like going to …",
+          "I usually meet them at …"
+        ],
+        "words": [
+          "park",
+          "cinema",
+          "meet"
+        ],
+        "model": "We like going to the park because we can ride our bikes.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Tell me about a film you enjoyed.",
+        "rephrase": "What was the film about?",
+        "choice": "Was it funny or exciting?",
+        "starters": [
+          "I saw …",
+          "It was about …"
+        ],
+        "words": [
+          "adventure",
+          "funny",
+          "exciting"
+        ],
+        "model": "I saw an exciting film about a lost dog.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What would you like to do next weekend and why?",
+        "rephrase": "Tell me one plan for next weekend.",
+        "choice": "Would you rather go out or stay in?",
+        "starters": [
+          "Next weekend I’d …",
+          "I’m hoping to …"
+        ],
+        "words": [
+          "plan",
+          "visit",
+          "relax"
+        ],
+        "model": "I’m hoping to visit my grandparents because I miss them.",
+        "role": "examiner"
+      }
+    ],
+    "items": [
+      "Swimming",
+      "A picnic",
+      "Cycling",
+      "A film",
+      "Reading"
+    ],
+    "discussion": [
+      {
+        "prompt": "Look at these five ways to spend Saturday. Which would you enjoy most?",
+        "rephrase": "Pick an activity and say why.",
+        "choice": "Would you like a picnic or a film?",
+        "starters": [
+          "I’d enjoy …",
+          "I’d like to …"
+        ],
+        "words": [
+          "weekend",
+          "picnic",
+          "film"
+        ],
+        "model": "I’d enjoy a picnic because I like eating outside.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "I love swimming, but the pool is quite far away. What do you think?",
+        "rephrase": "Would it be worth travelling to swim?",
+        "choice": "Would you travel or stay nearby?",
+        "starters": [
+          "I think we could …",
+          "I’d rather …"
+        ],
+        "words": [
+          "distance",
+          "pool",
+          "nearby"
+        ],
+        "model": "I think we could take the bus to the pool.",
+        "role": "partner"
+      },
+      {
+        "prompt": "I’ve got a bike. Ask me where we could go cycling.",
+        "rephrase": "Find out about a place for a bike ride.",
+        "choice": "Could you ask about a park or a path?",
+        "starters": [
+          "Where could we …",
+          "Do you know …"
+        ],
+        "words": [
+          "cycle",
+          "path",
+          "park"
+        ],
+        "model": "Where could we go for a bike ride?",
+        "role": "partner"
+      },
+      {
+        "prompt": "There’s a path by the river. Would you rather cycle or have a picnic there?",
+        "rephrase": "Compare the two riverside activities.",
+        "choice": "Would you rather ride or eat by the water?",
+        "starters": [
+          "I’d prefer …",
+          "A picnic sounds …"
+        ],
+        "words": [
+          "river",
+          "cycle",
+          "prefer"
+        ],
+        "model": "I’d prefer a picnic because we could sit and chat.",
+        "role": "partner"
+      },
+      {
+        "prompt": "It might rain. How about reading or watching a film?",
+        "rephrase": "Tell me which indoor activity is better.",
+        "choice": "Would you choose a book or a film?",
+        "starters": [
+          "I’d choose …",
+          "How about …"
+        ],
+        "words": [
+          "indoors",
+          "read",
+          "watch"
+        ],
+        "model": "I’d choose a film so we can watch together.",
+        "role": "partner"
+      },
+      {
+        "prompt": "What shall we do if it’s sunny? Check if I agree.",
+        "rephrase": "Make a plan for good weather.",
+        "choice": "Shall we try cycling or a picnic?",
+        "starters": [
+          "Shall we …",
+          "How about …"
+        ],
+        "words": [
+          "sunny",
+          "together",
+          "plan"
+        ],
+        "model": "If it’s sunny, shall we go cycling by the river?",
+        "role": "partner"
+      },
+      {
+        "prompt": "Do you prefer busy weekends or quiet ones? Why?",
+        "rephrase": "Tell me how you like to spend your free days.",
+        "choice": "Do you like lots of plans or time to relax?",
+        "starters": [
+          "I prefer …",
+          "For me …"
+        ],
+        "words": [
+          "busy",
+          "quiet",
+          "rest"
+        ],
+        "model": "I prefer quiet weekends because I need a rest after school.",
+        "role": "examiner"
+      }
+    ]
+  },
+  {
+    "title": "A class party",
+    "interview": [
+      {
+        "prompt": "What do you like to eat at lunchtime?",
+        "rephrase": "Tell me about a lunch you enjoy.",
+        "choice": "Would you choose pasta or a sandwich?",
+        "starters": [
+          "I like …",
+          "At lunchtime I …"
+        ],
+        "words": [
+          "lunch",
+          "pasta",
+          "sandwich"
+        ],
+        "model": "At lunchtime I like pasta with tomatoes.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Who usually cooks in your family?",
+        "rephrase": "Tell me about cooking at home.",
+        "choice": "Does one person cook or do you cook together?",
+        "starters": [
+          "At home we …",
+          "Usually my …"
+        ],
+        "words": [
+          "cook",
+          "together",
+          "dinner"
+        ],
+        "model": "At home we often cook dinner together.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What can you make by yourself?",
+        "rephrase": "Tell me about something easy to prepare.",
+        "choice": "Can you make a sandwich or a salad?",
+        "starters": [
+          "I can make …",
+          "I know how to …"
+        ],
+        "words": [
+          "cut",
+          "mix",
+          "prepare"
+        ],
+        "model": "I can make a salad with cucumbers and tomatoes.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Tell me about the last party you went to.",
+        "rephrase": "What happened at the party?",
+        "choice": "Did you play games or dance?",
+        "starters": [
+          "At the party we …",
+          "Last time I …"
+        ],
+        "words": [
+          "danced",
+          "played",
+          "celebrated"
+        ],
+        "model": "At the party we danced and played games.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What music do you enjoy at a party?",
+        "rephrase": "Tell me about music you like.",
+        "choice": "Do you like fast or slow songs?",
+        "starters": [
+          "I enjoy …",
+          "I like songs that …"
+        ],
+        "words": [
+          "dance",
+          "fast",
+          "slow"
+        ],
+        "model": "I like fast songs that everyone can dance to.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "How would you like to celebrate the end of term?",
+        "rephrase": "Tell me what would make a good celebration.",
+        "choice": "Would you have a party or go on a trip?",
+        "starters": [
+          "I’d like to …",
+          "It would be fun to …"
+        ],
+        "words": [
+          "term",
+          "celebrate",
+          "trip"
+        ],
+        "model": "It would be fun to have a party in the playground.",
+        "role": "examiner"
+      }
+    ],
+    "items": [
+      "Pizza",
+      "Fruit salad",
+      "Sandwiches",
+      "Cake",
+      "Ice cream"
+    ],
+    "discussion": [
+      {
+        "prompt": "Here are five foods for a class party. Which would you like to bring?",
+        "rephrase": "Pick one food and tell me why.",
+        "choice": "Would you bring pizza or sandwiches?",
+        "starters": [
+          "I’d bring …",
+          "I’d choose …"
+        ],
+        "words": [
+          "bring",
+          "share",
+          "slices"
+        ],
+        "model": "I’d bring pizza because everyone could have a slice.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "I like fruit salad. What do you think of it for a party?",
+        "rephrase": "Tell me if fruit salad is a good idea.",
+        "choice": "Would it be tasty or difficult to serve?",
+        "starters": [
+          "I agree because …",
+          "I’m not sure because …"
+        ],
+        "words": [
+          "fresh",
+          "serve",
+          "bowls"
+        ],
+        "model": "I agree because fresh fruit is delicious.",
+        "role": "partner"
+      },
+      {
+        "prompt": "I could make sandwiches. Ask me what I’d put in them.",
+        "rephrase": "Find out what goes inside my sandwiches.",
+        "choice": "Could you ask about cheese or salad?",
+        "starters": [
+          "What would you …",
+          "Would you put …"
+        ],
+        "words": [
+          "inside",
+          "cheese",
+          "salad"
+        ],
+        "model": "What would you put in your sandwiches?",
+        "role": "partner"
+      },
+      {
+        "prompt": "I’d put cheese in them. Would you prefer sandwiches or pizza?",
+        "rephrase": "Tell me which is better for our class.",
+        "choice": "Would you choose something hot or cold?",
+        "starters": [
+          "I’d prefer …",
+          "I think …"
+        ],
+        "words": [
+          "hot",
+          "cold",
+          "easy"
+        ],
+        "model": "I’d prefer sandwiches because they’re easy to carry.",
+        "role": "partner"
+      },
+      {
+        "prompt": "I love ice cream, but it might melt. How about cake?",
+        "rephrase": "Compare the two sweet foods.",
+        "choice": "Would cake or ice cream be easier to bring?",
+        "starters": [
+          "Cake would be …",
+          "I still prefer …"
+        ],
+        "words": [
+          "melt",
+          "carry",
+          "sweet"
+        ],
+        "model": "Cake would be easier because we don’t need a freezer.",
+        "role": "partner"
+      },
+      {
+        "prompt": "We can only bring two things. Ask if I like your choice.",
+        "rephrase": "Choose a pair of foods to share.",
+        "choice": "Shall we bring something sweet or something savoury first?",
+        "starters": [
+          "Shall we …",
+          "How about …"
+        ],
+        "words": [
+          "both",
+          "sweet",
+          "savoury"
+        ],
+        "model": "How about sandwiches and cake so we have both?",
+        "role": "partner"
+      },
+      {
+        "prompt": "Is it more fun to make party food or buy it? Why?",
+        "rephrase": "Tell me which way you like to get ready for a party.",
+        "choice": "Would you rather cook or shop?",
+        "starters": [
+          "I’d rather …",
+          "I think it’s …"
+        ],
+        "words": [
+          "prepare",
+          "shop",
+          "fun"
+        ],
+        "model": "I’d rather make the food because my friends can help.",
+        "role": "examiner"
+      }
+    ]
+  }
+]

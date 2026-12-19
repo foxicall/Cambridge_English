@@ -1,0 +1,990 @@
+[
+  {
+    "title": "A day in the park",
+    "scene": "park",
+    "differences": [
+      {
+        "examiner": "Two birds are flying in the sky.",
+        "child": "Three birds are flying in the sky.",
+        "rephrase": "Count the birds in your sky.",
+        "choice": "Are there two birds or three?",
+        "starters": [
+          "I can see …",
+          "In my picture there are …"
+        ],
+        "words": [
+          "flying",
+          "birds",
+          "sky"
+        ],
+        "contrastTerms": [
+          "three"
+        ],
+        "acceptExamples": [
+          "Three.",
+          "I can see three birds."
+        ],
+        "misunderstanding": "Two birds."
+      },
+      {
+        "examiner": "The kite is in the tree.",
+        "child": "The kite is above the tree.",
+        "rephrase": "Where is your kite?",
+        "choice": "Is it in the tree or above it?",
+        "starters": [
+          "The kite is …",
+          "I can see my kite …"
+        ],
+        "words": [
+          "tree",
+          "above",
+          "high"
+        ],
+        "contrastTerms": [
+          "above",
+          "over",
+          "higher than"
+        ],
+        "acceptExamples": [
+          "Above the tree.",
+          "It’s flying over the tree."
+        ],
+        "misunderstanding": "The kite is in the tree."
+      },
+      {
+        "examiner": "There are apples on the tree.",
+        "child": "There are pears on the tree.",
+        "rephrase": "Which fruit is growing on your tree?",
+        "choice": "Can you see apples or pears?",
+        "starters": [
+          "There are …",
+          "My tree has …"
+        ],
+        "words": [
+          "fruit",
+          "apples",
+          "pears"
+        ],
+        "contrastTerms": [
+          "pear",
+          "pears"
+        ],
+        "acceptExamples": [
+          "Pears.",
+          "Mine has pears on it."
+        ],
+        "misunderstanding": "There are apples."
+      },
+      {
+        "examiner": "The dog is under the bench.",
+        "child": "The dog is on the bench.",
+        "rephrase": "Where is your dog?",
+        "choice": "Is it on the bench or under it?",
+        "starters": [
+          "The dog is …",
+          "In my picture the dog is …"
+        ],
+        "words": [
+          "bench",
+          "under",
+          "on"
+        ],
+        "contrastTerms": [
+          "on",
+          "on top",
+          "atop",
+          "sitting up there"
+        ],
+        "acceptExamples": [
+          "On the bench.",
+          "The puppy is sitting on top of the bench."
+        ],
+        "misunderstanding": "It is under the bench."
+      },
+      {
+        "examiner": "The girl is reading a book.",
+        "child": "The girl is eating an ice cream.",
+        "rephrase": "What is the girl doing in your picture?",
+        "choice": "Is she eating something or reading?",
+        "starters": [
+          "The girl is …",
+          "I can see her …"
+        ],
+        "words": [
+          "reading",
+          "eating",
+          "ice cream"
+        ],
+        "contrastTerms": [
+          "eating",
+          "licking",
+          "ice cream",
+          "icecream"
+        ],
+        "acceptExamples": [
+          "Eating.",
+          "She is licking an ice cream."
+        ],
+        "misunderstanding": "She’s reading a book."
+      },
+      {
+        "examiner": "The picnic basket is closed.",
+        "child": "The picnic basket is open.",
+        "rephrase": "Look closely at the lid of the basket.",
+        "choice": "Is your basket closed or open?",
+        "starters": [
+          "My basket is …",
+          "The lid is …"
+        ],
+        "words": [
+          "basket",
+          "open",
+          "closed"
+        ],
+        "contrastTerms": [
+          "open",
+          "opened",
+          "lid is up"
+        ],
+        "acceptExamples": [
+          "Open.",
+          "The lid is up."
+        ],
+        "misunderstanding": "Mine is closed."
+      }
+    ],
+    "cards": {
+      "known": {
+        "title": "Science club",
+        "teacher": "Mr Green",
+        "day": "Tuesday",
+        "time": "4 pm",
+        "place": "Room 6",
+        "thing": "A notebook"
+      },
+      "hidden": {
+        "title": "Art club",
+        "teacher": "Ms Rose",
+        "day": "Friday",
+        "time": "3.30 pm",
+        "place": "The school hall",
+        "thing": "A paintbrush"
+      }
+    },
+    "story": {
+      "scene": "hat",
+      "title": "Mia’s windy picnic",
+      "first": "First, Mia and Sam are having a picnic. Mia is wearing her favourite hat.",
+      "questions": [
+        {
+          "prompt": "Then something happens to Mia’s hat. Tell me about picture two.",
+          "rephrase": "Where does the hat go?",
+          "choice": "Does it land in the tree or on the grass?",
+          "starters": [
+            "Then the wind …",
+            "Mia’s hat …"
+          ],
+          "words": [
+            "wind",
+            "blow",
+            "tree"
+          ],
+          "model": "Then the wind blows Mia’s hat into a tree.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "Look at picture three. What do Mia and Sam notice?",
+          "rephrase": "Look at the hat and the ground.",
+          "choice": "Is Sam looking at the hat or the stick?",
+          "starters": [
+            "Mia looks …",
+            "Sam notices …"
+          ],
+          "words": [
+            "worried",
+            "stick",
+            "ground"
+          ],
+          "model": "Mia looks worried, but Sam notices a long stick on the ground.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "What happens after that in the next picture?",
+          "rephrase": "How does Sam help Mia?",
+          "choice": "Does he climb or use a stick?",
+          "starters": [
+            "After that, Sam …",
+            "To help Mia, Sam …"
+          ],
+          "words": [
+            "reach",
+            "stick",
+            "branch"
+          ],
+          "model": "After that, Sam gets the hat down with a long stick.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "Finally, how does the story end?",
+          "rephrase": "What does Mia say to Sam?",
+          "choice": "Does she say sorry or thank you?",
+          "starters": [
+            "Finally, Mia …",
+            "At the end, she …"
+          ],
+          "words": [
+            "wear",
+            "thank",
+            "friend"
+          ],
+          "model": "Finally, Mia puts her hat back on and thanks Sam.",
+          "role": "examiner"
+        }
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What do you enjoy doing at school?",
+        "rephrase": "Tell me about a lesson you like.",
+        "choice": "Do you prefer music or sport?",
+        "starters": [
+          "At school I …",
+          "My favourite lesson is …"
+        ],
+        "words": [
+          "lesson",
+          "learn",
+          "fun"
+        ],
+        "model": "I like music because we sing together.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Tell me about a hobby you enjoy after school.",
+        "rephrase": "What do you do for fun?",
+        "choice": "Do you like playing outside or drawing indoors?",
+        "starters": [
+          "After school I …",
+          "When I have time, I …"
+        ],
+        "words": [
+          "draw",
+          "practise",
+          "play"
+        ],
+        "model": "I enjoy drawing animals when I get home.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What do you like doing with your family?",
+        "rephrase": "Tell me about something you do together.",
+        "choice": "Do you go out together or play games at home?",
+        "starters": [
+          "We often …",
+          "At the weekend we …"
+        ],
+        "words": [
+          "together",
+          "walk",
+          "games"
+        ],
+        "model": "We often walk to the park together.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What would you put in a picnic basket and why?",
+        "rephrase": "Tell me about a snack you like.",
+        "choice": "Would you take fruit or sandwiches?",
+        "starters": [
+          "I’d take …",
+          "I like …"
+        ],
+        "words": [
+          "pack",
+          "share",
+          "fresh"
+        ],
+        "model": "I’d take grapes because they’re easy to share.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Tell me about your perfect holiday.",
+        "rephrase": "Where would you like to go?",
+        "choice": "Would you choose the sea or the mountains?",
+        "starters": [
+          "I’d love to …",
+          "My perfect holiday is …"
+        ],
+        "words": [
+          "beach",
+          "swim",
+          "travel"
+        ],
+        "model": "I’d love to visit the sea and swim every day.",
+        "role": "examiner"
+      }
+    ]
+  },
+  {
+    "title": "By the sea",
+    "scene": "beach",
+    "differences": [
+      {
+        "examiner": "The beach umbrella is red with stripes.",
+        "child": "The beach umbrella is yellow with spots.",
+        "rephrase": "What does your umbrella look like?",
+        "choice": "Has it got spots or stripes?",
+        "starters": [
+          "My umbrella is …",
+          "It has …"
+        ],
+        "words": [
+          "umbrella",
+          "spots",
+          "stripes"
+        ],
+        "contrastTerms": [
+          "yellow",
+          "spots",
+          "spotted",
+          "spotty",
+          "dots",
+          "dotted"
+        ],
+        "acceptExamples": [
+          "Yellow.",
+          "It’s got dots on it."
+        ],
+        "misunderstanding": "It’s red with stripes."
+      },
+      {
+        "examiner": "There is one sailing boat on the sea.",
+        "child": "There are two sailing boats on the sea.",
+        "rephrase": "Count the boats on the water.",
+        "choice": "Is there one boat or are there two?",
+        "starters": [
+          "I can see …",
+          "There are …"
+        ],
+        "words": [
+          "sailing",
+          "boats",
+          "sea"
+        ],
+        "contrastTerms": [
+          "two",
+          "pair"
+        ],
+        "acceptExamples": [
+          "Two.",
+          "A pair of sailing boats."
+        ],
+        "misunderstanding": "Just one boat."
+      },
+      {
+        "examiner": "There is a lighthouse on the island.",
+        "child": "There is a palm tree on the island.",
+        "rephrase": "What can you see on the little island?",
+        "choice": "Is it a palm tree or a lighthouse?",
+        "starters": [
+          "On the island there is …",
+          "I can see …"
+        ],
+        "words": [
+          "palm tree",
+          "lighthouse",
+          "island"
+        ],
+        "contrastTerms": [
+          "palm",
+          "tree"
+        ],
+        "acceptExamples": [
+          "A tree.",
+          "There’s a palm tree there."
+        ],
+        "misunderstanding": "A lighthouse."
+      },
+      {
+        "examiner": "The crab is on the sandcastle.",
+        "child": "The crab is next to the sandcastle.",
+        "rephrase": "Where is your crab?",
+        "choice": "Is it on the sandcastle or next to it?",
+        "starters": [
+          "The crab is …",
+          "My crab is sitting …"
+        ],
+        "words": [
+          "crab",
+          "sandcastle",
+          "next to"
+        ],
+        "contrastTerms": [
+          "next to",
+          "beside",
+          "by",
+          "alongside"
+        ],
+        "acceptExamples": [
+          "Beside it.",
+          "Mine’s by the sandcastle."
+        ],
+        "misunderstanding": "It’s on the sandcastle."
+      },
+      {
+        "examiner": "The boy is wearing sunglasses.",
+        "child": "The boy is wearing a hat.",
+        "rephrase": "What is the boy wearing on his head?",
+        "choice": "Is it a hat or sunglasses?",
+        "starters": [
+          "My boy is wearing …",
+          "He’s got …"
+        ],
+        "words": [
+          "hat",
+          "sunglasses",
+          "wearing"
+        ],
+        "contrastTerms": [
+          "hat",
+          "cap"
+        ],
+        "acceptExamples": [
+          "A hat.",
+          "He’s got a cap on."
+        ],
+        "misunderstanding": "Sunglasses."
+      },
+      {
+        "examiner": "The girl is playing with a ball.",
+        "child": "The girl is reading a book.",
+        "rephrase": "What is your girl doing?",
+        "choice": "Is she playing or reading?",
+        "starters": [
+          "In my picture she’s …",
+          "The girl is …"
+        ],
+        "words": [
+          "playing",
+          "reading",
+          "book"
+        ],
+        "contrastTerms": [
+          "book",
+          "reading",
+          "reads"
+        ],
+        "acceptExamples": [
+          "Reading.",
+          "She has a book."
+        ],
+        "misunderstanding": "She’s playing with a ball."
+      }
+    ],
+    "cards": {
+      "known": {
+        "title": "Swimming club",
+        "teacher": "Mrs Lake",
+        "day": "Monday",
+        "time": "5 pm",
+        "place": "The pool",
+        "thing": "A towel"
+      },
+      "hidden": {
+        "title": "Tennis club",
+        "teacher": "Mr Bell",
+        "day": "Thursday",
+        "time": "4.30 pm",
+        "place": "The sports centre",
+        "thing": "A racket"
+      }
+    },
+    "story": {
+      "scene": "cake",
+      "title": "A birthday surprise for Eva",
+      "first": "First, Tom is making a birthday cake for Eva.",
+      "questions": [
+        {
+          "prompt": "Then what goes wrong in picture two?",
+          "rephrase": "What happens to the cake?",
+          "choice": "Does Tom drop it or eat it?",
+          "starters": [
+            "Then Tom …",
+            "Oh dear, the cake …"
+          ],
+          "words": [
+            "drop",
+            "fall",
+            "floor"
+          ],
+          "model": "Then Tom drops the cake on the floor.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "Now look at picture three. What does Tom see?",
+          "rephrase": "What’s on the table?",
+          "choice": "Can you see fruit or vegetables?",
+          "starters": [
+            "Tom notices …",
+            "On the table …"
+          ],
+          "words": [
+            "fruit",
+            "table",
+            "idea"
+          ],
+          "model": "Tom notices some fruit on the table and has an idea.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "What does Tom do after that?",
+          "rephrase": "What does he make instead?",
+          "choice": "Is he making soup or fruit salad?",
+          "starters": [
+            "After that, Tom …",
+            "Instead of cake, he …"
+          ],
+          "words": [
+            "cut",
+            "fruit",
+            "salad"
+          ],
+          "model": "After that, Tom cuts up some fruit and makes a fruit salad.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "How does Eva’s birthday end?",
+          "rephrase": "Tell me what Eva and Tom are doing.",
+          "choice": "Are they eating or cooking?",
+          "starters": [
+            "Finally, they …",
+            "At the end, Eva …"
+          ],
+          "words": [
+            "together",
+            "enjoy",
+            "birthday"
+          ],
+          "model": "Finally, they enjoy the fruit salad together.",
+          "role": "examiner"
+        }
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What do you do at break time at school?",
+        "rephrase": "Tell me about your school break.",
+        "choice": "Do you chat or run around?",
+        "starters": [
+          "At break time I …",
+          "My friends and I …"
+        ],
+        "words": [
+          "playground",
+          "chat",
+          "run"
+        ],
+        "model": "My friends and I play games in the playground.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Which sport would you like to try and why?",
+        "rephrase": "Tell me about a sport that looks fun.",
+        "choice": "Would you like to try swimming or tennis?",
+        "starters": [
+          "I’d like to try …",
+          "I think …"
+        ],
+        "words": [
+          "swim",
+          "racket",
+          "exciting"
+        ],
+        "model": "I’d like to try tennis because I love ball games.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "How do you help your family at home?",
+        "rephrase": "What jobs can you do at home?",
+        "choice": "Do you tidy up or help with dinner?",
+        "starters": [
+          "I help by …",
+          "I sometimes …"
+        ],
+        "words": [
+          "tidy",
+          "wash",
+          "plates"
+        ],
+        "model": "I help by washing the plates after dinner.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What do you enjoy eating on a hot day?",
+        "rephrase": "Tell me about your favourite summer snack.",
+        "choice": "Would you choose ice cream or cold fruit?",
+        "starters": [
+          "When it’s hot, I …",
+          "My favourite snack is …"
+        ],
+        "words": [
+          "cold",
+          "melon",
+          "sweet"
+        ],
+        "model": "When it’s hot, I love eating cold melon.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What did you do in your last school holidays?",
+        "rephrase": "Tell me one thing you did when school was closed.",
+        "choice": "Did you stay at home or go away?",
+        "starters": [
+          "In the holidays I …",
+          "Last time I …"
+        ],
+        "words": [
+          "visited",
+          "played",
+          "stayed"
+        ],
+        "model": "In the holidays I visited my cousins and played outside.",
+        "role": "examiner"
+      }
+    ]
+  },
+  {
+    "title": "A visit to the farm",
+    "scene": "farm",
+    "differences": [
+      {
+        "examiner": "It is windy and the flag is flying.",
+        "child": "There is no wind and the flag is hanging down.",
+        "rephrase": "Look at the flag. What’s the weather like?",
+        "choice": "Is the flag flying or hanging down?",
+        "starters": [
+          "My flag is …",
+          "In my picture it’s …"
+        ],
+        "words": [
+          "windy",
+          "still",
+          "flag"
+        ],
+        "contrastTerms": [
+          "no wind",
+          "not windy",
+          "isn’t windy",
+          "hanging down",
+          "hanging",
+          "calm",
+          "still",
+          "down",
+          "isn’t flying",
+          "not flying"
+        ],
+        "acceptExamples": [
+          "It’s calm.",
+          "The flag is hanging down."
+        ],
+        "misunderstanding": "There is strong wind."
+      },
+      {
+        "examiner": "There is one cloud in the sky.",
+        "child": "There are two clouds in the sky.",
+        "rephrase": "How many clouds can you count?",
+        "choice": "Is there one cloud or are there two?",
+        "starters": [
+          "There are …",
+          "I can see …"
+        ],
+        "words": [
+          "clouds",
+          "sky",
+          "count"
+        ],
+        "contrastTerms": [
+          "two",
+          "pair"
+        ],
+        "acceptExamples": [
+          "Two.",
+          "A pair of clouds."
+        ],
+        "misunderstanding": "One cloud."
+      },
+      {
+        "examiner": "There is a blue windmill on the farm.",
+        "child": "There is a red barn on the farm.",
+        "rephrase": "Tell me about the building on your farm.",
+        "choice": "Can you see a barn or a windmill?",
+        "starters": [
+          "On my farm there is …",
+          "My building is …"
+        ],
+        "words": [
+          "barn",
+          "windmill",
+          "farm"
+        ],
+        "contrastTerms": [
+          "barn",
+          "red"
+        ],
+        "acceptExamples": [
+          "A barn.",
+          "It’s a red building."
+        ],
+        "misunderstanding": "It’s a windmill."
+      },
+      {
+        "examiner": "The cat is sitting up.",
+        "child": "The cat is sleeping.",
+        "rephrase": "What is your cat doing?",
+        "choice": "Is it sitting up or sleeping?",
+        "starters": [
+          "My cat is …",
+          "It’s …"
+        ],
+        "words": [
+          "sitting",
+          "sleeping",
+          "cat"
+        ],
+        "contrastTerms": [
+          "sleeping",
+          "asleep",
+          "napping",
+          "sleeps",
+          "nap"
+        ],
+        "acceptExamples": [
+          "Asleep.",
+          "Mine’s having a nap."
+        ],
+        "misunderstanding": "The cat is sitting up."
+      },
+      {
+        "examiner": "The boy is holding an apple.",
+        "child": "The boy is holding a pear.",
+        "rephrase": "What is in the boy’s hand?",
+        "choice": "Is he holding a pear or an apple?",
+        "starters": [
+          "He is holding …",
+          "The boy has …"
+        ],
+        "words": [
+          "apple",
+          "pear",
+          "holding"
+        ],
+        "contrastTerms": [
+          "pear",
+          "pears"
+        ],
+        "acceptExamples": [
+          "A pear.",
+          "There’s a pear in his hand."
+        ],
+        "misunderstanding": "An apple."
+      },
+      {
+        "examiner": "The basket is on the bench.",
+        "child": "The basket is under the bench.",
+        "rephrase": "Where is your basket?",
+        "choice": "Is it on the bench or under it?",
+        "starters": [
+          "My basket is …",
+          "I can see the basket …"
+        ],
+        "words": [
+          "basket",
+          "bench",
+          "under"
+        ],
+        "contrastTerms": [
+          "under",
+          "underneath",
+          "below",
+          "beneath"
+        ],
+        "acceptExamples": [
+          "Under the bench.",
+          "Mine is underneath it."
+        ],
+        "misunderstanding": "It’s on the bench."
+      }
+    ],
+    "cards": {
+      "known": {
+        "title": "Music club",
+        "teacher": "Ms Reed",
+        "day": "Wednesday",
+        "time": "3 pm",
+        "place": "The music room",
+        "thing": "A songbook"
+      },
+      "hidden": {
+        "title": "Drama club",
+        "teacher": "Mr King",
+        "day": "Saturday",
+        "time": "10 am",
+        "place": "The theatre",
+        "thing": "A costume"
+      }
+    },
+    "story": {
+      "scene": "puppy",
+      "title": "Lily, Ben and the lost puppy",
+      "first": "First, Lily and Ben find a little puppy. It looks lost.",
+      "questions": [
+        {
+          "prompt": "Then what do they make in picture two?",
+          "rephrase": "How do they tell people about the puppy?",
+          "choice": "Do they make a poster or a cake?",
+          "starters": [
+            "Then they …",
+            "Lily and Ben draw …"
+          ],
+          "words": [
+            "poster",
+            "picture",
+            "lost"
+          ],
+          "model": "Then they make a poster with a picture of the puppy.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "What do the children do with the poster in picture three?",
+          "rephrase": "Where do they put their poster?",
+          "choice": "Do they put it on a tree or on a door?",
+          "starters": [
+            "They put …",
+            "The poster goes …"
+          ],
+          "words": [
+            "poster",
+            "tree",
+            "attach"
+          ],
+          "model": "They put the poster on a tree where people can see it.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "After that, what happens to the poster?",
+          "rephrase": "Who sees the poster?",
+          "choice": "Does a boy or a girl see it?",
+          "starters": [
+            "After that, a …",
+            "Someone …"
+          ],
+          "words": [
+            "girl",
+            "notice",
+            "poster"
+          ],
+          "model": "After that, a girl notices the poster.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "Finally, what happens to the puppy?",
+          "rephrase": "Tell me about the girl and the puppy.",
+          "choice": "Is the girl hugging the puppy or looking for it?",
+          "starters": [
+            "Finally, the girl …",
+            "In the end, Lily and Ben …"
+          ],
+          "words": [
+            "hug",
+            "smile",
+            "happy"
+          ],
+          "model": "Finally, the girl hugs her puppy and Lily and Ben smile.",
+          "role": "examiner"
+        }
+      ]
+    },
+    "interview": [
+      {
+        "prompt": "What would you like to learn about at school?",
+        "rephrase": "Tell me something new you’d like to learn.",
+        "choice": "Would you choose animals or space?",
+        "starters": [
+          "I’d like to learn …",
+          "I’m interested in …"
+        ],
+        "words": [
+          "discover",
+          "animals",
+          "space"
+        ],
+        "model": "I’d like to learn how birds fly.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What do you enjoy doing on a rainy day?",
+        "rephrase": "Tell me about an indoor hobby.",
+        "choice": "Do you play music or read stories?",
+        "starters": [
+          "On rainy days I …",
+          "When I’m indoors, I …"
+        ],
+        "words": [
+          "practise",
+          "listen",
+          "read"
+        ],
+        "model": "On rainy days I practise the guitar.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What makes your family laugh?",
+        "rephrase": "Tell me about something funny you do together.",
+        "choice": "Do you tell jokes or watch funny films?",
+        "starters": [
+          "We laugh when …",
+          "My family likes …"
+        ],
+        "words": [
+          "jokes",
+          "films",
+          "funny"
+        ],
+        "model": "We laugh when we watch funny films together.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Which fruit do you like best and why?",
+        "rephrase": "Tell me about a fruit you love.",
+        "choice": "Would you choose apples or pears?",
+        "starters": [
+          "I like …",
+          "My favourite fruit is …"
+        ],
+        "words": [
+          "sweet",
+          "juicy",
+          "crunchy"
+        ],
+        "model": "I like apples because they’re sweet and crunchy.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What would you like to do in the next school holidays?",
+        "rephrase": "Tell me about a holiday plan.",
+        "choice": "Would you like to visit a farm or a town?",
+        "starters": [
+          "In the holidays I’d …",
+          "I want to …"
+        ],
+        "words": [
+          "visit",
+          "feed",
+          "explore"
+        ],
+        "model": "I want to visit a farm and feed the animals.",
+        "role": "examiner"
+      }
+    ]
+  }
+]

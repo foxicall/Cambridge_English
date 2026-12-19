@@ -1,0 +1,41 @@
+import { useMemo, useSyncExternalStore } from 'react'
+
+// Hash routes survive reloads on static hosts without server rewrites.
+function subscribe(listener: () => void) {
+  window.addEventListener('hashchange', listener)
+  return () => window.removeEventListener('hashchange', listener)
+}
+
+function snapshot() {
+  return location.hash.slice(1)
+}
+
+export function useLocation() {
+  const hash = useSyncExternalStore(subscribe, snapshot)
+  return useMemo(() => {
+    const url = new URL(hash.startsWith('/') && !hash.startsWith('//') ? hash : '/', location.origin)
+    return { path: url.pathname.replace(/\/+$/, '') || '/', params: url.searchParams, key: hash }
+  }, [hash])
+}
+
+export function usePathname() {
+  return useLocation().path
+}
+
+export function useSearchParams() {
+  return useLocation().params
+}
+
+export function routeHref(href: string) {
+  return href.startsWith('/') ? '#' + href : href
+}
+
+const router = {
+  push(href: string) { location.assign(routeHref(href)) },
+  replace(href: string) { location.replace(routeHref(href)) },
+  back() { history.back() },
+}
+
+export function useRouter() {
+  return router
+}

@@ -1,0 +1,62 @@
+import type { Level, Mode } from './exam'
+export type { Level, Mode, Turn, Exam } from './exam'
+
+export type Answer = {
+  turnId: string
+  part: number
+  prompt: string
+  text: string
+  helped: boolean
+  seconds: number
+  input: 'voice' | 'text'
+  expected?: string
+  words: string[]
+}
+export type Evaluation = {
+  source: 'ai' | 'local'
+  score: number | null
+  criteria: {name: string; score: number | null; note: string}[]
+  parts: {part: number; score: number | null}[]
+  strengths: string[]
+  tips: string[]
+  upgrades: {turnId: string; said: string; better: string}[]
+  vocabulary: string[]
+  suggestions: string[]
+}
+export type Session = {
+  observations?: Observation[]
+  variant?: "retell" | "today"
+  id: string
+  level: Level
+  set: number
+  mode: Mode
+  part?: number
+  date: string
+  seconds: number
+  evaluation: Evaluation
+}
+export type Profile = {
+  park?: {observation:Observation;seconds:number}
+  id: string
+  name: string
+  avatar: string
+  level: Level
+  sessions: Session[]
+  words: string[]
+}
+export type Preferences = {
+  highContrast: boolean
+  largeText: boolean
+  reducedMotion: boolean
+  captions: boolean
+  speed: 0.85 | 1 | 1.1
+}
+
+export type Outcome = 'Independent' | 'With a hint' | 'Try again' | 'Unobserved'
+export type Observation = {
+  repair?: boolean
+  turnId: string
+  part: number
+  outcome: Outcome
+  evidence: 'self' | 'human' | 'local' | 'ai'
+}

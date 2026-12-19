@@ -1,0 +1,27 @@
+.practice {max-width:780px;padding:22px 20px 48px;margin:auto}
+.practice .back-link {display:inline-flex;gap:8px;align-items:center;min-height:48px;color:var(--blue);font-weight:800;margin-bottom:12px}
+.practice p {color:var(--muted);font-size:1.1rem}
+.practice-options {display:flex;gap:16px;flex-wrap:wrap;margin:22px 0}
+.practice label {flex:1;min-width:min(100%,210px);font-weight:800}
+.practice label:last-child {flex:2}
+.practice select {display:block;width:100%;border-radius:14px;background:var(--paper);padding:10px;border:1px solid var(--muted);margin-top:4px}
+.warm {display:flex;gap:20px;align-items:center;justify-content:space-between;padding:24px;background:var(--soft);border-radius:24px;margin:24px 0}
+.warm>div:last-child {border-radius:17px;overflow:hidden;width:42%;flex-shrink:0}
+.part-list {border-radius:22px;border:1px solid var(--line);overflow:hidden;background:var(--paper)}
+.part-link {display:flex;align-items:center;gap:20px;padding:20px;font-size:1.16rem;font-weight:800}
+.part-link span {flex-shrink:0;color:var(--blue);font-size:1rem}
+.part-link+.part-link {border-top:1px solid var(--line)}
+.part-link:hover {background:var(--soft)}
+.part-link:focus-visible {outline-offset:-4px}
+@media(max-width:600px) {
+  .warm {flex-direction:column-reverse;padding:16px;text-align:center}
+  .warm>div:last-child {width:100%}
+  .warm p {justify-content:center}
+  .part-link {gap:12px;padding:16px;font-size:1rem}
+}
+.practice {container-type:inline-size;overflow-wrap:anywhere}
+@container (max-width: 18rem) {
+  .part-link {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+  .part-link span {grid-column:1/-1}
+  .warm>div {min-width:0}
+}

@@ -1,0 +1,884 @@
+[
+  {
+    "title": "Exploring together",
+    "interview": [
+      {
+        "prompt": "Which subjects do you look forward to at school? Why?",
+        "rephrase": "Tell me about one lesson you find interesting.",
+        "choice": "Do you prefer practical work or reading?",
+        "starters": [
+          "I look forward to …",
+          "I’m especially keen on …"
+        ],
+        "words": [
+          "subject",
+          "practical",
+          "discover"
+        ],
+        "model": "I look forward to science because we discover things through experiments.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Tell me about something you’ve made recently.",
+        "rephrase": "What did you make and how?",
+        "choice": "Did you make something at home or at school?",
+        "starters": [
+          "Recently I made …",
+          "Last week I built …"
+        ],
+        "words": [
+          "build",
+          "design",
+          "create"
+        ],
+        "model": "Recently I made a model bridge using paper and glue.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "How do you feel about working in a team?",
+        "rephrase": "What’s it like to share a task?",
+        "choice": "Would you rather share ideas or work alone?",
+        "starters": [
+          "I find teamwork …",
+          "In a group I can …"
+        ],
+        "words": [
+          "share",
+          "help",
+          "teamwork"
+        ],
+        "model": "I find teamwork useful because everyone has different ideas.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "If you could learn outside the classroom, where would you go?",
+        "rephrase": "Describe a place you’d like to learn in.",
+        "choice": "Would you choose a forest or a museum?",
+        "starters": [
+          "If I could choose, I’d …",
+          "I’d love to visit …"
+        ],
+        "words": [
+          "explore",
+          "nature",
+          "exhibition"
+        ],
+        "model": "I’d love to visit a forest to see how plants grow in the shade.",
+        "role": "examiner"
+      }
+    ],
+    "photo": {
+      "scene": "robot",
+      "description": "Two children are building a robot at a table. There are wires and wheels on the table.",
+      "questions": [
+        {
+          "prompt": "Describe this picture for about a minute. Tell me as much as you can.",
+          "rephrase": "Start with the people and then describe what they’re doing.",
+          "choice": "Would you like to start with the children or the things on the table?",
+          "starters": [
+            "In this picture …",
+            "It looks as though …"
+          ],
+          "words": [
+            "wheels",
+            "wires",
+            "building"
+          ],
+          "model": "In this picture two children are building a robot together. I can see wires and wheels on the table, so perhaps they’re trying to make it move.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "What do you think might happen next? Use a clue from the picture.",
+          "rephrase": "Point out a detail and make a guess.",
+          "choice": "Will they test the robot or put the parts away?",
+          "starters": [
+            "They might …",
+            "Judging by …"
+          ],
+          "words": [
+            "test",
+            "move",
+            "connect"
+          ],
+          "model": "They might test the robot once they’ve connected the wires.",
+          "role": "examiner"
+        }
+      ]
+    },
+    "items": [
+      "The zoo",
+      "The beach",
+      "A museum",
+      "The park",
+      "The cinema"
+    ],
+    "discussion": [
+      {
+        "prompt": "Your class needs a place for a trip. Look at these five ideas. What could you learn at one of these places?",
+        "rephrase": "Choose one visit and explain its value.",
+        "choice": "Would you like to learn about animals or history?",
+        "starters": [
+          "At the …",
+          "We could learn …"
+        ],
+        "words": [
+          "visit",
+          "history",
+          "wildlife"
+        ],
+        "model": "At the zoo we could learn about animals from around the world.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "I’d like to go to the beach, but the journey takes two hours. What do you think?",
+        "rephrase": "Tell me whether the distance matters.",
+        "choice": "Is the trip worth it or should we stay closer?",
+        "starters": [
+          "It depends on …",
+          "I’d rather …"
+        ],
+        "words": [
+          "journey",
+          "distance",
+          "nearby"
+        ],
+        "model": "I’d rather stay nearby because we’d have longer to explore.",
+        "role": "partner"
+      },
+      {
+        "prompt": "How would a museum compare with the zoo?",
+        "rephrase": "Tell me a good thing about each place.",
+        "choice": "Which would be better in the rain, the zoo or a museum?",
+        "starters": [
+          "A museum would be …",
+          "Unlike the zoo …"
+        ],
+        "words": [
+          "indoors",
+          "weather",
+          "compare"
+        ],
+        "model": "A museum would be better in the rain, but the zoo might be more exciting.",
+        "role": "partner"
+      },
+      {
+        "prompt": "We’ve got very little money. What’s your suggestion?",
+        "rephrase": "Suggest a trip that won’t cost much.",
+        "choice": "Would we save money at the park or the cinema?",
+        "starters": [
+          "We could save money by …",
+          "One cheap option is …"
+        ],
+        "words": [
+          "free",
+          "afford",
+          "entry"
+        ],
+        "model": "We could save money by visiting the park because entry is free.",
+        "role": "partner"
+      },
+      {
+        "prompt": "Ask me which place I’d enjoy most.",
+        "rephrase": "Find out what I’d choose.",
+        "choice": "Will you ask about my favourite place or my favourite activity?",
+        "starters": [
+          "Which place would you …",
+          "Where would you …"
+        ],
+        "words": [
+          "prefer",
+          "choose",
+          "enjoy"
+        ],
+        "model": "Which place would you enjoy visiting most?",
+        "role": "partner"
+      },
+      {
+        "prompt": "I’d enjoy the museum if it had things we could try. Suggest a trip and check if I agree.",
+        "rephrase": "Choose a place and explain your decision.",
+        "choice": "Shall we choose the museum or somewhere else?",
+        "starters": [
+          "Shall we …",
+          "How about …"
+        ],
+        "words": [
+          "decision",
+          "agree",
+          "reason"
+        ],
+        "model": "Shall we agree on the museum so we can try experiments indoors?",
+        "role": "partner"
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "What makes a school trip memorable?",
+        "rephrase": "Tell me about one thing people remember afterwards.",
+        "choice": "Is the place or the company more important?",
+        "starters": [
+          "For me …",
+          "A trip stands out when …"
+        ],
+        "words": [
+          "memorable",
+          "experience",
+          "together"
+        ],
+        "model": "A trip stands out when we try something together for the first time.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "How can teachers help everyone enjoy a class visit?",
+        "rephrase": "Suggest something a teacher could organise.",
+        "choice": "Would you offer activities or let everyone explore?",
+        "starters": [
+          "Teachers could …",
+          "One way would be …"
+        ],
+        "words": [
+          "organise",
+          "choice",
+          "include"
+        ],
+        "model": "Teachers could offer a choice of activities so everyone feels included.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Some people prefer learning from books. What do you think?",
+        "rephrase": "Compare reading with visiting a place.",
+        "choice": "Would you rather read about animals or see them?",
+        "starters": [
+          "I can understand that, but …",
+          "I prefer …"
+        ],
+        "words": [
+          "information",
+          "experience",
+          "real"
+        ],
+        "model": "I prefer seeing real animals because I can watch how they behave.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What might go wrong on a trip, and how could you prepare?",
+        "rephrase": "Think of one problem and a solution.",
+        "choice": "Would you plan for bad weather or a late bus?",
+        "starters": [
+          "If it …",
+          "One problem might be …"
+        ],
+        "words": [
+          "prepare",
+          "delay",
+          "alternative"
+        ],
+        "model": "If it rains, we could have an indoor activity ready.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Would you rather visit somewhere new or go back to a favourite place? Why?",
+        "rephrase": "Explain how you choose a destination.",
+        "choice": "Do you like surprises or familiar places?",
+        "starters": [
+          "I’d rather …",
+          "Although I enjoy …"
+        ],
+        "words": [
+          "familiar",
+          "discover",
+          "return"
+        ],
+        "model": "Although I enjoy familiar places, I’d rather discover somewhere new.",
+        "role": "examiner"
+      }
+    ]
+  },
+  {
+    "title": "Creative choices",
+    "interview": [
+      {
+        "prompt": "What do you enjoy doing when you have some time to yourself?",
+        "rephrase": "Describe a favourite activity you do alone.",
+        "choice": "Do you prefer drawing or listening to music?",
+        "starters": [
+          "When I’m on my own …",
+          "I usually …"
+        ],
+        "words": [
+          "relax",
+          "sketch",
+          "listen"
+        ],
+        "model": "When I’m on my own I sketch animals because it helps me relax.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "How did you become interested in that activity?",
+        "rephrase": "Tell me how you got started.",
+        "choice": "Did someone show you or did you try it yourself?",
+        "starters": [
+          "I first tried it …",
+          "I became interested when …"
+        ],
+        "words": [
+          "discover",
+          "teach",
+          "begin"
+        ],
+        "model": "I first tried it when my cousin showed me how to draw a cat.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What’s the best way to improve a skill?",
+        "rephrase": "How can you get better at something?",
+        "choice": "Would you practise alone or ask for help?",
+        "starters": [
+          "In my experience …",
+          "I think it helps to …"
+        ],
+        "words": [
+          "improve",
+          "advice",
+          "practise"
+        ],
+        "model": "I think it helps to practise regularly and ask someone for advice.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Is there a skill you’d like to teach a friend? Why?",
+        "rephrase": "Tell me what you could show someone else.",
+        "choice": "Would you teach a game or a creative skill?",
+        "starters": [
+          "I could teach …",
+          "I’d like to show …"
+        ],
+        "words": [
+          "share",
+          "explain",
+          "creative"
+        ],
+        "model": "I’d like to show a friend how to draw so we could make a comic together.",
+        "role": "examiner"
+      }
+    ],
+    "photo": {
+      "scene": "painting",
+      "description": "Two children are painting a mural of trees at school. There are pots of paint on the ground.",
+      "questions": [
+        {
+          "prompt": "Please describe this picture for about a minute. Include the setting and the action.",
+          "rephrase": "Tell me about the people and the scene around them.",
+          "choice": "Would you like to start with the wall or the people?",
+          "starters": [
+            "The picture shows …",
+            "In the background …"
+          ],
+          "words": [
+            "mural",
+            "paintbrush",
+            "decorate"
+          ],
+          "model": "The picture shows two children painting a mural of trees at school. There are pots of paint on the ground. Perhaps they’re decorating the wall for a school project.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "Why might they be working together? Give a clue from the picture.",
+          "rephrase": "Look for a detail that helps you explain teamwork.",
+          "choice": "Is the picture large or small?",
+          "starters": [
+            "Perhaps they …",
+            "One clue is …"
+          ],
+          "words": [
+            "space",
+            "share",
+            "project"
+          ],
+          "model": "Perhaps they’re sharing the work because there’s a large space to paint.",
+          "role": "examiner"
+        }
+      ]
+    },
+    "items": [
+      "A football",
+      "A camera",
+      "A guitar",
+      "A book",
+      "A bike"
+    ],
+    "discussion": [
+      {
+        "prompt": "A friend wants to start a new hobby. Here are five possible presents. Which would be useful and why?",
+        "rephrase": "Choose a present that could help our friend learn something.",
+        "choice": "Would you choose a camera or a guitar?",
+        "starters": [
+          "One useful present would be …",
+          "I’d suggest …"
+        ],
+        "words": [
+          "hobby",
+          "gift",
+          "learn"
+        ],
+        "model": "I’d suggest a camera because our friend could learn to take pictures.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "I think a bike would be exciting, but there isn’t much space at home. What do you think?",
+        "rephrase": "Think about where our friend could keep a bike.",
+        "choice": "Is a bike practical or too big?",
+        "starters": [
+          "That might work if …",
+          "I’m worried that …"
+        ],
+        "words": [
+          "store",
+          "space",
+          "practical"
+        ],
+        "model": "I’m worried that a bike would be too big to store safely.",
+        "role": "partner"
+      },
+      {
+        "prompt": "Would a football or a guitar be better for meeting people?",
+        "rephrase": "Compare the two hobbies.",
+        "choice": "Would it be easier to join a team or a band?",
+        "starters": [
+          "Both could …",
+          "A football might …"
+        ],
+        "words": [
+          "team",
+          "band",
+          "join"
+        ],
+        "model": "Both could help, but joining a football team might be easier.",
+        "role": "partner"
+      },
+      {
+        "prompt": "I like books, but our friend prefers being outdoors. What could we do?",
+        "rephrase": "Suggest a way to enjoy a book outside.",
+        "choice": "Could we choose a nature guide or a story?",
+        "starters": [
+          "What about …",
+          "We could look for …"
+        ],
+        "words": [
+          "guide",
+          "nature",
+          "outdoors"
+        ],
+        "model": "What about a guide to the birds in the park?",
+        "role": "partner"
+      },
+      {
+        "prompt": "Ask me which present I think would last the longest.",
+        "rephrase": "Find out which gift I’d still use in a year.",
+        "choice": "Will you ask about the guitar or all the gifts?",
+        "starters": [
+          "Which present do you …",
+          "Do you think …"
+        ],
+        "words": [
+          "last",
+          "useful",
+          "keep"
+        ],
+        "model": "Which present do you think would last the longest?",
+        "role": "partner"
+      },
+      {
+        "prompt": "A guitar could last for years. Check if I agree with your final choice.",
+        "rephrase": "Make a final choice and give a reason.",
+        "choice": "Shall we choose the guitar or another gift?",
+        "starters": [
+          "Shall we …",
+          "How about …"
+        ],
+        "words": [
+          "agree",
+          "decide",
+          "choice"
+        ],
+        "model": "Shall we choose the guitar so our friend can play it for years?",
+        "role": "partner"
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "Why do people sometimes give up a new hobby?",
+        "rephrase": "Tell me about a challenge people face at the start.",
+        "choice": "Is it a problem of time or motivation?",
+        "starters": [
+          "Sometimes people …",
+          "One reason might be …"
+        ],
+        "words": [
+          "challenge",
+          "motivation",
+          "progress"
+        ],
+        "model": "Sometimes people give up because they expect to make progress too quickly.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "How could a friend help you keep practising?",
+        "rephrase": "Give me one example of support.",
+        "choice": "Could you practise together or share ideas?",
+        "starters": [
+          "A friend could …",
+          "It would help if …"
+        ],
+        "words": [
+          "support",
+          "encourage",
+          "share"
+        ],
+        "model": "A friend could practise with me so I’d have someone to learn from.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Do you think a hobby needs to cost money to be enjoyable?",
+        "rephrase": "Compare a free hobby with a more expensive one.",
+        "choice": "Would you prefer a free walk or a paid lesson?",
+        "starters": [
+          "I don’t think …",
+          "It depends on …"
+        ],
+        "words": [
+          "cost",
+          "equipment",
+          "free"
+        ],
+        "model": "I don’t think so because you can enjoy walking without buying special equipment.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Which hobbies might become more popular in the future?",
+        "rephrase": "Make a prediction and explain why.",
+        "choice": "Will people choose outdoor activities or digital ones?",
+        "starters": [
+          "In the future …",
+          "I expect …"
+        ],
+        "words": [
+          "popular",
+          "technology",
+          "creative"
+        ],
+        "model": "I expect digital drawing to become more popular as tablets get easier to use.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Should schools give pupils more time for hobbies? Why?",
+        "rephrase": "Explain how hobbies might fit into a school day.",
+        "choice": "Would you add clubs or keep the day as it is?",
+        "starters": [
+          "I think schools should …",
+          "On the other hand …"
+        ],
+        "words": [
+          "balance",
+          "timetable",
+          "clubs"
+        ],
+        "model": "I think schools should offer more clubs so pupils can try things before buying equipment.",
+        "role": "examiner"
+      }
+    ]
+  },
+  {
+    "title": "Friends and celebrations",
+    "interview": [
+      {
+        "prompt": "What do you and your friends like doing together?",
+        "rephrase": "Tell me about something you do as a group.",
+        "choice": "Do you enjoy sport or chatting together?",
+        "starters": [
+          "My friends and I …",
+          "We often …"
+        ],
+        "words": [
+          "activity",
+          "friends",
+          "meet"
+        ],
+        "model": "My friends and I often meet in the park to play basketball.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "How do you decide what to do when everyone has a different idea?",
+        "rephrase": "Tell me how you make a choice together.",
+        "choice": "Do you take turns or vote?",
+        "starters": [
+          "We usually …",
+          "If we disagree …"
+        ],
+        "words": [
+          "vote",
+          "decide",
+          "turns"
+        ],
+        "model": "If we disagree, we usually vote and try another idea next time.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Tell me about a special day you spent with other people.",
+        "rephrase": "What made that day different?",
+        "choice": "Was it a celebration or a day out?",
+        "starters": [
+          "I remember …",
+          "One special day was …"
+        ],
+        "words": [
+          "celebrate",
+          "remember",
+          "occasion"
+        ],
+        "model": "I remember a picnic when everyone brought a different dish to share.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What would you change if you organised a day like that again?",
+        "rephrase": "Think of something that could be better.",
+        "choice": "Would you change the place or the activities?",
+        "starters": [
+          "Next time I’d …",
+          "If I could …"
+        ],
+        "words": [
+          "change",
+          "organise",
+          "improve"
+        ],
+        "model": "Next time I’d bring some games so we could all play together.",
+        "role": "examiner"
+      }
+    ],
+    "photo": {
+      "scene": "picnic",
+      "description": "Two friends are sharing food by a river. There is a picnic basket on a blanket.",
+      "questions": [
+        {
+          "prompt": "Tell me what you can see in this picture. Try to speak for about a minute.",
+          "rephrase": "Describe the people and where they are.",
+          "choice": "Would you like to begin with the people or the river?",
+          "starters": [
+            "I can see …",
+            "It seems to me that …"
+          ],
+          "words": [
+            "river",
+            "blanket",
+            "basket"
+          ],
+          "model": "I can see two friends sharing food by a river. There’s a picnic basket on a blanket. It seems to me that they’ve found a lovely place to spend the afternoon.",
+          "role": "examiner"
+        },
+        {
+          "prompt": "What might the friends do afterwards? Explain your guess.",
+          "rephrase": "Use a detail to predict what comes next.",
+          "choice": "Might they walk by the river or pack up their picnic?",
+          "starters": [
+            "They might …",
+            "Because I can see …"
+          ],
+          "words": [
+            "pack",
+            "stroll",
+            "afterwards"
+          ],
+          "model": "They might pack up their picnic and go for a stroll by the river.",
+          "role": "examiner"
+        }
+      ]
+    },
+    "items": [
+      "A picnic",
+      "A play",
+      "A concert",
+      "A sports day",
+      "An art show"
+    ],
+    "discussion": [
+      {
+        "prompt": "Your school wants to celebrate the end of term. Look at these five ideas. What would pupils enjoy?",
+        "rephrase": "Choose one celebration and explain why.",
+        "choice": "Would you prefer a play or a picnic?",
+        "starters": [
+          "One idea is …",
+          "Pupils might enjoy …"
+        ],
+        "words": [
+          "celebrate",
+          "event",
+          "perform"
+        ],
+        "model": "Pupils might enjoy a play because they could perform for their friends.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "I’d choose a concert, but some people feel shy on stage. How could they join in?",
+        "rephrase": "Suggest a job away from the stage.",
+        "choice": "Could they help with lights or posters?",
+        "starters": [
+          "They could …",
+          "What if they …"
+        ],
+        "words": [
+          "stage",
+          "lights",
+          "posters"
+        ],
+        "model": "They could design posters instead of performing on stage.",
+        "role": "partner"
+      },
+      {
+        "prompt": "How does a sports day compare with an art show?",
+        "rephrase": "Explain one advantage of each activity.",
+        "choice": "Which is better for teamwork, sport or art?",
+        "starters": [
+          "A sports day would …",
+          "An art show might …"
+        ],
+        "words": [
+          "teamwork",
+          "display",
+          "creative"
+        ],
+        "model": "A sports day would encourage teamwork, but an art show could include more pupils.",
+        "role": "partner"
+      },
+      {
+        "prompt": "We only have a week to prepare. Which event would be easiest?",
+        "rephrase": "Choose something quick to organise.",
+        "choice": "Would a picnic or a play take less time?",
+        "starters": [
+          "With only a week …",
+          "It would be easier to …"
+        ],
+        "words": [
+          "prepare",
+          "simple",
+          "quick"
+        ],
+        "model": "With only a week, a picnic would be easier than rehearsing a play.",
+        "role": "partner"
+      },
+      {
+        "prompt": "Ask me what I’d do if it rained.",
+        "rephrase": "Find out my plan for bad weather.",
+        "choice": "Will you ask about moving indoors or changing the date?",
+        "starters": [
+          "What would you …",
+          "Would you still …"
+        ],
+        "words": [
+          "rain",
+          "indoors",
+          "plan"
+        ],
+        "model": "What would you do if it rained?",
+        "role": "partner"
+      },
+      {
+        "prompt": "We could use the school hall. Suggest an event and ask if I agree.",
+        "rephrase": "Agree on a celebration we can hold even in the rain.",
+        "choice": "Shall we have an indoor picnic or an art show?",
+        "starters": [
+          "Shall we …",
+          "How about …"
+        ],
+        "words": [
+          "agree",
+          "indoors",
+          "celebration"
+        ],
+        "model": "Shall we settle on a picnic so we can move it into the hall?",
+        "role": "partner"
+      }
+    ],
+    "followup": [
+      {
+        "prompt": "Why do you think people enjoy celebrating together?",
+        "rephrase": "Explain what makes a shared celebration special.",
+        "choice": "Is it the activities or the people that matter most?",
+        "starters": [
+          "I think people …",
+          "For me …"
+        ],
+        "words": [
+          "share",
+          "memories",
+          "together"
+        ],
+        "model": "I think people enjoy sharing experiences that they can remember later.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What can young people learn by organising an event?",
+        "rephrase": "Give an example of a useful skill.",
+        "choice": "Would they learn to plan or to work together?",
+        "starters": [
+          "They can learn …",
+          "For example …"
+        ],
+        "words": [
+          "organise",
+          "cooperate",
+          "plan"
+        ],
+        "model": "They can learn to cooperate by sharing jobs and helping each other.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Is it always best to invite a lot of people to a celebration?",
+        "rephrase": "Compare large and small gatherings.",
+        "choice": "Would you prefer a big party or a small group?",
+        "starters": [
+          "Although big parties …",
+          "A smaller group …"
+        ],
+        "words": [
+          "invite",
+          "crowded",
+          "quiet"
+        ],
+        "model": "Although big parties can be exciting, a smaller group makes it easier to talk.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "Some people prefer watching events online. What do you think?",
+        "rephrase": "Tell me how an online event compares with being there.",
+        "choice": "Would you watch from home or join in person?",
+        "starters": [
+          "I can see why …",
+          "I’d prefer …"
+        ],
+        "words": [
+          "online",
+          "atmosphere",
+          "attend"
+        ],
+        "model": "I can see why it’s convenient, but I prefer the atmosphere of a live event.",
+        "role": "examiner"
+      },
+      {
+        "prompt": "What new celebration would you like your school to start?",
+        "rephrase": "Invent a school event and explain its purpose.",
+        "choice": "Would you celebrate kindness or creativity?",
+        "starters": [
+          "I’d introduce …",
+          "We could organise …"
+        ],
+        "words": [
+          "kindness",
+          "creativity",
+          "community"
+        ],
+        "model": "I’d introduce a kindness day so pupils could thank people who helped them.",
+        "role": "examiner"
+      }
+    ]
+  }
+]
