@@ -57,7 +57,7 @@ export class VoiceEngine {
     let successTimer: number | undefined
     let earliestFinish = Infinity
     const done = new Promise<void>(resolve => { finish = resolve })
-    // No recording or recognition during a check. Wait for permission and
+    // No upload or recognition during a check. Wait for permission and
     // real audio frames before showing the speaking cue or starting the clock.
     const mic = await microphone(signal, (frame, rate) => {
       const rms = rootMeanSquare(frame)

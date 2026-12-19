@@ -4,7 +4,7 @@ This report describes the four-level speaking tutor. It records checks against t
 
 ## What ran
 
-- `npm run lint`, `npm run typecheck`, `npm test` (60 tests), `npm run build` and `npm run test:e2e` (48 tests) passed. The production dependency audit found no known vulnerabilities.
+- `npm run lint`, `npm run typecheck`, `npm test` (60 tests), `npm run build` and `npm run test:e2e` (53 tests) passed. The production dependency audit found no known vulnerabilities.
 - `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test. The start URL and scope in the web app manifest resolved to the repository path and both home-screen icons decoded at their declared sizes.
 - Headless Chromium completed all 26 mocks with typed inputs. It checked HTTP and console errors on home, practice, progress, vocabulary, Flyers, KET, PET and FCE. The API tests checked missing configuration and intercepted provider responses. The server returned a configuration flag and a controlled 503 for a valid session request without a key.
 - [Earlier GitHub Pages deployment](https://github.com/foxicall/Cambridge_English/actions/runs/50428321507) succeeded. Chromium opened the live site, completed typed practice, tested navigation and decoded a B2 audio clip.
@@ -21,6 +21,7 @@ This report describes the four-level speaking tutor. It records checks against t
 | Artwork | `src/components/illustrations/MoreDifferences.tsx`, `src/components/illustrations/MoreStories.tsx`, `src/components/illustrations/Scenes.tsx`, `tests/scenes.test.ts` | Verified all eight Flyers scene pairs and story sequences, illustrated discussion tiles, six B1 scenes and four pairs for B2 comparison. The first three B1 sets also offer synthetic photos. |
 | Realtime and retry | `tests/realtime.test.ts`, `tests/api.test.ts`, `src/lib/voice/transcribe.ts` | Simulated an input stream, late events, exact final transcript, manual commit, connection loss, English hints and WebM/MP4 fallback. Invalid STT input returned 400. |
 | Android microphone check | `src/components/MicCheck.tsx`, `src/lib/voice/audio.ts`, `src/lib/voice/levels.ts`, `e2e/microphone.spec.ts` | Chromium at 360 × 616 with Pixel emulation. Delayed permission and quiet speech passed. Checked live meter visibility, explicit silence guidance, cancellation, retry, worklet fallback, hands-free recording and playback data. Tested both screens with a delayed synthetic spoken clip as Chromium’s audio input. Physical Android hardware remains unverified. |
+| Recovery after microphone access | `src/lib/voice/audio.ts`, `src/lib/voice/track.ts`, `src/lib/voice/recorder.ts`, `e2e/microphone.spec.ts` | Reproduced the startup error by preventing Web Audio from attaching to a live track. Verified direct track input and local MediaRecorder decoding independently, including a moving meter, an audible WAV and playback with no uploads. Tested one retry with a new stream, silence, cancellation and release when audio stops mid-check. |
 | Browser recognition | `src/lib/voice/recognition.ts`, `src/components/ParkMicrophone.tsx`, `e2e/park.spec.ts`, `e2e/stage.spec.ts` | Simulated interim and final results, adult opt-in and provider failure. Tested meter, mic release, local review, self-correction and absence of stored transcripts. |
 | Private coaching | `src/lib/scoring/recast.ts`, `src/app/api/examiner/route.ts`, `src/components/insights/Report.tsx` | Checked that examiner input retains exact recognised words, upgrades preserve meaning and saved summaries strip original speech. |
 | Bundled prompts | `scripts/voice/prompts.ts`, `tests/voice.test.ts` | Verified pack checksums and MP3 boundaries for 3,132 synthetic British English clips in 182 packs. |
@@ -84,7 +85,7 @@ Checked rows passed the indicated local checks. Open rows identify an external v
 | 47 | Functional integration | `e2e/audit.spec.ts`, `e2e/insights.spec.ts`, `e2e/stage.spec.ts` | Open for live service. All local browser flows passed. No production dependency on test doubles |
 | 48 | Server configuration | `.env.example`, `src/app/layout.tsx`, `render.yaml`, `vercel.json` | Checked no-key guidance. Static deployment verified. Render and Vercel configs supplied, untested |
 | 49 | Automated verification | `tests/exam.test.ts`, `tests/scoring.test.ts`, `tests/api.test.ts`, `package.json` | Checked lint, strict typing, 60 unit tests and production builds |
-| 50 | Runtime audit | `playwright.config.ts`, `e2e/audit.spec.ts`, `tests/static.mjs` | Checked core routes in Chromium, 48 production browser tests and static subpath smoke test |
+| 50 | Runtime audit | `playwright.config.ts`, `e2e/audit.spec.ts`, `tests/static.mjs` | Checked core routes in Chromium, 53 production browser tests and static subpath smoke test |
 
 ## Release file list
 
@@ -382,7 +383,9 @@ src/lib/voice/library.ts
 src/lib/voice/network.ts
 src/lib/voice/realtime.ts
 src/lib/voice/recognition.ts
+src/lib/voice/recorder.ts
 src/lib/voice/speech.ts
+src/lib/voice/track.ts
 src/lib/voice/transcribe.ts
 src/static/Image.tsx
 src/static/Link.tsx

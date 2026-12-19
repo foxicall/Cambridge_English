@@ -13,7 +13,8 @@ export class SpeechLevel {
   quiet = 0
 
   get heard() { return this.voiced >= 0.1 }
-  get hasSignal() { return this.peak > 0 }
+  // Decoding Opus silence can leave subnormal samples far below the noise floor.
+  get hasSignal() { return this.peak > 1e-8 }
 
   add(rms: number, seconds: number) {
     this.peak = Math.max(this.peak, rms)

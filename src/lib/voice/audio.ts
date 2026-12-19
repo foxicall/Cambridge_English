@@ -1,3 +1,5 @@
+import { readTrack } from "./track"
+import { readRecorder } from "./recorder"
 import { withTimeout } from "./network"
 
 // Capture the same microphone used by WebRTC, without persisting files or
@@ -45,104 +47,197 @@ export function abortable<T>(pending: Promise<T>, signal: AbortSignal): Promise<
   })
 }
 
-export async function microphone(
-  signal: AbortSignal,
-  receive: (frame: Float32Array, rate: number) => void,
-  interrupted: () => void
+type Receive = (frame: Float32Array, rate: number) => void
+
+// MediaStreamTrackProcessor delivers hardware-sized buffers. MediaRecorder
+// delivers much larger chunks. Keep the level detector and WAV encoder on
+// the same small, fixed-size frames used by the worklet.
+function frameBuffer(receive: Receive): Receive {
+  let frame = new Float32Array(1024)
+  let count = 0
+  return (samples, rate) => {
+    if (!count && samples.length === frame.length) return receive(samples, rate)
+    for (let i = 0; i < samples.length;) {
+      const n = Math.min(frame.length - count, samples.length - i)
+      frame.set(samples.subarray(i, i + n), count)
+      count += n
+      i += n
+      if (count === frame.length) {
+        receive(frame, rate)
+        frame = new Float32Array(1024)
+        count = 0
+      }
+    }
+  }
+}
+
+function readWebAudio(
+  context: AudioContext, input: MediaStream, legacy: boolean, deliver: Receive, ended: () => void
 ) {
+  const source = context.createMediaStreamSource(input)
+  const node = legacy
+    ? context.createScriptProcessor(1024, 1, 1)
+    : new AudioWorkletNode(context, "practice-capture")
+  if ("port" in node) {
+    node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => deliver(data, context.sampleRate)
+    node.onprocessorerror = ended
+  } else {
+    node.onaudioprocess = ({ inputBuffer }) => deliver(inputBuffer.getChannelData(0).slice(), context.sampleRate)
+  }
+  function cleanup() {
+    if ("port" in node) {
+      node.onprocessorerror = node.port.onmessage = null
+      node.port.close()
+    } else node.onaudioprocess = null
+    node.disconnect()
+    source.disconnect()
+  }
+  try {
+    source.connect(node).connect(context.destination)
+    return cleanup
+  } catch (error) {
+    cleanup()
+    throw error
+  }
+}
+
+export async function microphone(signal: AbortSignal, receive: Receive, interrupted: () => void) {
   if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext)
     throw Error("Use a secure page in an up-to-date browser, or type your answers.")
   if (signal.aborted) throw abortError()
-  // Start the context from the original tap, before the permission dialogue.
+  // Start from the original tap. A permission sheet can suspend playback.
   const context = new AudioContext()
   let stream: MediaStream | undefined
   let track: MediaStreamTrack | undefined
-  let node: AudioWorkletNode | ScriptProcessorNode | undefined
-  let source: MediaStreamAudioSourceNode | undefined
-  const startup = new AbortController()
+  let stopReader: (() => void) | undefined
+  let workletLoaded = false
+  let watchdog: number | undefined
+  let lastFrame = 0
   let ready = false
+  let closed = false
 
   function resume() {
     if (context.state !== "running" && context.state !== "closed")
       void context.resume().catch(() => undefined)
   }
-  function disconnect() {
-    source?.disconnect()
-    if (node && "port" in node) {
-      node.onprocessorerror = node.port.onmessage = null
-      node.port.close()
-    } else if (node) node.onaudioprocess = null
-    node?.disconnect()
-    node = undefined
+  function release() {
+    if (track) track.onunmute = track.onended = null
+    stopReader?.()
+    stopReader = undefined
+    stream?.getTracks().forEach(item => item.stop())
   }
   function close() {
-    startup.abort()
-    if (track) track.onunmute = track.onended = null
-    stream?.getTracks().forEach(item => item.stop())
-    disconnect()
+    if (closed) return
+    closed = true
+    clearInterval(watchdog)
+    release()
     if (context.state !== "closed") void context.close().catch(() => undefined)
     signal.removeEventListener("abort", close)
   }
+  function lost() {
+    if (closed) return
+    close()
+    interrupted()
+  }
+
+  async function attach(input: MediaStream, mic: MediaStreamTrack) {
+    // Never rely on a running playback context for direct microphone input.
+    // A track can stay live while Chrome's Web Audio graph is stalled.
+    const readers = [
+      { mode: "worklet", wait: 1200 },
+      { mode: "track", wait: 950 },
+      { mode: "legacy", wait: 950 },
+      { mode: "recorder", wait: 2500 },
+    ]
+    for (const { mode, wait } of readers) {
+      if (signal.aborted || mic.readyState === "ended") throw abortError()
+      let active = true
+      let cleanup: (() => void) | undefined
+      let notify!: () => void
+      let fail!: () => void
+      const first = new Promise<void>((resolve, reject) => {
+        notify = resolve
+        fail = () => reject(abortError())
+      })
+      const deadline = withTimeout(signal, wait)
+      const ended = () => {
+        if (!active) return
+        if (ready) lost()
+        else fail()
+      }
+      const deliver = frameBuffer((samples, rate) => {
+        if (!active || closed || !mic.enabled || mic.muted || mic.readyState !== "live") return
+        lastFrame = performance.now()
+        if (!ready) notify()
+        receive(samples, rate)
+      })
+      stopReader = () => {
+        active = false
+        cleanup?.()
+      }
+      try {
+        if (mode === "track") {
+          cleanup = readTrack(mic, deliver, ended)
+        } else if (mode === "recorder") {
+          cleanup = readRecorder(input, deliver, ended)
+        } else {
+          resume()
+          if (mode === "worklet" && !workletLoaded) {
+            if (!context.audioWorklet || typeof AudioWorkletNode !== "function") continue
+            const url = URL.createObjectURL(new Blob([worklet], { type: "text/javascript" }))
+            try {
+              await abortable(context.audioWorklet.addModule(url), deadline)
+              workletLoaded = true
+            } finally {
+              URL.revokeObjectURL(url)
+            }
+            if (closed || deadline.aborted) throw abortError()
+          }
+          cleanup = readWebAudio(context, input, mode === "legacy", deliver, ended)
+        }
+        await abortable(first, deadline)
+        if (closed || mic.readyState !== "live") throw abortError()
+        ready = true
+        mic.onended = lost
+        // Stop a dead input instead of leaving a child on "Listening…" forever.
+        watchdog = window.setInterval(() => {
+          if (performance.now() - lastFrame > 4000) lost()
+        }, 1000)
+        return true
+      } catch {
+        // An unsupported reader or a stalled first frame falls through to the next one.
+        if (signal.aborted) throw abortError()
+      } finally {
+        if (!ready) stopReader()
+      }
+    }
+    return false
+  }
+
   signal.addEventListener("abort", close, { once: true })
   try {
     resume()
-    const request = navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      video: false,
-    }).then(granted => {
-      // A learner can leave while the browser's permission prompt is open.
-      if (signal.aborted) granted.getTracks().forEach(item => item.stop())
-      return granted
-    })
-    stream = await abortable(request, signal)
-    if (signal.aborted) throw abortError()
-    track = stream.getAudioTracks()[0]
-    if (!track || track.readyState === "ended") throw Error("Disconnected")
-    const deadline = withTimeout(startup.signal, 4800)
-    track.onended = () => ready ? interrupted() : startup.abort()
-    track.onunmute = resume
-    // A permission prompt or an input route change can suspend Safari audio.
-    resume()
-    source = context.createMediaStreamSource(stream)
-    let notify!: () => void
-    const firstFrame = new Promise<void>(resolve => { notify = resolve })
-    function deliver(frame: Float32Array) {
-      if (!frame.length || signal.aborted || context.state !== "running" ||
-          !track?.enabled || track.muted || track.readyState !== "live") return
-      // Silence is a valid frame. Assess volume only after capture is ready.
-      if (!ready) notify()
-      receive(frame, context.sampleRate)
-    }
-    if (context.audioWorklet && typeof AudioWorkletNode === "function") {
-      const url = URL.createObjectURL(new Blob([worklet], { type: "text/javascript" }))
-      try {
-        await abortable(context.audioWorklet.addModule(url), withTimeout(deadline, 1200))
-        node = new AudioWorkletNode(context, "practice-capture")
-        node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => deliver(data)
-        node.onprocessorerror = () => { if (ready) interrupted() }
-        source.connect(node)
-        node.connect(context.destination)
-        // A worklet may load successfully yet never deliver a single block.
-        await abortable(firstFrame, withTimeout(deadline, 1200))
-      } catch {
-        if (deadline.aborted) throw abortError()
-        disconnect()
-      } finally {
-        URL.revokeObjectURL(url)
-      }
-    }
-    if (!node) {
+    const preferred = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    // Reopen once with device defaults if none of the readers got frames.
+    // An actual denial or silence never triggers another permission request.
+    for (const audio of [preferred, true] as const) {
+      if (signal.aborted) throw abortError()
+      const request = navigator.mediaDevices.getUserMedia({ audio, video: false }).then(granted => {
+        if (closed) granted.getTracks().forEach(item => item.stop())
+        return granted
+      })
+      stream = await abortable(request, signal)
+      if (closed) throw abortError()
+      track = stream.getAudioTracks()[0]
+      if (!track || track.readyState === "ended") throw Error("Disconnected")
+      track.onunmute = resume
       resume()
-      const legacy = context.createScriptProcessor(1024, 1, 1)
-      legacy.onaudioprocess = ({ inputBuffer }) => deliver(inputBuffer.getChannelData(0).slice())
-      node = legacy
-      source.connect(node)
-      node.connect(context.destination)
-      await abortable(firstFrame, deadline)
+      if (await attach(stream, track)) return { stream, context, close }
+      if (track.muted || !track.enabled || audio === true) break
+      release()
+      stream = track = undefined
     }
-    if (deadline.aborted) throw abortError()
-    ready = true
-    return { stream, context, close }
+    throw Error("No audio frames")
   } catch (error) {
     const ended = stream && track?.readyState !== "live"
     const muted = track && (track.muted || !track.enabled)
@@ -153,7 +248,7 @@ export async function microphone(
     if (ended) throw Error("The microphone disconnected. Reconnect it and try again.")
     if (muted)
       throw Error("Your microphone is muted. On Android, turn on Microphone access in Quick Settings and allow the browser’s Microphone permission.")
-    if (stream) throw Error("Your browser isn’t receiving audio. Close other microphone apps and try again, or type instead.")
+    if (stream) throw Error("The microphone opened but sent no audio. Disconnect Bluetooth headphones, close other apps using the mic and try again in Chrome.")
     throw Error("We couldn’t start the microphone. Check it’s connected and free, or type your answers.")
   }
 }

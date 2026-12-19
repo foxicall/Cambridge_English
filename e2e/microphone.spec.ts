@@ -13,11 +13,14 @@ declare global {
   }
 }
 
-// Substitute the physical input only. Keep the app's real capture, VAD and WAV encoder.
-async function open(page: Page, place: 'exam' | 'park', fault?: 'pending' | 'blocked') {
+type MicFault = 'pending' | 'blocked' | 'source' | 'recorder-only' | 'retry'
+
+// Substitute the physical input and failing browser APIs. Keep the app's real VAD and WAV encoder.
+async function open(page: Page, place: 'exam' | 'park', fault?: MicFault) {
   await page.addInitScript(fault => {
     const mic: Window['testMic'] = window.testMic = { tracks: [], blockedFrames: 0 }
     if (fault === 'blocked') {
+      Reflect.deleteProperty(window, 'MediaStreamTrackProcessor')
       window.AudioWorkletNode = class extends AudioWorkletNode {
         constructor(...args: ConstructorParameters<typeof AudioWorkletNode>) {
           super(...args)
@@ -27,6 +30,16 @@ async function open(page: Page, place: 'exam' | 'park', fault?: 'pending' | 'blo
           })
         }
       }
+    }
+    if (fault === 'source' || fault === 'recorder-only' || fault === 'retry') {
+      // Android can grant a live track that Web Audio cannot attach to.
+      const attach = AudioContext.prototype.createMediaStreamSource
+      AudioContext.prototype.createMediaStreamSource = function (stream) {
+        if (fault === 'retry' && mic.tracks.length > 1) return attach.call(this, stream)
+        throw new DOMException('Audio source unavailable', 'InvalidStateError')
+      }
+      if (fault !== 'source') Reflect.deleteProperty(window, 'MediaStreamTrackProcessor')
+      if (fault !== 'recorder-only') Reflect.deleteProperty(window, 'MediaRecorder')
     }
     navigator.mediaDevices.getUserMedia = async () => {
       const context = new AudioContext()
@@ -144,4 +157,69 @@ test('leaving the warm-up during a check releases the mic and allows another che
   await expect(cue).toBeInViewport()
   await button('Cancel check').tap()
   await expect.poll(tracks).toEqual(['ended', 'ended'])
+})
+
+for (const fault of ['source', 'recorder-only'] as const) {
+  test(`park checks and records quiet speech when Web Audio cannot attach to a live track (${fault})`, async ({ page }) => {
+    const uploads: string[] = []
+    page.on('request', request => {
+      if (request.method() === 'POST') uploads.push(request.url())
+    })
+    const { button, cue, meter, tracks, speak } = await open(page, 'park', fault)
+    await expect(cue).toBeInViewport()
+    await expect(meter).toBeInViewport({ ratio: 1 })
+    await speak()
+    await expect(meter).toHaveAttribute('aria-valuenow', /^[1-9]/)
+    await expect(button('Start listening')).toBeEnabled()
+    await expect.poll(tracks).toEqual(['ended'])
+
+    await button('Start listening').tap()
+    await expect(meter).toBeVisible()
+    await speak()
+    await expect(button('I’m done')).toBeVisible()
+    const player = page.getByLabel('Listen to your answer')
+    await expect(player).toHaveAttribute('src', /^blob:/)
+    await expect.poll(tracks).toEqual(['ended', 'ended'])
+    const take = await player.evaluate(async node => {
+      const audio = node as HTMLAudioElement
+      const blob = await (await fetch(audio.src)).blob()
+      const pcm = new Int16Array(await blob.arrayBuffer(), 44)
+      await audio.play()
+      return { type: blob.type, audible: pcm.some(sample => Math.abs(sample) > 20) }
+    })
+    expect(take).toEqual({ type: 'audio/wav', audible: true })
+    await expect.poll(() => player.evaluate(node => (node as HTMLAudioElement).currentTime)).toBeGreaterThan(0.5)
+    expect(uploads).toEqual([])
+  })
+}
+
+test('exam replaces an unusable microphone stream once and releases both tracks', async ({ page }) => {
+  const { button, cue, tracks, speak } = await open(page, 'exam', 'retry')
+  await expect(cue).toBeInViewport()
+  await expect.poll(tracks).toEqual(['ended', 'live'])
+  await speak()
+  await expect(button('Start practice')).toBeEnabled()
+  await expect.poll(tracks).toEqual(['ended', 'ended'])
+})
+
+test('the recorder fallback rejects silence and releases the mic on retry and cancel', async ({ page }) => {
+  const { button, tracks, cue } = await open(page, 'exam', 'recorder-only')
+  await expect(cue).toBeInViewport()
+  await expect(page.getByRole('alert').filter({ hasText: 'No sound reached the microphone' })).toBeInViewport()
+  await expect.poll(tracks).toEqual(['ended'])
+  await expect(button('Start practice')).toBeHidden()
+  await button('Check microphone').tap()
+  await expect(cue).toBeInViewport()
+  await button('Cancel check').tap()
+  await expect.poll(tracks).toEqual(['ended', 'ended'])
+  await expect(button('Check microphone')).toBeEnabled()
+})
+
+test('a stalled input after the first frames stops listening and releases the microphone', async ({ page }) => {
+  const { button, tracks, cue } = await open(page, 'exam', 'source')
+  await expect(cue).toBeInViewport()
+  await page.evaluate(() => { window.testMic.tracks[0].enabled = false })
+  await expect(page.getByRole('alert').filter({ hasText: 'microphone disconnected' })).toBeInViewport()
+  await expect.poll(tracks).toEqual(['ended'])
+  await expect(button('Check microphone')).toBeEnabled()
 })
