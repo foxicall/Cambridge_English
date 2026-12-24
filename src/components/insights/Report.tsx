@@ -1,5 +1,6 @@
 'use client'
 
+import { printReport } from '@/lib/device'
 import Link from 'next/link'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Lightbulb, Printer, Shield, Sparkles, Star } from 'lucide-react'
@@ -115,7 +116,7 @@ function ReportContent({
         </button> : profile && <Link className={css.textLink} href={archived ? '/progress' : '/'}>
           <ArrowLeft aria-hidden size={19} />{archived ? 'All progress' : 'Home'}
         </Link>}
-        <button className="secondary" onClick={() => window.print()}>
+        <button className="secondary" onClick={printReport}>
           <Printer aria-hidden size={19} /> Print report
         </button>
       </div>

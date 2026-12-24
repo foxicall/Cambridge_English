@@ -12,6 +12,12 @@ import Exam from '@/components/Exam'
 import { useLocation } from './navigation'
 import UpdateNotice from './UpdateNotice'
 import Link from './Link'
+import Plans from '@/components/plans/Plans'
+import {playBilling} from '@/lib/billing/play'
+import {preview, type Billing} from '@/lib/billing/offers'
+
+const billing: Billing=process.env.NEXT_PUBLIC_PLAY_BUILD==='true'
+  ? playBilling : {channel:'pages',load:async()=>preview}
 
 function Page() {
   const { path, params, key } = useLocation()
@@ -26,6 +32,7 @@ function Page() {
   }, [key])
   if (path === '/') return <Home />
   if (path === '/practice') return <Practice key={key} />
+  if (path === '/plans') return <Plans billing={billing} />
   if (path === '/progress') return <Progress key={key} />
   if (path === '/vocabulary') return <Vocabulary />
   const slug = /^\/exam\/([^/]+)$/.exec(path)?.[1]
@@ -40,7 +47,7 @@ function Page() {
 createRoot(document.getElementById('root')!).render(
   <Provider configured={false} level="flyers">
     <Header />
-    <UpdateNotice />
+    {process.env.NEXT_PUBLIC_PLAY_BUILD !== 'true' && <UpdateNotice />}
     <Page />
   </Provider>,
 )

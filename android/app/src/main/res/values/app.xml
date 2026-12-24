@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">SpeakUp</string>
+    <string name="backup_failed">Could not save the backup. Try choosing another location.</string>
+    <string name="unavailable">Open SpeakUp again. If the problem continues, update Android System WebView in Google Play.</string>
+    <string name="try_again">Try again</string>
+    <string name="local_only">External pages are closed in this app. Use the practice tip here.</string>
+    <color name="blue">#174BC2</color>
+    <color name="paper">#FAFAF7</color>
+    <style name="SpeakUpTheme" parent="BaseSpeakUpTheme" />
+    <style name="BaseSpeakUpTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/blue</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

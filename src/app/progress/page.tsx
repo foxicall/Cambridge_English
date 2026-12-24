@@ -210,7 +210,7 @@ function Dashboard() {
       <Stats sessions={sessions} />
       <ProgressForLevel key={profile.id + profile.level + sessions.length} profile={profile} sessions={sessions} />
       <SessionHistory key={profile.id} sessions={sessions} />
-      <Resources />
+      {process.env.NEXT_PUBLIC_PLAY_BUILD !== 'true' && <Resources />}
       <Backup />
     </main>
   )

@@ -10,3 +10,16 @@ test-results/
 playwright-report/
 .taste-skill/
 dist/
+dist-play/
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+*.keystore
+*.jks
+*.aab
+*.apk
+*.p12
+*.pem
+*service-account*.json
+keystore.properties

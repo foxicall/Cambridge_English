@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Leave blank for a free-only build. This is a public HTTPS endpoint, never
+// a service account, publisher token or a key.
+def verifier = providers.gradleProperty('playVerificationUrl').getOrElse('')
+if (verifier && !(verifier ==~ /^https:\/\/[A-Za-z0-9.-]+\/api\/billing\/play$/)) {
+    throw new GradleException('Use https://your-host/api/billing/play for playVerificationUrl')
+}
+
+def mode = providers.gradleProperty('playMode').getOrElse('off')
+if (verifier ? !(mode in ['test', 'live']) : mode != 'off') {
+    throw new GradleException('Supply both playVerificationUrl and playMode=test|live to enable checkout')
+}
+
+android {
+    namespace 'io.github.foxicall.speakup'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.foxicall.speakup'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'PLAY_MODE', '"' + mode + '"'
+        buildConfigField 'String', 'VERIFIER', '"' + verifier + '"'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('web')
+    assetPacks = [':voicepack']
+}
+
+def web = rootProject.file('../dist-play')
+def verifyWeb = tasks.register('checkPlayWeb') {
+    doLast {
+        if (new File(web, 'educator.html').exists() ||
+            !['index.html','privacy.html','recognition/english-0.15.tar.gz','speech','assets']
+                .every { new File(web, it).exists() }) {
+            throw new GradleException('First run npm run build:play in the repository root')
+        }
+    }
+}
+def stage = tasks.register('stageWeb', Sync) {
+    dependsOn verifyWeb
+    from web
+    exclude 'speech/**'
+    // Android's asset merger removes .gz and decompresses it. Vosk needs the
+    // original compressed archive. The local WebView restores this URL.
+    rename { name -> name.endsWith('.tar.gz') ? name + '.bin' : name }
+    into layout.buildDirectory.dir('web')
+}
+tasks.named('preBuild').configure { dependsOn stage }
+
+dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.9.25')
+    implementation 'androidx.webkit:webkit:1.15.0'
+    implementation 'com.android.billingclient:billing:9.2.1'
+    testImplementation 'junit:junit:4.13.2'
+}

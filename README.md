@@ -2,6 +2,37 @@
 
 Independent English speaking practice for the six Cambridge qualifications from A2 Flyers through CPE — C2 Proficiency. No sign-in is needed. Cambridge English does not endorse this product or issue scores through it.
 
+## Family plans and Google Play
+
+[Open the Family preview](https://foxicall.github.io/Cambridge_English/#/plans) or open Settings and choose **Family plan · 家長方案**. On Next, use `/plans`. For Traditional Chinese, open [家長方案](https://foxicall.github.io/Cambridge_English/?lang=zh#/plans). The existing home-screen installation updates via **Update SpeakUp** from a menu. Keep site data to preserve progress.
+
+Family adds a rolling three-activity practice week and a printable weekly recap. The choice of tasks uses the selected level and practice observations on the device. The public sample uses an empty history. Free practice, exams and reports remain available without purchase.
+
+| Distribution | Payment experience | Access check |
+| --- | --- | --- |
+| GitHub Pages | Comparison and checkout preview with no charge. USD 4.99 monthly and USD 39.99 yearly are unapproved examples. | No payment API or key |
+| Android Play build | Google Play Billing 9.2.1 only. No web checkout. The default unsigned bundle disables sales. | Native Play purchase token to the operator’s server, followed by Google Android Publisher verification |
+| Next.js web app | Stripe hosted Checkout in test mode. Cards and eligible Google Pay wallets. Without configuration the page shows a preview. | Signed guest cookie plus a fresh check of the subscription, invoice, customer, price and period |
+
+### Google Play preparation
+
+Follow [Android build and signing instructions](android/README.md). Keep billing off until merchant, privacy, family, device, testing and entitlement checks are complete. The [100-item release checklist](docs/google-play-100.zh-Hant.md) separates engineering evidence from operational gates. Review the [English listing](store/en-GB/listing.md), [Traditional Chinese listing](store/zh-Hant/listing.md) and [draft privacy notice](public/privacy.html) before submission. Confirm the private support address and legal identity before publishing in a store. Screenshots come from the shared learner interface running in Chromium. Replace or reconfirm them on the final Android release.
+
+The server accepts `POST /api/billing/play` with a product ID and purchase token from the native client. Enable the Google Play Android Developer API, grant app-specific subscription visibility and management rights, and supply `PLAY_SERVICE_ACCOUNT_EMAIL`, `PLAY_SERVICE_ACCOUNT_PRIVATE_KEY` and `PLAY_BILLING_MODE=test` on the server. Only the operator's HTTPS verifier URL and expected mode belong in Gradle. A successful HEAD request checks configuration only. It cannot establish access to actual purchases. Enable rate limits and exclude tokens, provider URLs, authorisation headers and request bodies from logs.
+
+### Web checkout sandbox
+
+1. Deploy Next on a stable HTTPS host. In a Stripe sandbox create one fixed, licensed, recurring Price for each interval, month and year, using one currency and no trials. Supported two-decimal prices use USD, HKD, GBP, EUR, TWD, CAD, AUD or SGD. Confirm tax handling before a production implementation.
+2. Enable card payments and Google Pay in Stripe’s payment method settings where supported. Stripe hosts the payment form. It determines wallet availability from the account, country, device and wallet. Configure the Customer Portal for cancellation at the end of the paid period and disable unrelated price changes.
+3. Set `BILLING_WEB_ORIGIN` to the exact scheme and host, preserving the Host header. Generate a private random `BILLING_COOKIE_SECRET` with at least 32 bytes of entropy. Set `STRIPE_SECRET_KEY` to a sandbox secret, `STRIPE_MONTHLY_PRICE_ID` and `STRIPE_YEARLY_PRICE_ID` to the two Price IDs. Never use a public build prefix. Live Stripe keys are rejected.
+4. Register the signed webhook at `/api/billing/web/webhook`, set its `STRIPE_WEBHOOK_SECRET` and restart. Subscribe to `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.paused`, `customer.subscription.resumed`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. The webhook updates a support summary from fresh provider data. It cannot grant a membership.
+5. Use a private browser and sandbox payment methods only. Open `/plans`, review an interval and follow the adult confirmation. Check successful, cancelled, declined, interrupted and authentication-required orders. Verify management and cancellation. The browser checks `GET /api/billing/web/status` on entry or return. Cookies expire after 30 minutes before linking and after 30 days of inactivity once linked. Clearing cookies loses the browser association.
+6. Before real sales, implement durable parent ownership, recovery, notification reconciliation, retry monitoring and support processes. The adult checkbox prevents accidental progression and does not authenticate a parent. A web preview or successful return URL cannot open the paid schedule. Keep the merchant portal accessible to subscribers when suspending new sales. For emergencies deactivate new base plans or Prices at the provider, leave the existing verification service running, and test restoration and cancellation.
+
+### Repeatable checks
+
+Run `npm test`, `npm run lint`, `npm run typecheck`, `npm run build:static`, `npm run build:play` and `npm run build` sequentially. Start Next on port 3000 and run `node tests/plan-flows.mjs`. The browser tests simulate provider and native messages, exercise the real app UI and never need billing keys. Use `node tests/plan-flows.mjs https://foxicall.github.io/Cambridge_English/` to check only the public preview. Follow the Android guide for AAB verification.
+
 ## Try a lesson
 
 Select A2 Flyers and **Start speaking** on a fresh profile. Listen to Ms Clara, then tell her where the dog is. Record and check your own answer, practise with someone or type “On the bench.” Try describing the kite without a hint. The second picture can be resumed locally. Use **Full A2 Flyers practice** to go straight to all four parts.

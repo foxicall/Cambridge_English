@@ -2,7 +2,18 @@
 
 This report describes the six-level speaking tutor. It records checks against the Next.js production server and a second, static Vite build served under `/Cambridge_English/`. Re-run the commands in [README.md](README.md) after changes.
 
-## What ran
+## Google Play and family plans
+
+The [100-item release checklist](docs/google-play-100.zh-Hant.md) identifies the first 50 engineering and design deliverables. The remaining items include operational, merchant, account recovery, privacy, device, signing and review work.
+
+- The family plans revision passed `npm test` (156 tests, including 23 plan and billing tests), `npm run lint`, `tsc --noEmit`, Next production, Pages and Play web builds. The production host returned HTTP 200 on 13 paths including the six exam levels, plans, privacy and web billing status. The Play verification readiness endpoint intentionally refuses checkout without configuration.
+- `node tests/plan-flows.mjs` used Chromium with simulated Google Play messages and web provider status. It covered the parent confirmation, pending orders, restoration, management, inactive states, price display, blocked redirects, a forged success URL and a free lesson. The Pages preview made no payment requests. English and Traditional Chinese layouts fit at 320, 390, 768 and 1440 CSS pixels with text up to 200%. Checks covered high contrast, keyboard selection, dialog dismissal and focus restoration. An axe scan of the main preview found no violations of the selected WCAG A/AA rules.
+- `node tests/static.mjs` and `node tests/static-update.mjs` passed. Existing installations can update from the menu without deleting local progress. The Android installation has separate storage. The Android web build also completed a simulated offline recognition exercise in Chromium.
+- All four Android unit tests, release lint and the unsigned release build passed. The [Android verification procedure](android/README.md) matched all 567 packaged web assets byte for byte against `dist-play/`. Compressed base entries occupied 48,225,503 bytes. The Play Console download size remains to be measured. The default bundle has billing disabled. No merchant, physical phone, licence-tester purchase, signed upload or Play review was used. The web checkout only accepts sandbox credentials. Pricing examples remain unapproved.
+
+## Earlier speaking practice checks
+
+These results document the preceding tutor revision. The family plans checks above cover this release.
 
 - `npm run lint`, `npm run typecheck`, `npm test` (133 tests), `npm run build` and `npm run test:e2e` (96 tests) passed.
 - `npm run build:static` and `node tests/static.mjs` passed. The static client made no API requests during the subpath smoke test. The start URL and scope in the web app manifest resolved to the repository path and both home-screen icons decoded at their declared sizes.
@@ -114,13 +125,34 @@ Output of `git ls-files` for this release.
 
 ```text
 .env.example
+.github/workflows/android.yml
 .github/workflows/pages.yml
 .gitignore
 AGENTS.md
 README.md
 VERIFICATION.md
+android/.gitignore
+android/README.md
+android/app/build.gradle
+android/app/src/main/AndroidManifest.xml
+android/app/src/main/java/io/github/foxicall/speakup/MainActivity.java
+android/app/src/main/java/io/github/foxicall/speakup/PlayBilling.java
+android/app/src/main/java/io/github/foxicall/speakup/PlayVerifier.java
+android/app/src/main/java/io/github/foxicall/speakup/Subscription.java
+android/app/src/main/res/drawable/ic_voice.xml
+android/app/src/main/res/mipmap-anydpi/speakup_icon.xml
+android/app/src/main/res/values-v27/app.xml
+android/app/src/main/res/values/app.xml
+android/app/src/main/res/xml/data_extraction.xml
+android/app/src/test/java/io/github/foxicall/speakup/SubscriptionTest.java
+android/build.gradle
+android/gradle.properties
+android/settings.gradle
+android/verify_bundle.py
+android/voicepack/build.gradle
 docs/SPEAKING_TUTOR.md
 docs/cambridge-speaking-exam-rules.md
+docs/google-play-100.zh-Hant.md
 docs/pronunciation-reference.md
 docs/youtube-qbank-sources.md
 e2e/archived-mock.spec.ts
@@ -148,6 +180,7 @@ public/manifest.webmanifest
 public/mark.svg
 public/painting.webp
 public/picnic.webp
+public/privacy.html
 public/recognition/NOTICE.txt
 public/recognition/english-0.15.tar.gz
 public/robot.webp
@@ -670,6 +703,11 @@ scripts/qbank.ts
 scripts/sync-rules.mjs
 scripts/voice/generate.py
 scripts/voice/prompts.ts
+src/app/api/billing/play/route.ts
+src/app/api/billing/web/checkout/route.ts
+src/app/api/billing/web/portal/route.ts
+src/app/api/billing/web/status/route.ts
+src/app/api/billing/web/webhook/route.ts
 src/app/api/educator/live/route.ts
 src/app/api/educator/test/route.ts
 src/app/api/evaluate-turn/route.ts
@@ -685,6 +723,7 @@ src/app/home.css
 src/app/icon.svg
 src/app/layout.tsx
 src/app/page.tsx
+src/app/plans/page.tsx
 src/app/practice/QuestionBank.tsx
 src/app/practice/bank.module.css
 src/app/practice/location.ts
@@ -761,6 +800,8 @@ src/components/insights/sources.json
 src/components/insights/useReviewAudio.ts
 src/components/mic-check.css
 src/components/park.css
+src/components/plans/Plans.tsx
+src/components/plans/plans.module.css
 src/components/stage/index.tsx
 src/components/stage/session.ts
 src/components/stage/stage.css
@@ -790,6 +831,10 @@ src/data/exams/qbank/scenes/cpe.json
 src/data/exams/qbank/scenes/fce.json
 src/data/exams/qbank/scenes/pet.json
 src/data/speaking-rules.json
+src/lib/billing/offers.ts
+src/lib/billing/play.ts
+src/lib/billing/web.ts
+src/lib/device.ts
 src/lib/drills.ts
 src/lib/exam.ts
 src/lib/examRoute.ts
@@ -824,7 +869,10 @@ src/lib/server/assessor.ts
 src/lib/server/gemini.ts
 src/lib/server/http.ts
 src/lib/server/persona.ts
+src/lib/server/playBilling.ts
 src/lib/server/registerScenarios.ts
+src/lib/server/webBilling.ts
+src/lib/server/webBillingStripe.ts
 src/lib/store.tsx
 src/lib/types.ts
 src/lib/voice/audio.ts
@@ -846,6 +894,13 @@ src/static/UpdateNotice.tsx
 src/static/educator.tsx
 src/static/main.tsx
 src/static/navigation.ts
+store/en-GB/01-levels.png
+store/en-GB/02-question-bank.png
+store/en-GB/03-underwater.png
+store/en-GB/04-report.png
+store/en-GB/feature-graphic.png
+store/en-GB/listing.md
+store/zh-Hant/listing.md
 tests/api.test.ts
 tests/bank-art.test.ts
 tests/drills.test.ts
@@ -864,6 +919,9 @@ tests/history-feedback.test.ts
 tests/history.test.ts
 tests/listener.test.ts
 tests/mock-feedback.test.ts
+tests/plan-flows.mjs
+tests/plans.test.ts
+tests/play-billing.test.ts
 tests/progress.test.ts
 tests/pronunciation.test.ts
 tests/qbank-browser.mjs
@@ -879,6 +937,7 @@ tests/static-update.mjs
 tests/static.mjs
 tests/story-feedback.test.ts
 tests/voice.test.ts
+tests/web-billing.test.ts
 tsconfig.json
 vercel.json
 vite.config.ts

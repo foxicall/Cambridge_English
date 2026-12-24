@@ -96,8 +96,13 @@ export function Provider({level,configured,children}:{level:Level; configured:bo
     commit({...data, profiles, active: id === profile.id ? profiles[0].id : profile.id})
   }
   function exportBackup() {
+    const content = JSON.stringify(backupSchema.parse(data),null,2)
+    if (process.env.NEXT_PUBLIC_PLAY_BUILD === 'true' && window.SpeakUpDevice) {
+      window.SpeakUpDevice.postMessage('backup:' + content)
+      return
+    }
     const a = document.createElement('a')
-    const url = URL.createObjectURL(new Blob([JSON.stringify(backupSchema.parse(data),null,2)], {type:'application/json'}))
+    const url = URL.createObjectURL(new Blob([content], {type:'application/json'}))
     a.href = url
     a.download = 'speakup-' + new Date().toISOString().slice(0,10) + '.json'
     a.click()

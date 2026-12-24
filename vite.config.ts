@@ -8,14 +8,15 @@ function source(path: string) {
 
 // The static GitHub Pages client shares the React UI. Next server routes
 // and secrets stay out of this build.
-export default defineConfig({
+export default defineConfig(({mode}) => ({
+  define: {'process.env.NEXT_PUBLIC_PLAY_BUILD': JSON.stringify(mode === 'play' ? 'true' : 'false')},
   base: '/Cambridge_English/',
   plugins: [react()],
   build: {
     rollupOptions: {
       input: {
         index: fileURLToPath(new URL('./index.html', import.meta.url)),
-        educator: fileURLToPath(new URL('./educator.html', import.meta.url)),
+        ...(mode === 'play' ? {} : { educator: fileURLToPath(new URL('./educator.html', import.meta.url)) }),
       },
       output: {
         // Keep shared browser libraries cacheable when lessons change.
@@ -36,4 +37,4 @@ export default defineConfig({
       'next/navigation': source('static/navigation.ts'),
     },
   },
-})
+}))

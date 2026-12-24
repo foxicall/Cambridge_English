@@ -30,6 +30,7 @@ export function ScoringBadge({ review, professional }: { review: Review; profess
 // The model can select a skill. Only the local reference library can supply
 // the link or its label. No embedded players, remote images or preloading.
 function LessonLink({ skill }: { skill: PronunciationSkill }) {
+  if (process.env.NEXT_PUBLIC_PLAY_BUILD === 'true') return null
   const { title, channel, url } = lessonFor(skill)
   return (
     <a className={css.link} href={url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">

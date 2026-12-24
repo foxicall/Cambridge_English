@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.asset-pack'
+}
+
+assetPack {
+    packName = 'voicepack'
+    dynamicDelivery {
+        deliveryType = 'install-time'
+    }
+}
+
+// Play installs this pack with the base APK. AssetManager opens its clips
+// through precisely the same path as other local web assets.
+def stage = tasks.register('stageSpeech', Sync) {
+    from rootProject.file('../dist-play/speech')
+    into 'src/main/assets/speech'
+}
+tasks.configureEach {
+    if (name != 'stageSpeech') dependsOn stage
+}

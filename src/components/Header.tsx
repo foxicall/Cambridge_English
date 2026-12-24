@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BookOpen, ChartNoAxesColumn, Check, ChevronDown, Pencil, Plus, Settings, X } from 'lucide-react'
+import { CalendarDays, BookOpen, ChartNoAxesColumn, Check, ChevronDown, Pencil, Plus, Settings, X } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { avatars } from '@/lib/progress'
 import { levelNames } from '@/lib/rules'
@@ -37,6 +37,7 @@ const toggles = {
 export function SettingsButton() {
   const [open, setOpen] = useState(false)
   const {preferences, updatePreferences, configured} = useStore()
+  const current = usePathname()
   return <>
     <button className="icon-btn" aria-label="Accessibility and sound settings" title="Settings" onClick={() => setOpen(true)}><Settings /></button>
     {open && <Sheet title="Sound and display" close={() => setOpen(false)}>
@@ -55,10 +56,14 @@ export function SettingsButton() {
       <details className="mt-4">
         <summary>For grown-ups</summary>
         <p>SpeakUp is an independent practice tool. Ratings are learning guides. Only Cambridge English can award an exam result.</p>
-        <p className="mt-3">{configured ? 'Online speaking is available with grown-up permission. You can always stay on this device.' :
+        <p className="mt-3">{process.env.NEXT_PUBLIC_PLAY_BUILD === 'true' ? 'Use on-device transcription or type your answers. Microphone recordings stay on this device.' : configured ? 'Online speaking is available with grown-up permission. You can always stay on this device.' :
           'OpenAI is off. Supported browsers can recognise speech with permission. To enable OpenAI voice and assessment, an adult can set OPENAI_API_KEY on the Next.js server and restart it. Keep the OpenAI key on the server.'}</p>
       </details>
-      <details className="mt-2">
+      {!current.startsWith('/exam/') && <Link href="/plans" className="flex items-center gap-3 mt-2 min-h-12 font-bold text-[var(--blue)]" onClick={() => setOpen(false)}>
+        <CalendarDays aria-hidden="true" size={20}/>Family plan · 家長方案
+      </Link>}
+      {!current.startsWith('/exam/') && <a className="flex items-center min-h-12 underline" href="./privacy.html">Privacy and data</a>}
+      {process.env.NEXT_PUBLIC_PLAY_BUILD !== 'true' && <details className="mt-2">
         <summary>AI Scoring Settings</summary>
         <p>For grown-ups. A listener can rate a recorded answer in the report on this device. Learner sessions never send audio to Gemini.</p>
         <p className="mt-3">Educators aged 18+ can review permitted adult recordings in the separate professional workspace. It offers Gemini Transcribe 1, live captions and Gemini audio scoring. It cannot open learner recordings.</p>
@@ -66,7 +71,7 @@ export function SettingsButton() {
           window.open(document.querySelector('base') ? new URL('educator.html', document.baseURI).href : '/educator',
             '_blank','noopener,noreferrer')
         }}>Open educator workspace</button>
-      </details>
+      </details>}
     </Sheet>}
   </>
 }

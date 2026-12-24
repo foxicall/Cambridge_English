@@ -33,6 +33,7 @@ function phraseConstructor() {
 }
 
 function engine() {
+  if (process.env.NEXT_PUBLIC_PLAY_BUILD === 'true') return
   if (typeof window === "undefined") return
   const browser = window as Window & { SpeechRecognition?: Constructor; webkitSpeechRecognition?: Constructor }
   return browser.SpeechRecognition ?? browser.webkitSpeechRecognition
